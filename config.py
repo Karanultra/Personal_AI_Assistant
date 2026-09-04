@@ -1,6 +1,7 @@
 """
 Config and Settings Manager for Universal Agentic Personal AI Assistant.
 Handles persistent JSON settings, environment variables, and granular App Feature Permissions.
+Supports Groq (Llama 3.3 70B), Gemini, OpenAI, Ollama, and Offline providers.
 """
 
 import json
@@ -35,9 +36,18 @@ class AppConfig:
 
     DEFAULT_SETTINGS: Dict[str, Any] = {
         # AI Provider Settings
-        "provider": "gemini",  # "gemini", "openai", "ollama", "offline"
+        "provider": "groq",  # "groq", "gemini", "openai", "ollama", "offline"
+        
+        # Groq Settings (Extremely fast & budget friendly)
+        "groq_api_key": "",
+        "groq_model": "openai/gpt-oss-20b",
+        "groq_base_url": "https://api.groq.com/openai/v1",
+
+        # Google Gemini Settings
         "gemini_api_key": "",
         "gemini_model": "gemini-2.5-flash",
+        
+        # OpenAI & Ollama Settings
         "openai_api_key": "",
         "openai_model": "gpt-4o-mini",
         "ollama_base_url": "http://localhost:11434/v1",
@@ -105,7 +115,12 @@ class AppConfig:
                         if feat_key not in self._settings["app_permissions"][app_key]:
                             self._settings["app_permissions"][app_key][feat_key] = val
 
-        # Check environment variables as fallbacks if keys are not explicitly set
+        # Check environment variables as fallbacks
+        if not self._settings.get("groq_api_key"):
+            env_groq = os.environ.get("GROQ_API_KEY", "")
+            if env_groq:
+                self._settings["groq_api_key"] = env_groq
+
         if not self._settings.get("gemini_api_key"):
             env_gemini = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY", "")
             if env_gemini:
@@ -161,7 +176,19 @@ class AppConfig:
 
     @property
     def provider(self) -> str:
-        return self._settings.get("provider", "gemini")
+        return self._settings.get("provider", "groq")
+
+    @property
+    def groq_api_key(self) -> str:
+        return self._settings.get("groq_api_key", "")
+
+    @property
+    def groq_model(self) -> str:
+        return self._settings.get("groq_model", "openai/gpt-oss-20b")
+
+    @property
+    def groq_base_url(self) -> str:
+        return self._settings.get("groq_base_url", "https://api.groq.com/openai/v1")
 
     @property
     def gemini_api_key(self) -> str:
