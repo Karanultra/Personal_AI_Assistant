@@ -39,16 +39,16 @@ class AppConfig:
         "provider": "groq",  # "groq", "gemini", "openai", "ollama", "offline"
         
         # Groq Settings (Extremely fast & budget friendly)
-        "groq_api_key": "",
+        "groq_api_key": "YOUR_GROQ_API_KEY_HERE",
         "groq_model": "openai/gpt-oss-20b",
         "groq_base_url": "https://api.groq.com/openai/v1",
 
         # Google Gemini Settings
-        "gemini_api_key": "",
+        "gemini_api_key": "YOUR_GEMINI_API_KEY_HERE",
         "gemini_model": "gemini-2.5-flash",
         
         # OpenAI & Ollama Settings
-        "openai_api_key": "",
+        "openai_api_key": "YOUR_OPENAI_API_KEY_HERE",
         "openai_model": "gpt-4o-mini",
         "ollama_base_url": "http://localhost:11434/v1",
         "ollama_model": "llama3.2",
@@ -115,21 +115,16 @@ class AppConfig:
                         if feat_key not in self._settings["app_permissions"][app_key]:
                             self._settings["app_permissions"][app_key][feat_key] = val
 
-        # Check environment variables as fallbacks
-        if not self._settings.get("groq_api_key"):
-            env_groq = os.environ.get("GROQ_API_KEY", "")
-            if env_groq:
-                self._settings["groq_api_key"] = env_groq
-
-        if not self._settings.get("gemini_api_key"):
-            env_gemini = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY", "")
-            if env_gemini:
-                self._settings["gemini_api_key"] = env_gemini
-
-        if not self._settings.get("openai_api_key"):
-            env_openai = os.environ.get("OPENAI_API_KEY", "")
-            if env_openai:
-                self._settings["openai_api_key"] = env_openai
+        # Check environment variables as fallbacks (treat YOUR_* placeholders as unset)
+        for setting_key, env_names in (
+            ("groq_api_key", ("GROQ_API_KEY",)),
+            ("gemini_api_key", ("GEMINI_API_KEY", "GOOGLE_API_KEY")),
+            ("openai_api_key", ("OPENAI_API_KEY",)),
+        ):
+            val = str(self._settings.get(setting_key, "") or "").strip()
+            if not val or val.startswith("YOUR_"):
+                env_val = next((os.environ.get(name, "") for name in env_names if os.environ.get(name)), "")
+                self._settings[setting_key] = env_val
 
     def save(self) -> bool:
         """Save current settings to JSON file."""

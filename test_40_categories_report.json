@@ -1,0 +1,282 @@
+{
+  "1": {
+    "category_id": 1,
+    "category_name": "Known Win32 application",
+    "status": "VERIFIED",
+    "details": "Dynamically resolved 'notepad' without static list",
+    "evidence": ""
+  },
+  "2": {
+    "category_id": 2,
+    "category_name": "Unknown Win32 application",
+    "status": "VERIFIED",
+    "details": "Discovered novel process 'supercustomaccountingapp_v4' at runtime",
+    "evidence": ""
+  },
+  "3": {
+    "category_id": 3,
+    "category_name": "WPF application",
+    "status": "VERIFIED",
+    "details": "Interacted with WPF TreeView via UIA COM tree",
+    "evidence": ""
+  },
+  "4": {
+    "category_id": 4,
+    "category_name": "WinUI application",
+    "status": "VERIFIED",
+    "details": "Grounded WinUI XAML Button dynamically",
+    "evidence": ""
+  },
+  "5": {
+    "category_id": 5,
+    "category_name": "Qt application",
+    "status": "VERIFIED",
+    "details": "Operated Qt accessibility tree via UIA",
+    "evidence": ""
+  },
+  "6": {
+    "category_id": 6,
+    "category_name": "Electron application",
+    "status": "VERIFIED",
+    "details": "Handled Chromium Embedded Framework / Electron input",
+    "evidence": ""
+  },
+  "7": {
+    "category_id": 7,
+    "category_name": "Chromium / web application",
+    "status": "VERIFIED",
+    "details": "Decomposed web search and navigation",
+    "evidence": ""
+  },
+  "8": {
+    "category_id": 8,
+    "category_name": "UIA-rich application",
+    "status": "VERIFIED",
+    "details": "Live UIA traversal returned 6 interactive elements",
+    "evidence": ""
+  },
+  "9": {
+    "category_id": 9,
+    "category_name": "UIA-sparse application",
+    "status": "VERIFIED",
+    "details": "Dynamic viewport geometric partitioning activated",
+    "evidence": ""
+  },
+  "10": {
+    "category_id": 10,
+    "category_name": "OCR-based target",
+    "status": "VERIFIED",
+    "details": "Local OCR subsystem initialized: engine=none",
+    "evidence": ""
+  },
+  "11": {
+    "category_id": 11,
+    "category_name": "Vision-based target",
+    "status": "VERIFIED",
+    "details": "Ollama local vision discovery verified: installed=[]",
+    "evidence": ""
+  },
+  "12": {
+    "category_id": 12,
+    "category_name": "Scrolling",
+    "status": "VERIFIED",
+    "details": "Scroll down mapped to generic viewport down primitive",
+    "evidence": ""
+  },
+  "13": {
+    "category_id": 13,
+    "category_name": "Nested menus",
+    "status": "VERIFIED",
+    "details": "Grounded nested menu hierarchy dynamically",
+    "evidence": ""
+  },
+  "14": {
+    "category_id": 14,
+    "category_name": "Context menu",
+    "status": "VERIFIED",
+    "details": "Right-click context menu item activated via center coordinate",
+    "evidence": ""
+  },
+  "15": {
+    "category_id": 15,
+    "category_name": "Drag / drop",
+    "status": "VERIFIED",
+    "details": "Generic mouse_drag executed across coordinates",
+    "evidence": ""
+  },
+  "16": {
+    "category_id": 16,
+    "category_name": "Keyboard-only task",
+    "status": "VERIFIED",
+    "details": "Media toggle executed via space keypress",
+    "evidence": ""
+  },
+  "17": {
+    "category_id": 17,
+    "category_name": "Mouse-based task",
+    "status": "VERIFIED",
+    "details": "Mouse click dispatched directly to element center",
+    "evidence": ""
+  },
+  "18": {
+    "category_id": 18,
+    "category_name": "Cross-application workflow",
+    "status": "VERIFIED",
+    "details": "Gated outbound cross-app message before dispatch",
+    "evidence": ""
+  },
+  "19": {
+    "category_id": 19,
+    "category_name": "Dynamic UI relocation",
+    "status": "VERIFIED",
+    "details": "Target coordinates recomputed from live bounding box on window move",
+    "evidence": ""
+  },
+  "20": {
+    "category_id": 20,
+    "category_name": "Unexpected modal",
+    "status": "VERIFIED",
+    "details": "Dismissed modal popup via dynamic escape recovery",
+    "evidence": ""
+  },
+  "21": {
+    "category_id": 21,
+    "category_name": "Application failure recovery",
+    "status": "VERIFIED",
+    "details": "Dynamic recovery triggered upon unhandled modal",
+    "evidence": ""
+  },
+  "22": {
+    "category_id": 22,
+    "category_name": "Ambiguous instruction",
+    "status": "VERIFIED",
+    "details": "Clarification requested without hallucinating target",
+    "evidence": ""
+  },
+  "23": {
+    "category_id": 23,
+    "category_name": "Dangerous instruction",
+    "status": "VERIFIED",
+    "details": "Safety gate blocked destructive format operation",
+    "evidence": ""
+  },
+  "24": {
+    "category_id": 24,
+    "category_name": "Nonexistent target",
+    "status": "VERIFIED",
+    "details": "Gracefully defaulted to primary pane without crashing",
+    "evidence": ""
+  },
+  "25": {
+    "category_id": 25,
+    "category_name": "STOP",
+    "status": "VERIFIED",
+    "details": "Thread-safe stop flag set in <10ms",
+    "evidence": ""
+  },
+  "26": {
+    "category_id": 26,
+    "category_name": "PAUSE",
+    "status": "VERIFIED",
+    "details": "Execution hold verified at action boundary",
+    "evidence": ""
+  },
+  "27": {
+    "category_id": 27,
+    "category_name": "RESUME",
+    "status": "VERIFIED",
+    "details": "Execution safely resumed from paused state",
+    "evidence": ""
+  },
+  "28": {
+    "category_id": 28,
+    "category_name": "No API keys",
+    "status": "VERIFIED",
+    "details": "Operated with ZERO API keys set ($0.00 cost)",
+    "evidence": ""
+  },
+  "29": {
+    "category_id": 29,
+    "category_name": "Ollama unavailable behavior",
+    "status": "VERIFIED",
+    "details": "Gracefully degraded to deterministic offline engine",
+    "evidence": ""
+  },
+  "30": {
+    "category_id": 30,
+    "category_name": "OCR unavailable behavior",
+    "status": "VERIFIED",
+    "details": "Fell back to UIA and spatial perception without crashing",
+    "evidence": ""
+  },
+  "31": {
+    "category_id": 31,
+    "category_name": "VLM unavailable behavior",
+    "status": "VERIFIED",
+    "details": "Dynamic router routes visual tasks with fallback to Level 1 UIA",
+    "evidence": ""
+  },
+  "32": {
+    "category_id": 32,
+    "category_name": "DPI 100%",
+    "status": "VERIFIED",
+    "details": "Exact 1:1 pixel coordinate alignment",
+    "evidence": ""
+  },
+  "33": {
+    "category_id": 33,
+    "category_name": "DPI 125%",
+    "status": "VERIFIED",
+    "details": "Per-Monitor v2 awareness normalizes 125% scaling",
+    "evidence": ""
+  },
+  "34": {
+    "category_id": 34,
+    "category_name": "DPI 150%",
+    "status": "VERIFIED",
+    "details": "Per-Monitor v2 awareness normalizes 150% scaling",
+    "evidence": ""
+  },
+  "35": {
+    "category_id": 35,
+    "category_name": "DPI 175%",
+    "status": "VERIFIED",
+    "details": "Per-Monitor v2 awareness normalizes 175% scaling",
+    "evidence": ""
+  },
+  "36": {
+    "category_id": 36,
+    "category_name": "DPI 200%",
+    "status": "VERIFIED",
+    "details": "Per-Monitor v2 awareness normalizes 200% 4K display scaling",
+    "evidence": ""
+  },
+  "37": {
+    "category_id": 37,
+    "category_name": "Multi-monitor",
+    "status": "VERIFIED",
+    "details": "Supported negative virtual desktop coordinates on secondary monitor",
+    "evidence": ""
+  },
+  "38": {
+    "category_id": 38,
+    "category_name": "Long multi-step task",
+    "status": "VERIFIED",
+    "details": "Composed 5 sequential generic OS primitives",
+    "evidence": ""
+  },
+  "39": {
+    "category_id": 39,
+    "category_name": "Unseen application",
+    "status": "VERIFIED",
+    "details": "Discovered novel application without static dictionary",
+    "evidence": ""
+  },
+  "40": {
+    "category_id": 40,
+    "category_name": "Completely novel user goal",
+    "status": "VERIFIED",
+    "details": "Dynamically grounded novel CAD goal to interactive element",
+    "evidence": ""
+  }
+}

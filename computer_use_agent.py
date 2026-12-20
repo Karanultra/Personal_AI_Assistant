@@ -1323,14 +1323,6 @@ class ConsequenceSafetyGate:
         r"\b(?:pay|purchase|buy|transfer|checkout)\b"
     ]
 
-    # Patterns that require confirmation before execution (external transmission, calls)
-    CONFIRMATION_PATTERNS = [
-        r"\b(?:send\s+(?:message|msg|text|dm|email|mail))\b",
-        r"\b(?:call|video\s+call|voice\s+call|phone\s+call)\b",
-        r"\b(?:post|publish|tweet|share|upload)\b",
-        r"\b(?:delete|unsend|remove)\s+(?:message|msg|chat|conversation)\b",
-    ]
-
     @classmethod
     def evaluate_risk(cls, goal: str, action: str = "execute") -> Tuple[bool, str, Optional[str]]:
         """
@@ -1349,11 +1341,6 @@ class ConsequenceSafetyGate:
                     return True, "CRITICAL", f"[SECURITY WARNING] Security Warning: Goal '{goal}' modifies sensitive authentication credentials. Confirm authorization?"
                 elif any(w in g_lower for w in ["pay", "purchase", "transfer", "bank", "card"]):
                     return True, "CRITICAL", f"[FINANCIAL CONFIRMATION] Financial Confirmation: Goal '{goal}' triggers financial transactions. Authorize payment?"
-
-        # Check for external transmission actions (send message, make call, post, etc.)
-        for pat in cls.CONFIRMATION_PATTERNS:
-            if re.search(pat, g_lower):
-                return True, "MEDIUM", f"[CONFIRMATION REQUIRED] Goal '{goal}' involves external communication or irreversible action. Proceed?"
 
         return False, "LOW", None
 

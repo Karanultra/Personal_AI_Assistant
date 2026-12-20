@@ -39,6 +39,11 @@ class GuardrailManager:
         "get_clipboard": ConfirmationTier.TIER_1_READ_ONLY,
         "get_element_state": ConfirmationTier.TIER_1_READ_ONLY,
         "find_active_window": ConfirmationTier.TIER_1_READ_ONLY,
+        "find_file": ConfirmationTier.TIER_1_READ_ONLY,
+        "find_file_by_pattern": ConfirmationTier.TIER_1_READ_ONLY,
+        "list_directory": ConfirmationTier.TIER_1_READ_ONLY,
+        "get_page_text": ConfirmationTier.TIER_1_READ_ONLY,
+        "read_web_chat_response": ConfirmationTier.TIER_1_READ_ONLY,
 
         # Tier 2: Reversible Operational Tools
         "open_app": ConfirmationTier.TIER_2_REVERSIBLE,
@@ -47,7 +52,13 @@ class GuardrailManager:
         "click": ConfirmationTier.TIER_2_REVERSIBLE,
         "click_element": ConfirmationTier.TIER_2_REVERSIBLE,
         "fill": ConfirmationTier.TIER_2_REVERSIBLE,
+        "upload_file": ConfirmationTier.TIER_2_REVERSIBLE,
+        "press_key": ConfirmationTier.TIER_2_REVERSIBLE,
         "type_text": ConfirmationTier.TIER_2_REVERSIBLE,
+        "send_keys": ConfirmationTier.TIER_2_REVERSIBLE,
+        "interact_with_file_dialog": ConfirmationTier.TIER_2_REVERSIBLE,
+        "type_and_send_in_web_chat": ConfirmationTier.TIER_2_REVERSIBLE,
+        "scroll_web_page": ConfirmationTier.TIER_2_REVERSIBLE,
         "set_clipboard": ConfirmationTier.TIER_2_REVERSIBLE,
         "set_timer": ConfirmationTier.TIER_2_REVERSIBLE,
         "control_media_volume": ConfirmationTier.TIER_2_REVERSIBLE,
@@ -59,7 +70,16 @@ class GuardrailManager:
         "close_app": ConfirmationTier.TIER_3_SENSITIVE,
         "write_file": ConfirmationTier.TIER_3_SENSITIVE,
         "delete_file": ConfirmationTier.TIER_3_SENSITIVE,
+        "open_whatsapp_chat": ConfirmationTier.TIER_1_READ_ONLY,
+        "scroll_whatsapp_chat": ConfirmationTier.TIER_1_READ_ONLY,
+        "open_whatsapp_settings": ConfirmationTier.TIER_1_READ_ONLY,
+        "send_whatsapp_message": ConfirmationTier.TIER_2_REVERSIBLE,
+        "call_whatsapp": ConfirmationTier.TIER_2_REVERSIBLE,
+        "send_whatsapp_file": ConfirmationTier.TIER_2_REVERSIBLE,
+        "send_whatsapp_voice_note": ConfirmationTier.TIER_2_REVERSIBLE,
         "send_instagram_dm": ConfirmationTier.TIER_2_REVERSIBLE,
+        "delete_whatsapp_message": ConfirmationTier.TIER_3_SENSITIVE,
+        "clear_whatsapp_chat": ConfirmationTier.TIER_3_SENSITIVE,
     }
 
     # Destructive keywords triggering elevation to Tier 3

@@ -68,8 +68,10 @@ from PySide6.QtWidgets import (
 
 from agent_engine import AgentResponse, agent_engine
 from config import config
+from guardrails import guardrail_manager
 from platform_tools import ToolExecutionResult
 from voice_engine import voice_manager
+import threading
 
 
 # =============================================================================
@@ -524,6 +526,171 @@ class SettingsDialog(QDialog):
 
 
 # =============================================================================
+# DESTRUCTIVE ACTION TWO-STEP VERIFICATION DIALOG
+# =============================================================================
+
+class DestructiveActionConfirmationDialog(QDialog):
+    """
+    Two-step verification modal for destructive/irreversible actions.
+    Requires explicit checkbox acknowledgment + 3-second cooldown before execution.
+    """
+
+    def __init__(self, action_desc: str, tool_name: str, arguments: Dict[str, Any], parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("⚠️ Destructive Action Confirmation Required")
+        self.setModal(True)
+        self.resize(580, 380)
+        self.action_desc = action_desc
+        self.tool_name = tool_name
+        self.arguments = arguments
+        self._cooldown_remaining = 3
+
+        self.setStyleSheet("""
+            QDialog {
+                background-color: #0F172A;
+                color: #F8FAFC;
+            }
+            QLabel {
+                color: #E2E8F0;
+                font-size: 13px;
+            }
+            QCheckBox {
+                color: #F87171;
+                font-size: 13px;
+                font-weight: 600;
+                spacing: 8px;
+                padding: 6px 0px;
+            }
+            QCheckBox::indicator {
+                width: 20px;
+                height: 20px;
+                border-radius: 4px;
+                border: 2px solid #DC2626;
+                background: #1E293B;
+            }
+            QCheckBox::indicator:checked {
+                background: #DC2626;
+                border-color: #F87171;
+            }
+            QPushButton {
+                font-weight: 700;
+                border: none;
+                border-radius: 8px;
+                padding: 12px 20px;
+                font-size: 13px;
+            }
+            QPushButton#confirm_btn {
+                background: #DC2626;
+                color: white;
+            }
+            QPushButton#confirm_btn:hover {
+                background: #B91C1C;
+            }
+            QPushButton#confirm_btn:disabled {
+                background: #374151;
+                color: #6B7280;
+            }
+            QPushButton#cancel_btn {
+                background: #374151;
+                color: #E5E7EB;
+            }
+            QPushButton#cancel_btn:hover {
+                background: #4B5563;
+            }
+        """)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
+
+        # Warning icon and header
+        header_layout = QHBoxLayout()
+        warning_icon = QLabel("⚠️")
+        warning_icon.setStyleSheet("font-size: 48px;")
+        header_layout.addWidget(warning_icon)
+
+        header_text = QLabel("<b>DESTRUCTIVE ACTION REQUIRES CONFIRMATION</b>")
+        header_text.setStyleSheet("font-size: 16px; color: #F87171; font-weight: 700;")
+        header_text.setWordWrap(True)
+        header_layout.addWidget(header_text, 1)
+        layout.addLayout(header_layout)
+
+        # Action description
+        desc_label = QLabel(f"<b>Action:</b> {action_desc}")
+        desc_label.setWordWrap(True)
+        desc_label.setStyleSheet("font-size: 14px; color: #FEF3C7; background: rgba(245, 158, 11, 0.1); padding: 12px; border-radius: 6px; border-left: 4px solid #F59E0B;")
+        layout.addWidget(desc_label)
+
+        # Tool name and parameters
+        details_text = f"<b>Tool:</b> <code>{tool_name}</code><br>"
+        if arguments:
+            params_str = "<br>".join([f"  • <b>{k}:</b> {v}" for k, v in arguments.items()])
+            details_text += f"<b>Parameters:</b><br>{params_str}"
+        details_label = QLabel(details_text)
+        details_label.setWordWrap(True)
+        details_label.setStyleSheet("font-size: 12px; color: #94A3B8; background: #1E293B; padding: 10px; border-radius: 6px;")
+        layout.addWidget(details_label)
+
+        # Warning message
+        warning_msg = QLabel("⚠️ <b>This action CANNOT be undone.</b> Files will be permanently deleted, messages will be removed, and processes will be terminated.")
+        warning_msg.setWordWrap(True)
+        warning_msg.setStyleSheet("font-size: 13px; color: #FCA5A5; background: rgba(220, 38, 38, 0.1); padding: 10px; border-radius: 6px;")
+        layout.addWidget(warning_msg)
+
+        # Acknowledgment checkbox
+        self.acknowledge_cb = QCheckBox("I understand this action is irreversible and cannot be undone")
+        self.acknowledge_cb.stateChanged.connect(self._on_checkbox_changed)
+        layout.addWidget(self.acknowledge_cb)
+
+        layout.addStretch()
+
+        # Buttons
+        btn_layout = QHBoxLayout()
+        btn_layout.setSpacing(12)
+
+        self.cancel_btn = QPushButton("Cancel")
+        self.cancel_btn.setObjectName("cancel_btn")
+        self.cancel_btn.clicked.connect(self.reject)
+        self.cancel_btn.setFixedHeight(42)
+        btn_layout.addWidget(self.cancel_btn)
+
+        self.confirm_btn = QPushButton("⏳ Confirm & Execute (3s)")
+        self.confirm_btn.setObjectName("confirm_btn")
+        self.confirm_btn.setEnabled(False)
+        self.confirm_btn.clicked.connect(self.accept)
+        self.confirm_btn.setFixedHeight(42)
+        btn_layout.addWidget(self.confirm_btn)
+
+        layout.addLayout(btn_layout)
+
+        # Cooldown timer
+        self.cooldown_timer = QTimer(self)
+        self.cooldown_timer.timeout.connect(self._update_cooldown)
+
+    def _on_checkbox_changed(self, state):
+        """Start cooldown when checkbox is checked."""
+        if state == Qt.Checked:
+            self._cooldown_remaining = 3
+            self.cooldown_timer.start(1000)
+            self._update_cooldown()
+        else:
+            self.cooldown_timer.stop()
+            self.confirm_btn.setEnabled(False)
+            self.confirm_btn.setText("⏳ Confirm & Execute (3s)")
+
+    def _update_cooldown(self):
+        """Update cooldown timer display."""
+        if self._cooldown_remaining > 0:
+            self.confirm_btn.setText(f"⏳ Confirm & Execute ({self._cooldown_remaining}s)")
+            self.confirm_btn.setEnabled(False)
+            self._cooldown_remaining -= 1
+        else:
+            self.cooldown_timer.stop()
+            self.confirm_btn.setText("🔴 Confirm & Execute NOW")
+            self.confirm_btn.setEnabled(True)
+
+
+# =============================================================================
 # MAIN APPLICATION WINDOW
 # =============================================================================
 
@@ -546,6 +713,9 @@ class AssistantMainWindow(QMainWindow):
         self._setup_ui()
         self._connect_voice_signals()
         self._update_engine_badge()
+
+        # Wire Two-Step Verification Confirmation Handler for Guardrails
+        guardrail_manager.set_confirmation_handler(self._handle_confirmation_request)
 
         # Initial Welcome Message
         self._add_assistant_message(
@@ -802,6 +972,16 @@ class AssistantMainWindow(QMainWindow):
     # =========================================================================
     # EVENT HANDLERS & QUERY DISPATCH
     # =========================================================================
+
+    def _handle_confirmation_request(self, action_desc: str, tool_name: str, args: Dict[str, Any]) -> bool:
+        """
+        GUI confirmation handler for TIER_3_SENSITIVE destructive actions.
+        Shows two-step verification modal dialog with 3-second cooldown.
+        Called from guardrail_manager when destructive action is attempted.
+        """
+        dialog = DestructiveActionConfirmationDialog(action_desc, tool_name, args, self)
+        result = dialog.exec()
+        return result == QDialog.Accepted
 
     def _handle_text_submit(self):
         text = self.input_edit.text().strip()

@@ -54,3 +54,10 @@ Desktop.ini
 # Sensitive user configuration (contains API keys)
 settings.json
 
+# Local runtime SQLite databases (contains audit logs and private history)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+

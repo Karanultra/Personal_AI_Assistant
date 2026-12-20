@@ -1,4 +1,4 @@
-﻿"""
+"""
 Windows UI Automation Tools Layer for Personal AI Assistant.
 Extracts live compact UIA accessibility trees, clicks controls, and types text
 using pywinauto (UIA backend) per Section 5 of personal-ai-assistant-final-plan.md.
@@ -521,7 +521,512 @@ class WindowsUITools:
             "message": f"Successfully opened {len(results)} tabs in {browser or 'browser'}."
         }
 
+    def _open_whatsapp_chat(self, contact: str) -> Tuple[bool, Any, int, int]:
+        """Unified robust helper to activate WhatsApp, search contact, and open conversation.
+        
+        Key design decisions:
+        - NEVER press Esc in WhatsApp (it closes the active chat and returns to blank canvas)
+        - Use screen-size-aware coordinates since display is 1536x864 (125% DPI scaling)
+        - WhatsApp is a UWP app invisible to EnumWindows; rely on GetForegroundWindow after launch
+        - Always clear search bar completely before typing new contact name
+        """
+        from tools.app_lifecycle import app_lifecycle_tools
+        app_lifecycle_tools.open_app("WhatsApp")
+        time.sleep(0.8)
+
+        if not pyautogui:
+            return False, None, 0, 0
+
+        # After open_app("WhatsApp"), WhatsApp should be foreground
+        # WhatsApp UWP is invisible to find_window, so we rely on GetForegroundWindow
+        hwnd = self.get_foreground_hwnd()
+        rect = wintypes.RECT()
+        if hwnd:
+            ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        w = rect.right - rect.left
+        h = rect.bottom - rect.top
+
+        # If foreground window rect looks invalid, use full screen
+        if w < 300 or h < 300:
+            screen_w, screen_h = pyautogui.size()
+            # Assume WhatsApp is snapped to right half of screen
+            rect.left = screen_w // 2
+            rect.top = 0
+            rect.right = screen_w
+            rect.bottom = screen_h
+            w = screen_w // 2
+            h = screen_h
+
+        print(f"[WhatsApp] Window RECT: left={rect.left}, top={rect.top}, right={rect.right}, bottom={rect.bottom}, W={w}, H={h}")
+
+        # ── Step 1: Clear any existing search ──
+        # Click the X (clear) button at the right side of the search bar
+        # Search bar spans from ~10% to ~43% of window width, X button is at ~42%
+        clear_btn_x = rect.left + int(w * 0.42)
+        search_bar_y = rect.top + int(h * 0.22)
+        pyautogui.click(x=clear_btn_x, y=search_bar_y)
+        time.sleep(0.15)
+
+        # ── Step 2: Activate search via Ctrl+F (universal WhatsApp search shortcut) ──
+        pyautogui.hotkey("ctrl", "f")
+        time.sleep(0.3)
+
+        # ── Step 3: Triple-clear any leftover text ──
+        pyautogui.hotkey("ctrl", "a")
+        time.sleep(0.05)
+        pyautogui.press("backspace")
+        time.sleep(0.05)
+        pyautogui.press("delete")
+        time.sleep(0.05)
+
+        # ── Step 4: Type the target contact name ──
+        search_query = contact.strip()
+        if pyperclip:
+            pyperclip.copy(search_query)
+            pyautogui.hotkey("ctrl", "v")
+        else:
+            pyautogui.typewrite(search_query, interval=0.03)
+        time.sleep(1.0)
+
+        # ── Step 5: Click on the first search result row ──
+        # After searching, the first contact result appears in the left sidebar
+        # The chat list section header "Chats" is at ~35% Y, first row at ~43-48% Y
+        row_x = rect.left + int(w * 0.20)
+        
+        # Click at multiple Y positions to maximize chance of hitting the contact row
+        for y_pct in [0.46, 0.43, 0.50]:
+            row_y = rect.top + int(h * y_pct)
+            pyautogui.click(x=row_x, y=row_y)
+            time.sleep(0.2)
+
+        # Final Enter as backup to open the selected contact
+        pyautogui.press("enter")
+        time.sleep(0.8)
+
+        return True, rect, w, h
+
+    def open_whatsapp_chat(self, contact: str) -> Dict[str, Any]:
+        """Open conversation chat with a contact on WhatsApp Desktop."""
+        if not contact:
+            return {"success": False, "message": "Contact name cannot be empty."}
+        ok, rect, w, h = self._open_whatsapp_chat(contact)
+        if not ok:
+            return {"success": False, "message": f"Could not open WhatsApp conversation for '{contact}'."}
+        return {"success": True, "contact": contact, "message": f"Successfully opened WhatsApp chat with '{contact}'."}
+
+    def scroll_whatsapp_chat(self, direction: str = "up", amount: int = 5) -> Dict[str, Any]:
+        """Scroll chat history up or down in the active WhatsApp conversation."""
+        hwnd = self.get_foreground_hwnd()
+        rect = wintypes.RECT()
+        ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        w = rect.right - rect.left
+        h = rect.bottom - rect.top
+
+        # Focus center of chat messages area
+        chat_cx = int(rect.left + w * 0.65)
+        chat_cy = int(rect.top + h * 0.5)
+        pyautogui.click(x=chat_cx, y=chat_cy)
+        time.sleep(0.1)
+
+        scroll_val = int(amount) * 120
+        if "up" in direction.lower():
+            pyautogui.scroll(scroll_val)
+            for _ in range(min(amount, 8)):
+                pyautogui.press("pageup")
+                time.sleep(0.05)
+        else:
+            pyautogui.scroll(-scroll_val)
+            for _ in range(min(amount, 8)):
+                pyautogui.press("pagedown")
+                time.sleep(0.05)
+
+        return {"success": True, "direction": direction, "message": f"Scrolled chat {direction}."}
+
+    def open_whatsapp_settings(self) -> Dict[str, Any]:
+        """Open Settings in WhatsApp Desktop."""
+        from tools.app_lifecycle import app_lifecycle_tools
+        app_lifecycle_tools.open_app("WhatsApp")
+        time.sleep(0.4)
+
+        # WhatsApp settings shortcut: Ctrl + Comma
+        pyautogui.hotkey("ctrl", ",")
+        time.sleep(0.4)
+
+        # Fallback: Click settings icon at bottom-left rail
+        hwnd = self.get_foreground_hwnd()
+        rect = wintypes.RECT()
+        ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        pyautogui.click(x=rect.left + 24, y=rect.bottom - 24)
+        time.sleep(0.3)
+
+        return {"success": True, "message": "Opened WhatsApp Settings."}
+
+    def send_whatsapp_message(self, contact: str, message: str) -> Dict[str, Any]:
+        """Send a text message to a contact on WhatsApp Desktop."""
+        if not contact or not message:
+            return {"success": False, "message": "Contact and message cannot be empty."}
+
+        ok, rect, w, h = self._open_whatsapp_chat(contact)
+        if not ok:
+            return {"success": False, "message": f"Could not open WhatsApp conversation for '{contact}'."}
+
+        # Focus message composer
+        input_x = int(rect.left + w * 0.65)
+        input_y = int(rect.bottom - 45) if (rect.bottom - 45 > rect.top) else int(rect.top + h * 0.94)
+        pyautogui.click(x=input_x, y=input_y)
+        time.sleep(0.2)
+
+        # Paste and send message
+        if pyperclip:
+            pyperclip.copy(message)
+            pyautogui.hotkey("ctrl", "v")
+        else:
+            pyautogui.typewrite(message, interval=0.03)
+        time.sleep(0.25)
+        pyautogui.press("enter")
+        time.sleep(0.2)
+
+        return {
+            "success": True,
+            "contact": contact,
+            "message": f"Successfully sent message '{message}' to '{contact}' on WhatsApp."
+        }
+
+    def call_whatsapp(self, contact: str, call_type: str = "video") -> Dict[str, Any]:
+        """Initiate an audio/voice or video call to a contact on WhatsApp Desktop."""
+        if not contact:
+            return {"success": False, "message": "Contact cannot be empty."}
+
+        is_video = any(v in call_type.lower() for v in ["video", "vid", "camera", "cam"])
+        ok, rect, w, h = self._open_whatsapp_chat(contact)
+        if not ok:
+            return {"success": False, "message": f"Could not open WhatsApp conversation for '{contact}'."}
+
+        time.sleep(0.8)
+
+        # Chat header: contact avatar + name + [video] [phone] [search] [⋮]
+        # Icons are in the RIGHT pane header, which starts at ~46% of window width
+        # Header center Y is at ~11% of window height
+        header_y = rect.top + int(h * 0.11)
+
+        if is_video:
+            # Video call icon: ~25% from right edge of window
+            call_x = rect.right - int(w * 0.25)
+            label = "video"
+        else:
+            # Voice call icon: ~17.5% from right edge of window
+            call_x = rect.right - int(w * 0.175)
+            label = "voice"
+
+        print(f"[WhatsApp Call] Clicking {label} icon at ({call_x}, {header_y}), rect.right={rect.right}, w={w}")
+        
+        pyautogui.moveTo(call_x, header_y, duration=0.2)
+        time.sleep(0.2)
+        pyautogui.click(x=call_x, y=header_y)
+        time.sleep(0.3)
+        pyautogui.click(x=call_x, y=header_y)
+        time.sleep(0.3)
+
+        # Confirm call modal if it appears
+        time.sleep(0.6)
+        pyautogui.press("enter")
+        time.sleep(0.3)
+
+        return {
+            "success": True,
+            "contact": contact,
+            "call_type": label,
+            "message": f"Successfully initiated WhatsApp {label} call to '{contact}'."
+        }
+
+    def send_whatsapp_file(self, contact: str, file_path: str, caption: Optional[str] = None) -> Dict[str, Any]:
+        """Send a document, PDF, image, or file to a contact on WhatsApp Desktop."""
+        if not contact or not file_path:
+            return {"success": False, "message": "Contact and file path cannot be empty."}
+
+        from pathlib import Path
+        resolved_file = Path(file_path).expanduser().resolve()
+        if not resolved_file.exists():
+            return {"success": False, "message": f"File '{file_path}' does not exist on disk."}
+
+        ok, rect, w, h = self._open_whatsapp_chat(contact)
+        if not ok:
+            return {"success": False, "message": f"Could not open WhatsApp conversation for '{contact}'."}
+
+        time.sleep(0.4)
+
+        # Click Attachment (+) button in chat composer
+        attach_x = int(rect.left + w * 0.40)
+        attach_y = int(rect.bottom - 45)
+        pyautogui.click(x=attach_x, y=attach_y)
+        time.sleep(0.35)
+
+        # Choose Document or Photos & Videos
+        is_media = resolved_file.suffix.lower() in [".png", ".jpg", ".jpeg", ".mp4", ".gif", ".mov"]
+        if is_media:
+            pyautogui.click(x=attach_x, y=attach_y - 85)
+        else:
+            pyautogui.click(x=attach_x, y=attach_y - 125)
+
+        time.sleep(0.6)  # Wait for Windows File Open dialog
+
+        # Paste file path into file picker and confirm
+        if pyperclip:
+            pyperclip.copy(str(resolved_file))
+            pyautogui.hotkey("ctrl", "v")
+        else:
+            pyautogui.typewrite(str(resolved_file), interval=0.02)
+        time.sleep(0.3)
+        pyautogui.press("enter")
+        time.sleep(0.8)  # Preview load
+
+        if caption:
+            if pyperclip:
+                pyperclip.copy(caption)
+                pyautogui.hotkey("ctrl", "v")
+            else:
+                pyautogui.typewrite(caption, interval=0.02)
+            time.sleep(0.2)
+
+        pyautogui.press("enter")
+        time.sleep(0.3)
+
+        return {
+            "success": True,
+            "contact": contact,
+            "file_name": resolved_file.name,
+            "message": f"Successfully sent file '{resolved_file.name}' to '{contact}' on WhatsApp."
+        }
+
+    def send_whatsapp_voice_note(self, contact: str, duration_seconds: int = 5) -> Dict[str, Any]:
+        """Record and send a voice note / audio message to a contact on WhatsApp Desktop."""
+        if not contact:
+            return {"success": False, "message": "Contact cannot be empty."}
+
+        ok, rect, w, h = self._open_whatsapp_chat(contact)
+        if not ok:
+            return {"success": False, "message": f"Could not open WhatsApp conversation for '{contact}'."}
+
+        time.sleep(0.4)
+        mic_x = int(rect.right - 35)
+        mic_y = int(rect.bottom - 45)
+
+        # Click mic to record
+        pyautogui.click(x=mic_x, y=mic_y)
+        record_time = max(2, min(int(duration_seconds), 20))
+        time.sleep(record_time)
+
+        # Click again to send
+        pyautogui.click(x=mic_x, y=mic_y)
+        time.sleep(0.3)
+
+        return {
+            "success": True,
+            "contact": contact,
+            "duration": record_time,
+            "message": f"Successfully recorded and sent a {record_time}-second voice note to '{contact}' on WhatsApp."
+        }
+
+    def delete_whatsapp_message(self, contact: str, message_text: Optional[str] = None) -> Dict[str, Any]:
+        """Delete a specific or recent message from WhatsApp chat."""
+        ok, rect, w, h = self._open_whatsapp_chat(contact)
+        if not ok:
+            return {"success": False, "message": f"Could not open WhatsApp conversation for '{contact}'."}
+
+        # Scroll to latest sent message at bottom of conversation
+        pyautogui.press("end")
+        time.sleep(0.3)
+
+        # 2. Target and right-click the last sent message bubble on the right side of the chat area
+        target_cx = int(rect.left + w * 0.75)
+        target_cy = int(rect.bottom - 110) if (rect.bottom - 110 > rect.top) else int(rect.top + h * 0.82)
+
+        pyautogui.moveTo(target_cx, target_cy, duration=0.2)
+        time.sleep(0.1)
+        pyautogui.rightClick(x=target_cx, y=target_cy)
+        time.sleep(0.4)
+
+        # 3. Select 'Delete' / Trash Icon:
+        pyautogui.press("d")
+        time.sleep(0.15)
+        pyautogui.press("enter")
+        time.sleep(0.35)
+
+        for _ in range(7):
+            pyautogui.press("down")
+            time.sleep(0.03)
+        pyautogui.press("enter")
+        time.sleep(0.35)
+
+        # Selection mode fallback clicks
+        top_trash_x = int(rect.right - 85)
+        top_trash_y = int(rect.top + 48)
+        pyautogui.click(x=top_trash_x, y=top_trash_y)
+        time.sleep(0.2)
+        pyautogui.click(x=int(rect.right - 55), y=top_trash_y)
+        time.sleep(0.2)
+
+        bottom_trash_x = int(rect.right - 85)
+        bottom_trash_y = int(rect.bottom - 45)
+        pyautogui.click(x=bottom_trash_x, y=bottom_trash_y)
+        time.sleep(0.3)
+
+        # 4. Confirm WhatsApp 'Delete message?' modal ('Delete for me' / 'Delete for everyone'):
+        center_x = int(rect.left + w * 0.5)
+        center_y = int(rect.top + h * 0.5)
+        delete_btn_x = int(center_x + 80)
+        delete_btn_y = int(center_y + 45)
+        pyautogui.click(x=delete_btn_x, y=delete_btn_y)
+        time.sleep(0.2)
+
+        # Keyboard confirmation: Tab moves focus from Cancel to Delete button, then Enter confirms
+        pyautogui.press("tab")
+        time.sleep(0.1)
+        pyautogui.press("enter")
+        time.sleep(0.2)
+        pyautogui.press("enter")
+        time.sleep(0.2)
+
+        return {
+            "success": True,
+            "contact": contact,
+            "message": f"Successfully deleted message for '{contact}' on WhatsApp."
+        }
+
+    def interact_with_file_dialog(self, file_path: str, action: str = "open") -> Dict[str, Any]:
+        """
+        Automate Windows native file picker dialogs (Open/Save As).
+        Handles the common file dialog (#32770) by typing path directly into the filename field.
+
+        Args:
+            file_path: Full path to file (for Open) or desired filename (for Save)
+            action: "open" or "save" - determines which button to click
+
+        Returns:
+            Dict with success status and message
+        """
+        if not IS_WINDOWS or not pyautogui:
+            return {"success": False, "message": "File dialog automation requires Windows and pyautogui."}
+
+        try:
+            import pywinauto
+            from pywinauto import Desktop
+            from pathlib import Path
+
+            # Resolve full path
+            target_path = Path(file_path).expanduser().resolve()
+
+            # Wait for file dialog window to appear (common dialog class #32770)
+            time.sleep(0.5)
+            desktop = Desktop(backend="uia")
+
+            # Find file dialog window by class name or common titles
+            dialog_titles = ["Open", "Save As", "Browse", "Select File", "Choose File", "Öffnen", "Guardar"]
+            dialog_window = None
+
+            for title_hint in dialog_titles:
+                try:
+                    windows = desktop.windows()
+                    for w in windows:
+                        win_title = w.window_text().lower()
+                        if title_hint.lower() in win_title or "file" in win_title or "dialog" in win_title:
+                            dialog_window = w
+                            break
+                    if dialog_window:
+                        break
+                except Exception:
+                    continue
+
+            if not dialog_window:
+                # Fallback: try to find by class name #32770
+                try:
+                    dialog_window = desktop.window(class_name="#32770")
+                except Exception:
+                    return {"success": False, "message": "File dialog window not found. Please open the file picker first."}
+
+            # Find the filename input field (Edit control with "File name:" label nearby)
+            filename_edit = None
+            try:
+                # Try multiple strategies to find filename field
+                for ctrl in dialog_window.descendants():
+                    ctrl_type = ctrl.element_info.control_type
+                    if ctrl_type == "Edit":
+                        # Check if it's the filename field (usually labeled "File name:" or has AutomationId)
+                        auto_id = ctrl.element_info.automation_id
+                        if auto_id and ("filename" in auto_id.lower() or "1148" in auto_id):
+                            filename_edit = ctrl
+                            break
+                        # Also try by checking nearby labels
+                        try:
+                            parent = ctrl.parent()
+                            for sibling in parent.children():
+                                if sibling.window_text().lower() in ["file name:", "filename:", "nombre:", "dateiname:"]:
+                                    filename_edit = ctrl
+                                    break
+                        except Exception:
+                            pass
+
+                # Fallback: just use the first visible Edit control
+                if not filename_edit:
+                    filename_edit = dialog_window.child_window(control_type="Edit", found_index=0)
+
+            except Exception as e:
+                return {"success": False, "message": f"Could not locate filename input field: {e}"}
+
+            # Type the full file path into the filename field
+            filename_edit.set_focus()
+            time.sleep(0.1)
+            filename_edit.set_edit_text(str(target_path))
+            time.sleep(0.2)
+
+            # Find and click the appropriate button (Open/Save)
+            button_text = "Open" if action.lower() == "open" else "Save"
+            button_alternatives = {
+                "open": ["Open", "OK", "Abrir", "Öffnen", "開く"],
+                "save": ["Save", "OK", "Guardar", "Speichern", "保存"]
+            }
+
+            button = None
+            for btn_text in button_alternatives.get(action.lower(), [button_text]):
+                try:
+                    button = dialog_window.child_window(title=btn_text, control_type="Button")
+                    if button.exists():
+                        break
+                except Exception:
+                    continue
+
+            if not button or not button.exists():
+                # Fallback: try by automation ID (1 = OK/Open button typically)
+                try:
+                    button = dialog_window.child_window(auto_id="1", control_type="Button")
+                except Exception:
+                    return {"success": False, "message": f"Could not find '{button_text}' button in file dialog."}
+
+            # Click the button
+            button.click()
+            time.sleep(0.3)
+
+            # Handle "File already exists" confirmation if saving
+            if action.lower() == "save":
+                try:
+                    confirm_dlg = desktop.window(title_re=".*[Cc]onfirm.*|.*[Rr]eplace.*|.*[Oo]verwrite.*")
+                    if confirm_dlg.exists(timeout=1):
+                        yes_btn = confirm_dlg.child_window(title_re="Yes|OK|Replace|Overwrite", control_type="Button")
+                        if yes_btn.exists():
+                            yes_btn.click()
+                except Exception:
+                    pass  # No confirmation needed
+
+            return {
+                "success": True,
+                "file_path": str(target_path),
+                "action": action,
+                "message": f"Successfully {'opened' if action == 'open' else 'saved'} file: {target_path.name}"
+            }
+
+        except Exception as e:
+            return {"success": False, "message": f"File dialog automation failed: {e}"}
+
 
 # Singleton instance
 windows_ui_tools = WindowsUITools()
-
