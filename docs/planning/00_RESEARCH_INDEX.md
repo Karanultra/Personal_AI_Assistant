@@ -10,13 +10,13 @@ Updated 20 December 2026. The [provider audit](05_AI_MODEL_COMPARISON.md#mandato
 
 ## Status
 
-Planning extension dated 19 December 2026. The [original research](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md) is preserved. The [baseline implementation plan](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md) retains useful content with the requested mandatory live amendment. New documents refine implementation choices and coverage. No application code, dependencies, live automation or experiments were created or run.
+Planning extension dated 19 December 2026. The [original research](SKYDIVE_ARCHITECTURE_ANALYSIS.md) is preserved. The [baseline implementation plan](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md) retains useful content with the requested mandatory live amendment. New documents refine implementation choices and coverage. No application code, dependencies, live automation or experiments were created or run.
 
 The available original request contains thirteen phases, seventeen numbered planning files and eleven named Windows diagrams. The earlier review asks for twenty diagrams and sixteen detailed deliverable groups. Twenty diagrams are supplied, including nine additional proposed views. The separate promised master prompt is pending. Its exact unseen requirements cannot yet be audited.
 
 ## Reading order
 
-Start with [project context](../../PROJECT_CONTEXT.md), [requirements traceability](REQUIREMENTS_TRACEABILITY.md), [architecture](03_SYSTEM_ARCHITECTURE.md) and [the task checklist](../../IMPLEMENTATION_CHECKLIST.md). Use the source reports to distinguish implemented public code from proposed work.
+Start with [project context](PROJECT_CONTEXT.md), [requirements traceability](REQUIREMENTS_TRACEABILITY.md), [architecture](03_SYSTEM_ARCHITECTURE.md) and [the task checklist](IMPLEMENTATION_CHECKLIST.md). Use the source reports to distinguish implemented public code from proposed work.
 
 |Document|Purpose|
 |---|---|
@@ -45,7 +45,7 @@ Start with [project context](../../PROJECT_CONTEXT.md), [requirements traceabili
 
 ## Project-level records
 
-[PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) is the future-session entry point. [ARCHITECTURE_DECISIONS.md](../../ARCHITECTURE_DECISIONS.md) owns the decision register, and [TECH_DECISIONS.md](../../TECH_DECISIONS.md) preserves the original requested filename. [DEVELOPMENT_PROGRESS.md](../../DEVELOPMENT_PROGRESS.md) separates research from implementation. [IMPLEMENTATION_CHECKLIST.md](../../IMPLEMENTATION_CHECKLIST.md) contains 90 unchecked tasks and a 659-hour estimate. [AGENTS.md](../../AGENTS.md) retains the user's manual-testing and correctness rules.
+[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) is the future-session entry point. [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) owns the decision register, and [TECH_DECISIONS.md](../archive/TECH_DECISIONS.md) preserves the original requested filename. [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) separates research from implementation. [IMPLEMENTATION_CHECKLIST.md](IMPLEMENTATION_CHECKLIST.md) contains 90 unchecked tasks and a 659-hour estimate. [AGENTS.md](../../AGENTS.md) retains the user's manual-testing and correctness rules.
 
 ## Interpretation
 

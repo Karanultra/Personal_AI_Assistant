@@ -120,7 +120,7 @@ Preserve redacted timing records with session, stream, frame, correction and ope
 
 ## Functional and release gates
 
-Use the [90-task checklist](../../IMPLEMENTATION_CHECKLIST.md) for individual procedures and the [baseline scenarios](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#live-acceptance-scenarios) for full workflows. Verify Calculator output, destination Notepad content and saved artifact independently. When an app is denied, report partial completion.
+Use the [90-task checklist](IMPLEMENTATION_CHECKLIST.md) for individual procedures and the [baseline scenarios](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#live-acceptance-scenarios) for full workflows. Verify Calculator output, destination Notepad content and saved artifact independently. When an app is denied, report partial completion.
 
 Future non-GUI CI should validate parsers, schema bounds, coordinate algebra, queue ownership invariants, dependency closure and package contents using meaningful inputs. Do not substitute synthetic UI traces for real UIA or desktop evidence. Run real-app acceptance manually on supported Windows configurations and record provenance. A clean build cannot prove correct clicks, capture privacy or reliable Stop.
 

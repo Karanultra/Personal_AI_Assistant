@@ -26,7 +26,7 @@ A public repository is not proof of a complete working desktop product. Reposito
 
 The previously inspected user archive is C:/Users/Lenovo/Downloads/openSkydive-main.zip with SHA-256 7A2570CBC012D8BB00DCDD063F11D9E254569E10346ACF5988D5192F1890F35C. No Git commit was established for that archive. Referenced sources include src/main.ts, src-tauri/src/backend.rs, bridge/openskydive_bridge/screen_stream.py around 649–652 and 869–888, bridge/native/screen-stream-win/ScreenStream.cs and watch_area.py. The computer-use dependency was pinned separately to 8f79c0b750aa7549c15d9632d83467f9c7c5ea9a. These identifiers have different meanings and must not be presented as the archive's commit.
 
-The current workspace's baseline source findings are in [the preserved implementation plan](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#2-where-the-existing-project-stands). Keep archive analysis, current workspace behavior and proposed future modules distinct.
+The current workspace's baseline source findings are in [the preserved implementation plan](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#2-where-the-existing-project-stands). Keep archive analysis, current workspace behavior and proposed future modules distinct.
 
 ## Retrieval limits
 

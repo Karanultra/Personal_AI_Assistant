@@ -1,0 +1,61 @@
+#!/bin/sh
+# Enforce generalized commit message format with a 50-character maximum subject line.
+
+MSG_FILE="$1"
+
+PY_BIN=""
+if command -v python >/dev/null 2>&1; then
+  PY_BIN="python"
+elif command -v python3 >/dev/null 2>&1; then
+  PY_BIN="python3"
+else
+  echo "commit-msg hook error: Python interpreter not found on PATH." >&2
+  exit 1
+fi
+
+"$PY_BIN" - "$MSG_FILE" <<'EOF'
+import re
+import sys
+from pathlib import Path
+
+msg_path = Path(sys.argv[1])
+lines = [
+    line.rstrip("\r\n")
+    for line in msg_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    if not line.startswith("#")
+]
+
+if not lines or not lines[0].strip():
+    print("ERROR: Empty commit message.", file=sys.stderr)
+    sys.exit(1)
+
+subject = lines[0].strip()
+
+if subject.startswith(("Merge ", "Revert ")):
+    sys.exit(0)
+
+pattern = re.compile(
+    r"^(feat|fix|docs|chore|refactor|test|ci|style|build)(\([a-z0-9_-]+\))?: [a-z0-9].*$"
+)
+
+errors = []
+if not pattern.match(subject):
+    errors.append(
+        "Subject must match '<type>(<scope>): <summary>' or '<type>: <summary>' "
+        "(lowercase summary, allowed types: feat, fix, docs, chore, refactor, test, ci, style, build)."
+    )
+if len(subject) < 10:
+    errors.append(f"Subject too short ({len(subject)} chars; minimum 10).")
+if len(subject) > 50:
+    errors.append(f"Subject too long ({len(subject)} chars; maximum 50).")
+if subject.endswith("."):
+    errors.append("Subject must not end with a period.")
+
+if errors:
+    print("COMMIT REJECTED:", file=sys.stderr)
+    print(f"  Subject: {subject!r} ({len(subject)} chars)", file=sys.stderr)
+    for err in errors:
+        print(f"  - {err}", file=sys.stderr)
+    print("  Example: 'chore(repo): organize project directories'", file=sys.stderr)
+    sys.exit(1)
+EOF

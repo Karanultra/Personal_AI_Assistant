@@ -2,7 +2,7 @@
 
 ## Layout
 
-This is the proposed complete authored file set for the first release. Paths in the table are relative to the repository root and are proposals unless already present. Directory prefixes define ownership. Use Python namespace packages with explicit package discovery, or add empty package markers during packaging. Build outputs, local media, secrets and generated SDK files are excluded. Milestone and task IDs join to the [checklist](../../IMPLEMENTATION_CHECKLIST.md). The [contract catalog](06_AGENT_INTELLIGENCE.md) defines typed records. Repeated files have more than one responsibility or delivery stage.
+This is the proposed complete authored file set for the first release. Paths in the table are relative to the repository root and are proposals unless already present. Directory prefixes define ownership. Use Python namespace packages with explicit package discovery, or add empty package markers during packaging. Build outputs, local media, secrets and generated SDK files are excluded. Milestone and task IDs join to the [checklist](IMPLEMENTATION_CHECKLIST.md). The [contract catalog](06_AGENT_INTELLIGENCE.md) defines typed records. Repeated files have more than one responsibility or delivery stage.
 
 ```text
   .github/workflows/checks.yml

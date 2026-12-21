@@ -1,10 +1,10 @@
 # Implementation checklist
 
-**Development limited to P01 and P02. All acceptance boxes remain open.** The [baseline](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#6-implementation-sequence) retains milestone IDs. Mandatory live capability work is pulled forward, and P07 is a prototype until G01–G07 pass. Unimplemented interfaces remain proposals. See the [file map](docs/planning/11_PROJECT_BLUEPRINT.md) for contracts and [experiments](docs/planning/14_TESTING_STRATEGY.md) for X1–X8.
+**Development limited to P01 and P02. All acceptance boxes remain open.** The [baseline](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#6-implementation-sequence) retains milestone IDs. Mandatory live capability work is pulled forward, and P07 is a prototype until G01–G07 pass. Unimplemented interfaces remain proposals. See the [file map](11_PROJECT_BLUEPRINT.md) for contracts and [experiments](14_TESTING_STRATEGY.md) for X1–X8.
 
 Each row is independently reviewable. Prerequisites are minimum gates, not instructions to execute tests. Only the user conducts live tests. Record build, actual outcome and evidence before checking a box. A blocked provider or unavailable device stays unchecked. Preserve raw errors privately with stage. No use of fictitious controls or success.
 
-**Current estimate** · 90 unchecked tasks across 15 milestones, 659 engineering hours. The previous 64 tasks totaled 350 hours. P08-T02 increases from 7 to 15 hours and 26 new tasks add 301 hours. At 10–12 hours/week allow 55–66 working weeks before contingency. See the [milestone totals](docs/planning/12_DEVELOPMENT_ROADMAP.md#milestone-details) for scheduling, exclusions and release dependencies.
+**Current estimate** · 90 unchecked tasks across 15 milestones, 659 engineering hours. The previous 64 tasks totaled 350 hours. P08-T02 increases from 7 to 15 hours and 26 new tasks add 301 hours. At 10–12 hours/week allow 55–66 working weeks before contingency. See the [milestone totals](12_DEVELOPMENT_ROADMAP.md#milestone-details) for scheduling, exclusions and release dependencies.
 
 ## P01 and P02 evidence status
 
@@ -319,7 +319,7 @@ P04-T02 is an independently skippable sampled comparison for Guide, budgeted in 
 
 ## Additional mandatory live tasks
 
-All tasks below await acceptance. P01-T04 and P02-T05 have source changes recorded above. IDs preserve the original milestone numbering. G01–G07 are defined in [the release gates](docs/planning/14_TESTING_STRATEGY.md#mandatory-live-release-gates).
+All tasks below await acceptance. P01-T04 and P02-T05 have source changes recorded above. IDs preserve the original milestone numbering. G01–G07 are defined in [the release gates](14_TESTING_STRATEGY.md#mandatory-live-release-gates).
 
 - [ ] P01-T04 — Verify live capabilities
 

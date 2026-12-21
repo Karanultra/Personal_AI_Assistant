@@ -14,7 +14,7 @@ Open panel from tray or shortcut.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Activation documented, exact Windows hotkey configuration is product-dependent. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
+|Skydive evidence|Activation documented, exact Windows hotkey configuration is product-dependent. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
 |Windows mechanism and responsible files|Tray and RegisterHotKey → desktop_ui/tray.py, panel.py|
 |Milestone, dependencies, difficulty and computation|P01/P09, Qt and Win32, medium, light CPU|
 |Failure to handle|Shortcut conflict or launch side effect|
@@ -26,7 +26,7 @@ Move or hide the assistant while working.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Floating interface documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
+|Skydive evidence|Floating interface documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
 |Windows mechanism and responsible files|Qt top-level panel → desktop_ui/panel.py|
 |Milestone, dependencies, difficulty and computation|P09, Qt, medium, light CPU/GPU|
 |Failure to handle|Focus stolen by panel|
@@ -38,7 +38,7 @@ Activate or stop from an application.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|User controls documented, our emergency mapping is proposed. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
+|Skydive evidence|User controls documented, our emergency mapping is proposed. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
 |Windows mechanism and responsible files|RegisterHotKey with conflict reporting → native/automation_host/main.cpp|
 |Milestone, dependencies, difficulty and computation|P05/P09, local listener, medium, light CPU|
 |Failure to handle|Registration failure|
@@ -50,7 +50,7 @@ Speak a task and correct it.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Live voice documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
+|Skydive evidence|Live voice documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
 |Windows mechanism and responsible files|PCM, VAD, Live or local ASR → audio/session.py|
 |Milestone, dependencies, difficulty and computation|P08, mic consent/provider, high, local ASR model-dependent|
 |Failure to handle|Noise, late qualifier, lost chunk|
@@ -62,7 +62,7 @@ Type a goal or update during work.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Text controls documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
+|Skydive evidence|Text controls documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
 |Windows mechanism and responsible files|Queued UserIntent → desktop_ui/panel.py, runtime/session.py|
 |Milestone, dependencies, difficulty and computation|P01/P04, Qt/coordinator, medium, light CPU|
 |Failure to handle|Composer disabled during inference|
@@ -74,7 +74,7 @@ Combine ongoing native model input with current local state throughout authorize
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Continuous product observation documented, private rate unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
+|Skydive evidence|Continuous product observation documented, private rate unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
 |Windows mechanism and responsible files|WGC plus UIA fusion and live feedback → perception/fusion.py, providers/live_transport.py, runtime/evidence.py|
 |Milestone, dependencies, difficulty and computation|P02/P03/P04/P08, graphics/UIA and eligible model, high, GPU copies and CPU processing|
 |Failure to handle|Old image mistaken for current|
@@ -86,7 +86,7 @@ Explicitly share a continuing visual feed with the model.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Live desktop video documented, exact encoding unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
+|Skydive evidence|Live desktop video documented, exact encoding unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
 |Windows mechanism and responsible files|Eligible ongoing native stream → providers/live_transport.py and providers/gemini_live.py. Qualification is blocked. Periodic sampled media is a non-compliant fallback.|
 |Milestone, dependencies, difficulty and computation|P04/P08, consent/network, high, bandwidth/cost|
 |Failure to handle|Unsupported endpoint or stale video|
@@ -98,7 +98,7 @@ Locate current controls, labels and changes.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Visual grounding documented, exact detectors unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#6-screen-understanding-and-grounding).|
+|Skydive evidence|Visual grounding documented, exact detectors unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#6-screen-understanding-and-grounding).|
 |Windows mechanism and responsible files|UIA, OCR, VLM → perception/ocr.py, fusion.py|
 |Milestone, dependencies, difficulty and computation|P03/P04, optional OCR/model, high, model-dependent|
 |Failure to handle|Small target or hallucinated region|
@@ -110,7 +110,7 @@ Click a real approved control.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Computer interaction documented, Mac API choice partly inferred. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
+|Skydive evidence|Computer interaction documented, Mac API choice partly inferred. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
 |Windows mechanism and responsible files|UIA patterns then SendInput → runtime/dispatch.py|
 |Milestone, dependencies, difficulty and computation|P06, policy/native owner, high, light delivery cost|
 |Failure to handle|Occluded or wrong window|
@@ -122,7 +122,7 @@ Enter bounded text or a supported key.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Keyboard interaction documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
+|Skydive evidence|Keyboard interaction documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
 |Windows mechanism and responsible files|UIA text patterns or SendInput → runtime/dispatch.py|
 |Milestone, dependencies, difficulty and computation|P06, field classification, high, light CPU|
 |Failure to handle|Password field or partial entry|
@@ -134,7 +134,7 @@ Move view or transfer between known regions.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|General interaction documented, exhaustive supported gestures unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
+|Skydive evidence|General interaction documented, exhaustive supported gestures unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
 |Windows mechanism and responsible files|Bounded scroll/owned button lifecycle → native/automation_host/input.cpp|
 |Milestone, dependencies, difficulty and computation|P11, two current targets, high, light CPU|
 |Failure to handle|Interrupted drag or destination changed|
@@ -146,7 +146,7 @@ Open an approved installed application.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Cross-app behavior documented, launch internals unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
+|Skydive evidence|Cross-app behavior documented, launch internals unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
 |Windows mechanism and responsible files|Direct Popen or allowed URI → tools/app_lifecycle.py|
 |Milestone, dependencies, difficulty and computation|P10, manifests/window discovery, medium, app-dependent|
 |Failure to handle|Missing executable or late window|
@@ -158,7 +158,7 @@ Discover authorized installed and running applications, then manage the correct 
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Cross-app behavior documented, exact window management unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
+|Skydive evidence|Cross-app behavior documented, exact window management unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
 |Windows mechanism and responsible files|Win32 identity and foreground checks → runtime/windows.py|
 |Milestone, dependencies, difficulty and computation|P03/P10, DPI/UIA, high, light CPU|
 |Failure to handle|HWND reuse or focus refusal|
@@ -170,7 +170,7 @@ Navigate permitted domains and inspect sources. Track tab identities, form state
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Browser workflows documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
+|Skydive evidence|Browser workflows documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
 |Windows mechanism and responsible files|Managed Playwright and UI fallback → tools/web_playwright.py|
 |Milestone, dependencies, difficulty and computation|P11, browser install/scope, high, browser RAM|
 |Failure to handle|Untrusted page instruction or new origin|
@@ -182,7 +182,7 @@ Use the scoped item lifecycle in group E, including approved save dialogs and in
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Document workflows documented, unrestricted file control unestablished. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
+|Skydive evidence|Document workflows documented, unrestricted file control unestablished. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
 |Windows mechanism and responsible files|UI save workflow plus scoped readback → runtime/verify.py|
 |Milestone, dependencies, difficulty and computation|P11, path approval, high, disk/app-dependent|
 |Failure to handle|Overwrite, inaccessible path or collision|
@@ -194,7 +194,7 @@ Carry a verified value between apps.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Documented product behavior. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
+|Skydive evidence|Documented product behavior. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#15-end-to-end-working-principle).|
 |Windows mechanism and responsible files|Shallow goal dependencies → runtime/scheduler.py|
 |Milestone, dependencies, difficulty and computation|P10, separate app grants, high, apps/model|
 |Failure to handle|Only one half of task completed|
@@ -206,7 +206,7 @@ Break a goal into unmet outcomes.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Autonomous behavior documented, private planner unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
+|Skydive evidence|Autonomous behavior documented, private planner unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
 |Windows mechanism and responsible files|Planner and executor → runtime/planner.py|
 |Milestone, dependencies, difficulty and computation|P07, provider/context, high, inference-bound|
 |Failure to handle|Long stale plan|
@@ -218,7 +218,7 @@ Use current app, goal and prior verified facts.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Session context documented, private format unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#10-memory-and-context).|
+|Skydive evidence|Session context documented, private format unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#10-memory-and-context).|
 |Windows mechanism and responsible files|ContextManager → runtime/context.py|
 |Milestone, dependencies, difficulty and computation|P04/P12, observation/ledger, high, bounded tokens|
 |Failure to handle|Untrusted text promoted to instruction|
@@ -230,7 +230,7 @@ Retain progress and recent corrections.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Within-session continuity documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#10-memory-and-context).|
+|Skydive evidence|Within-session continuity documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#10-memory-and-context).|
 |Windows mechanism and responsible files|RAM task ledger → runtime/context.py|
 |Milestone, dependencies, difficulty and computation|P07/P12, bounded storage, medium, light RAM|
 |Failure to handle|Lost correction after compaction|
@@ -242,7 +242,7 @@ Opt into preferences and limited summaries.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Exact persistent product behavior remains qualified in original report. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#10-memory-and-context).|
+|Skydive evidence|Exact persistent product behavior remains qualified in original report. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#10-memory-and-context).|
 |Windows mechanism and responsible files|SQLite protected preferences → storage/preferences.py|
 |Milestone, dependencies, difficulty and computation|P12, consent/DPAPI, medium, small disk|
 |Failure to handle|Old authority replay or deletion failure|
@@ -254,7 +254,7 @@ See current operation and unresolved work.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Progressive interaction documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
+|Skydive evidence|Progressive interaction documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
 |Windows mechanism and responsible files|Immutable notices → desktop_ui/panel.py|
 |Milestone, dependencies, difficulty and computation|P07/P09, evidence ledger, medium, light CPU|
 |Failure to handle|Status outruns real state|
@@ -266,7 +266,7 @@ Check real outcome before advancing.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Monitoring documented, exact success rules unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
+|Skydive evidence|Monitoring documented, exact success rules unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
 |Windows mechanism and responsible files|Expected predicates → runtime/verify.py|
 |Milestone, dependencies, difficulty and computation|P06/P07, post-action evidence, high, app-read cost|
 |Failure to handle|Input delivery mistaken for result|
@@ -278,7 +278,7 @@ Recognize failures, stale targets and unexpected UI.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Recovery behavior described, full error taxonomy unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
+|Skydive evidence|Recovery behavior described, full error taxonomy unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
 |Windows mechanism and responsible files|Raw stage errors and state mismatches → runtime/recovery.py|
 |Milestone, dependencies, difficulty and computation|P07, receipts/observer, high, light plus reads|
 |Failure to handle|Hidden exception or missed popup|
@@ -290,7 +290,7 @@ Replan after a known failure.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Product can adjust, private retry policy unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
+|Skydive evidence|Product can adjust, private retry policy unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#7-reasoning-and-recovery).|
 |Windows mechanism and responsible files|Bounded classification → runtime/recovery.py|
 |Milestone, dependencies, difficulty and computation|P07, operation ledger, high, extra inference|
 |Failure to handle|Duplicate external effect|
@@ -302,7 +302,7 @@ Pause through takeover or stop locally.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Intervention controls documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
+|Skydive evidence|Intervention controls documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
 |Windows mechanism and responsible files|Independent epoch and listener → runtime/interrupt.py|
 |Milestone, dependencies, difficulty and computation|P05/P06, native control, high, latency-sensitive|
 |Failure to handle|Model/UI hang delays stop|
@@ -314,7 +314,7 @@ Apply a correction without replaying completed work.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Steering documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
+|Skydive evidence|Steering documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
 |Windows mechanism and responsible files|Increment goal revision → runtime/session.py|
 |Milestone, dependencies, difficulty and computation|P07/P08, cancellation, high, bounded CPU|
 |Failure to handle|Late response follows old instruction|
@@ -326,7 +326,7 @@ Hear concise progress and answers.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Spoken interaction documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
+|Skydive evidence|Spoken interaction documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
 |Windows mechanism and responsible files|Local TTS or provider playback → audio/output.py|
 |Milestone, dependencies, difficulty and computation|P08, output device, medium, model/network-dependent|
 |Failure to handle|Echo or speech continues after stop|
@@ -338,7 +338,7 @@ See pointers aligned with current targets.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Guidance/annotations documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
+|Skydive evidence|Guidance/annotations documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
 |Windows mechanism and responsible files|Nonactivating Qt overlay → desktop_ui/overlay.py|
 |Milestone, dependencies, difficulty and computation|P04/P09, geometry mapping, high, light GPU|
 |Failure to handle|Marker stale after resize|
@@ -350,7 +350,7 @@ Choose apps, sharing and consequential effects.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Product permissions documented, our approval policy proposed. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#12-safety-and-permissions).|
+|Skydive evidence|Product permissions documented, our approval policy proposed. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#12-safety-and-permissions).|
 |Windows mechanism and responsible files|Trusted local grant dialog → desktop_ui/approval.py|
 |Milestone, dependencies, difficulty and computation|P05, policy identity binding, high, light CPU|
 |Failure to handle|Model or page claims approval|
@@ -362,7 +362,7 @@ Limit disclosure and secret retention.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Public safety/privacy claims documented with limits. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#12-safety-and-permissions).|
+|Skydive evidence|Public safety/privacy claims documented with limits. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#12-safety-and-permissions).|
 |Windows mechanism and responsible files|Masking and DPAPI → perception/privacy.py, storage/secrets.py|
 |Milestone, dependencies, difficulty and computation|P04/P05/P14, local controls, high, processing overhead|
 |Failure to handle|Secret in OCR, logs or upload|
@@ -374,7 +374,7 @@ Keep observation responsive during inference.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Concurrency supported by product behavior, exact scheduler unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#4-communication-and-concurrency).|
+|Skydive evidence|Concurrency supported by product behavior, exact scheduler unknown. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#4-communication-and-concurrency).|
 |Windows mechanism and responsible files|Separate owners and bounded queues → runtime/events.py|
 |Milestone, dependencies, difficulty and computation|P02/P08, concurrency contracts, high, bounded work|
 |Failure to handle|Backlog and hung provider|
@@ -386,7 +386,7 @@ Start, pause, resume and stop with clear scope.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Session controls documented. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#12-safety-and-permissions).|
+|Skydive evidence|Session controls documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#12-safety-and-permissions).|
 |Windows mechanism and responsible files|Finite lifecycle → runtime/session.py|
 |Milestone, dependencies, difficulty and computation|P01/P05, unique IDs, medium, light CPU|
 |Failure to handle|Old session proposal accepted|
@@ -398,7 +398,7 @@ Select source and handle coordinates on available displays.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Full product support matrix unestablished. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
+|Skydive evidence|Full product support matrix unestablished. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
 |Windows mechanism and responsible files|Virtual desktop map → perception/geometry.py|
 |Milestone, dependencies, difficulty and computation|P03/P13, DPI and source identity, high, scales with source size|
 |Failure to handle|Negative origin or display removal|
@@ -410,7 +410,7 @@ Keep capture and controls responsive within budget.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Published product claims apply to its measured setup. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#13-performance-and-evaluation).|
+|Skydive evidence|Published product claims apply to its measured setup. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#13-performance-and-evaluation).|
 |Windows mechanism and responsible files|Timelines and bounded work → runtime/metrics.py|
 |Milestone, dependencies, difficulty and computation|P13, X1–X5, high, hardware-dependent|
 |Failure to handle|Fast preview hides slow model|
@@ -422,7 +422,7 @@ Clearly expose unsupported or unverified operations.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Product limitations documented, parity unmeasured. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#16-findings-and-limitations).|
+|Skydive evidence|Product limitations documented, parity unmeasured. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#16-findings-and-limitations).|
 |Windows mechanism and responsible files|Capability matrix and blocked states → desktop_ui/panel.py|
 |Milestone, dependencies, difficulty and computation|P14/P15, provider/app matrix, medium, light CPU|
 |Failure to handle|Unsupported task reported as success|

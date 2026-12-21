@@ -1,0 +1,67 @@
+#!/bin/sh
+# Pre-commit checks: block secrets/runtime artifacts and verify Python syntax.
+
+PY_BIN=""
+if command -v python >/dev/null 2>&1; then
+  PY_BIN="python"
+elif command -v python3 >/dev/null 2>&1; then
+  PY_BIN="python3"
+else
+  echo "pre-commit hook error: Python interpreter not found on PATH." >&2
+  exit 1
+fi
+
+"$PY_BIN" - <<'EOF'
+import py_compile
+import re
+import subprocess
+import sys
+
+staged = subprocess.check_output(
+    ["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"],
+    text=True,
+    encoding="utf-8",
+    errors="replace",
+).splitlines()
+
+blocked_patterns = (
+    re.compile(r"(^|/)settings\.json$"),
+    re.compile(r"(^|/)\.env(\.|$)"),
+    re.compile(r"\.(db|db-shm|db-wal|sqlite|sqlite3|pyc|pyo)$"),
+    re.compile(r"(^|/)__pycache__/"),
+)
+
+secret_patterns = (
+    re.compile(r"AIza[0-9A-Za-z\-_]{35}"),
+    re.compile(r"sk-[0-9A-Za-z]{20,}"),
+    re.compile(r"gh[opusr]_[0-9A-Za-z]{20,}"),
+)
+
+for path in staged:
+    norm = path.replace("\\", "/")
+    for pat in blocked_patterns:
+        if pat.search(norm):
+            print(f"PRE-COMMIT REJECTED: '{path}' is a blocked runtime/secret file.", file=sys.stderr)
+            sys.exit(1)
+
+    if path.endswith(".py"):
+        try:
+            py_compile.compile(path, doraise=True)
+        except py_compile.PyCompileError as exc:
+            print(f"PRE-COMMIT REJECTED: Syntax error in '{path}':\n{exc}", file=sys.stderr)
+            sys.exit(1)
+
+diff_text = subprocess.check_output(
+    ["git", "diff", "--cached", "-U0"],
+    text=True,
+    encoding="utf-8",
+    errors="replace",
+)
+for line in diff_text.splitlines():
+    if not line.startswith("+") or line.startswith("+++"):
+        continue
+    for pat in secret_patterns:
+        if pat.search(line):
+            print("PRE-COMMIT REJECTED: Potential API key or token detected in staged diff.", file=sys.stderr)
+            sys.exit(1)
+EOF

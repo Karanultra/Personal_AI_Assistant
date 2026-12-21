@@ -59,7 +59,7 @@ Show raw operational errors and failing stage privately to the user. Sanitize ex
 
 Treat each MCP server and tool as a separate optional capability with identity, schema, version, data destinations and effect classification. The MVP exposes no general shell or unrestricted execution server. Register only specifically reviewed tools through the same policy and dispatcher. Tool output is untrusted. Local stdio is not a security boundary by itself. A new server requires manifest/license review and an explicit enable action. Remote tools require destination permission, authentication and cost accounting.
 
-Existing MCP and legacy tool registries may inform adapters. They cannot bypass the single gate or regain old stored authority. See [Freefall's MCP comparison](FREEFALL_SOURCE_ANALYSIS.md#safety-and-limits) and [baseline guardrail findings](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#2-where-the-existing-project-stands).
+Existing MCP and legacy tool registries may inform adapters. They cannot bypass the single gate or regain old stored authority. See [Freefall's MCP comparison](FREEFALL_SOURCE_ANALYSIS.md#safety-and-limits) and [baseline guardrail findings](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#2-where-the-existing-project-stands).
 
 ## Remaining limits
 

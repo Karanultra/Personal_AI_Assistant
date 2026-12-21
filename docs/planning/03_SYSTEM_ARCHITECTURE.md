@@ -10,7 +10,7 @@ No route is currently fully qualified. Proposed new responsibilities extend Prov
 
 ## Ownership
 
-This refines the [baseline runtime design](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#3-runtime-architecture-and-contracts). Proposed methods describe contracts. The [source report](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#2-system-architecture) is a separate reconstruction. No private OpenAI architecture is assumed.
+This refines the [baseline runtime design](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#3-runtime-architecture-and-contracts). Proposed methods describe contracts. The [source report](SKYDIVE_ARCHITECTURE_ANALYSIS.md#2-system-architecture) is a separate reconstruction. No private OpenAI architecture is assumed.
 
 |Owner and interface|Receives → produces|Direct dependencies and communication|Invariant|
 |---|---|---|---|

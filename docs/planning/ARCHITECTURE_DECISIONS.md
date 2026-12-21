@@ -1,6 +1,6 @@
 # Architecture decisions
 
-ADR-20 through ADR-23 record the initial source implementation. Earlier decisions remain subject to their stated gates. The [weighted evaluation](docs/planning/07_WINDOWS_TECH_STACK.md#evaluation-method) provides the selection criteria. The preserved baseline remains valid except for explicitly recorded extensions and effort estimates.
+ADR-20 through ADR-23 record the initial source implementation. Earlier decisions remain subject to their stated gates. The [weighted evaluation](07_WINDOWS_TECH_STACK.md#evaluation-method) provides the selection criteria. The preserved baseline remains valid except for explicitly recorded extensions and effort estimates.
 
 
 ## P01 and P02 source decisions
@@ -47,10 +47,10 @@ Decisions dated 21 December 2026. Preserve ADR-01 through ADR-13, with ADR-13 ta
 |ID|Decision and rationale|Alternative considered|Evidence or reconsideration trigger|
 |---|---|---|---|
 |ADR-14|Resolve outcomes against current controls and live evidence. A single changing goal graph covers applications, browser, communications, commerce, files, productivity and Windows controls.|Keyword routing, fixed click sequences and app-specific workflows as prerequisites.|X6 on fresh apps with no dedicated adapter. Add only narrowly scoped optional ports.|
-|ADR-15|Version the 29-kind [proposal and result contract](docs/planning/06_AGENT_INTELLIGENCE.md#schema). Keep scope, authorization, verification and Resume local.|Provider tools directly driving Windows.|Reject unmatched records, unverified shortcuts and unsupported real-world effects across every route.|
+|ADR-15|Version the 29-kind [proposal and result contract](06_AGENT_INTELLIGENCE.md#schema). Keep scope, authorization, verification and Resume local.|Provider tools directly driving Windows.|Reject unmatched records, unverified shortcuts and unsupported real-world effects across every route.|
 |ADR-16|Retain bounded, same-session identities for related tasks. At operation time revalidate profile, instance, generation and relevant content.|Remember titles, tab indexes or prior grants.|E01/E02 after tab reordering and replacement. Ask on uncertain attribution.|
 |ADR-17|For nonrepeatable external commitments use explicit approval, protected reservation, independent evidence and a private authentication/payment handoff. Offer preparation only without the required controls.|Retry an uncertain action or infer delivery from dispatch.|X7 must show no repeated commitments across interruption and restart. No guarantee of remote exactly-once delivery.|
 |ADR-18|P04-T04 investigates a native route. P08-T02 integrates that same eligible track during work. Preserve independent live feedback, C1–C6 and G01–G07.|Periodic image ingestion and response streaming as a live release route.|Unsupported filtered video or in-flight awareness keeps the product blocked.|
 |ADR-19|Publish a GitHub source project and reviewed packages, with BYOK, local options, manual updates and user evidence per Windows track.|One broad claim for every Windows build, model and app.|Separate X8, workflow and live evidence for each supported configuration.|
 
-The [revised estimate](docs/planning/12_DEVELOPMENT_ROADMAP.md#milestone-details) is 90 pending tasks and 659 engineering hours before contingency. See the [readiness audit](docs/planning/REQUIREMENTS_TRACEABILITY.md#final-planning-readiness) for limitations.
+The [revised estimate](12_DEVELOPMENT_ROADMAP.md#milestone-details) is 90 pending tasks and 659 engineering hours before contingency. See the [readiness audit](REQUIREMENTS_TRACEABILITY.md#final-planning-readiness) for limitations.
