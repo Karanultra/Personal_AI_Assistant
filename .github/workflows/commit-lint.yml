@@ -1,0 +1,61 @@
+name: Commit Lint
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-commits:
+    name: Validate PR Title and Commits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/check_commit_msg.py --message "$PR_TITLE"
+
+      - name: Validate commit subjects in PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python - <<'EOF'
+          import os, subprocess, sys
+          sys.path.insert(0, os.path.abspath("scripts"))
+          from check_commit_msg import validate_subject
+
+          base = os.environ["BASE_SHA"]
+          head = os.environ["HEAD_SHA"]
+          subjects = subprocess.check_output(
+              ["git", "log", "--format=%s", f"{base}..{head}"],
+              text=True,
+              encoding="utf-8",
+              errors="replace",
+          ).splitlines()
+
+          failed = False
+          for subj in subjects:
+              errs = validate_subject(subj)
+              if errs:
+                  failed = True
+                  print(f"INVALID COMMIT: {subj!r} ({len(subj)} chars)", file=sys.stderr)
+                  for e in errs:
+                      print(f"  - {e}", file=sys.stderr)
+          if failed:
+              sys.exit(1)
+          print(f"All {len(subjects)} commit subject(s) valid.")
+          EOF
