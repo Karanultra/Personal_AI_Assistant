@@ -1,64 +1,97 @@
-# Windows Agent · read-only screen preview
+# Personal AI Assistant (Windows Agent)
 
-The current development scope is P01–P02. The new Windows entry point starts idle. **Choose source** opens the Windows picker for one window or one display. The application has no microphone, inference, remote sharing, recording or input-control path in this mode. A display can contain unrelated private information. Prefer a single nonsensitive window.
+A Windows 10/11 desktop assistant currently in its **P01–P02 read-only screen preview** stage.
 
-This is development source. The native build, actual preview and performance still require verification on Windows. **Live AI monitoring is unavailable.** A moving local preview does not demonstrate that an AI model understands changes during work.
+You can select one window or display and view a live local preview inside the app. In this stage, there is **no microphone input, AI inference, remote sharing, screen recording, or mouse/keyboard control**.
 
-## Build and launch
+> **Status:** Development source. Native compilation, live preview, and performance still need verification on Windows. **Live AI monitoring is unavailable.**
 
-Use Windows 11 x64 or the separate Windows 10 22H2 x64 compatibility target. Install 64-bit CPython 3.11 with the Python launcher, Visual Studio 2022 Build Tools with Desktop development with C++, MSVC v143, Windows SDK 10.0.19041 or later including C++/WinRT, and CMake 3.24 or newer. Run from the repository root in Developer PowerShell for VS 2022. Stop at the first failed command.
+---
+
+## Quick Start (Windows)
+
+**Requirements:** Windows 11 x64 (or Windows 10 22H2 x64 target), Python 3.11 (64-bit), Visual Studio 2022 Build Tools (C++ / MSVC v143 / Windows SDK 10.0.19041+ with C++/WinRT), and CMake 3.24+.
+
+Run these commands from the repository root in **Developer PowerShell for VS 2022**:
 
 ```powershell
+# 1. Create and activate a virtual environment
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# 2. Build the native screen-capture helper
 cmake -S native/capture_host -B build/capture -G "Visual Studio 17 2022" -A x64
 cmake --build build/capture --config Release --target capture_host
+
+# 3. Launch the read-only preview app
 .\.venv\Scripts\python.exe main.py
 ```
 
-The launcher expects `build\capture\capture_host.exe`. An idle window alone does not prove capture works. Only start observation with an explicitly chosen source. **Stop** ends the source session. **Change source** ends it first and opens a new picker. A failed connection requires a new selection. No account or API key is needed.
+### Using the preview
+- **Choose source** — opens the Windows picker for a single window or display (prefer one non-sensitive window).
+- **Stop** — ends the current capture session.
+- **Change source** — stops the current session and lets you pick a new one.
 
-- [Build details, runtime inventory, evidence, troubleshooting and manual X1/G06 checks](docs/P01_P02.md)
-- [Current development status](docs/planning/DEVELOPMENT_PROGRESS.md)
-- [Implementation checklist](docs/planning/IMPLEMENTATION_CHECKLIST.md)
-- [Architecture and planning index](docs/planning/00_RESEARCH_INDEX.md)
-- [Contributing & SDLC guide](CONTRIBUTING.md)
+No account or API key is needed for P01–P02. For troubleshooting and manual verification steps, see [docs/P01_P02.md](docs/P01_P02.md).
 
-## Collaborator SDLC & Git Hooks
+---
 
-Enable the versioned Git hooks once per clone before committing:
+## Folder Map
+
+```text
+.
+├── main.py                # Active P01–P02 read-only PySide6 entry point
+├── desktop_ui/            # Preview UI window and watchdog
+├── runtime/               # Session lifecycle, IPC, metrics, and defaults
+├── perception/            # In-memory frame slots and privacy helpers
+├── providers/             # Offline provider capability catalog
+├── native/                # C++/WinRT WGC + D3D11 capture helper
+├── docs/                  # Operator guide, planning specs, and archived docs
+├── tests/                 # Unit, integration, and randomized unseen-task tests
+├── scripts/               # Git hook installer and manual test runners
+├── legacy/                # Quarantined older assistant code (not active)
+├── tools/                 # Legacy OS/browser/file adapters (used by legacy/)
+├── .githooks/             # Enforced commit-msg and pre-commit hooks
+└── .github/               # Pull request template
+```
+
+---
+
+## For Contributors
+
+Set up the repository Git hooks once per clone:
 
 ```powershell
 .\scripts\install_hooks.ps1
 ```
 
-Work on feature/fix/docs/chore/test branches and keep commit subject lines generalized and **50 characters maximum** (`<type>(<scope>): <summary>`). See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+Key rules:
+- Work on a branch (`feat/`, `fix/`, `docs/`, `chore/`, `test/`, `refactor/`), not directly on `main`.
+- Keep commit subjects generalized and **50 characters max** (`<type>(<scope>): <summary>`).
+- Never commit `settings.json`, `*.db`, `.env`, API keys, or `__pycache__/`.
 
-## Legacy boundary
+---
 
-The former Qt entry point is preserved in `legacy_desktop.py` with automatic mic activation removed. It and the older engines, tests and dependency list are excluded from this runtime. Legacy scripts can affect the desktop. Do not run them to validate the preview. Do not distribute the working tree, settings, credentials, diagnostic reports or databases. Follow the source inventory in the guide.
+## Key Documentation
 
-## Repository structure
-
-| Path | Description |
+| Document | Purpose |
 | --- | --- |
-| `main.py`, `desktop_ui/` | Active P01–P02 read-only PySide6 preview entry point (`__init__.py`, `preview.py`, `watchdog.py`). |
-| `runtime/` | Session lifecycle, IPC channel, metrics, and local defaults (`__init__.py`, `ipc.py`, `lifecycle.py`, `metrics.py`, `session.py`, `settings.py`). |
-| `perception/` | Bounded in-memory frame slots and privacy helpers (`__init__.py`, `frames.py`, `privacy.py`). |
-| `providers/` | Offline typed provider capability catalog (`__init__.py`, `base.py`, `catalog.py`). |
-| `native/` | C++/WinRT WGC and D3D11 capture helper (`capture_host/CMakeLists.txt`, `main.cpp`, `frames.cpp`, `frames.hpp`, `common/channel.hpp`). |
-| `docs/` | Operator guide ([docs/P01_P02.md](docs/P01_P02.md)), planning docs under `docs/planning/` ([00_RESEARCH_INDEX.md](docs/planning/00_RESEARCH_INDEX.md), `PROJECT_CONTEXT.md`, `ARCHITECTURE_DECISIONS.md`, `DEVELOPMENT_PROGRESS.md`, `IMPLEMENTATION_CHECKLIST.md`, `SKYDIVE_ARCHITECTURE_ANALYSIS.md`, `WINDOWS_AGENT_IMPLEMENTATION_PLAN.md`), and historical reports under `docs/archive/`. |
-| `tests/` | Organized test suites (`tests/unit/`, `tests/integration/`, `tests/unseen/` randomized unseen-task suite, and `tests/reports/`). |
-| `scripts/` | Git hook installer (`install_hooks.ps1`) and manual live-test runners (`run_random_live_tasks.py`, `run_live_manual_tests.py`, `run_final_real_world_acceptance.py`). |
-| `.githooks/`, `.github/` | Versioned `commit-msg` and `pre-commit` hooks, plus PR template. |
-| `tools/` | Legacy Windows/browser/file/system adapters (`__init__.py`, `app_lifecycle.py`, `file_search.py`, `system_tools.py`, `vision_fallback.py`, `web_playwright.py`, `windows_ui.py`). |
-| `.agents/`, `AGENTS.md`, `CONTRIBUTING.md` | Agent behavioral, manual-testing, architecture, SDLC, and commit-message rules. |
-| `legacy/` | Quarantined prior runtime and helpers (`legacy_desktop.py`, `agent_engine.py`, `computer_use_agent.py`, `config.py`, `guardrails.py`, `instagram_controller.py`, `memory.py`, `platform_tools.py`, `tool_registry.py`, `voice_engine.py`). |
-| Config & Git metadata | `.gitignore`, `.gitattributes`, `requirements.txt` (P01–P02 preview deps), `requirements-legacy.txt` (legacy deps). |
+| [docs/P01_P02.md](docs/P01_P02.md) | Detailed P01–P02 build guide, troubleshooting, and manual checks |
+| [docs/planning/00_RESEARCH_INDEX.md](docs/planning/00_RESEARCH_INDEX.md) | Index of architecture and planning specs |
+| [docs/planning/DEVELOPMENT_PROGRESS.md](docs/planning/DEVELOPMENT_PROGRESS.md) | Current development and validation status |
+| [docs/planning/IMPLEMENTATION_CHECKLIST.md](docs/planning/IMPLEMENTATION_CHECKLIST.md) | Task checklist and acceptance evidence |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branching, commits, hooks, and PR workflow |
+| [AGENTS.md](AGENTS.md) | Rules for AI coding agents and manual testing |
+| [SECURITY.md](SECURITY.md) | Security defaults, scope, and vulnerability reporting |
+| [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Collaboration expectations |
+| [SUPPORT.md](SUPPORT.md) | Getting help and reporting issues |
+| [CHANGELOG.md](CHANGELOG.md) | Summary of repository changes |
+| [LICENSE.md](LICENSE.md) | Proposed licensing status and third-party notes |
+| [docs/README.md](docs/README.md) | Guide to `docs/`, `planning/`, and `archive/` |
+| [tests/README.md](tests/README.md) | Guide to unit, integration, and unseen-task tests |
 
-### Local-only files excluded from Git
+---
 
-- `settings.json` — contains local provider credentials/API keys (never commit).
-- `assistant.db` (and `*.db`, `*.sqlite*`) — runtime SQLite audit logs and local history.
-- `__pycache__/`, `.pytest_cache/`, `*.pyc` — auto-generated Python/pytest caches.
-- `.git/` — local Git object database.
+## Legacy Code Boundary
+
+Older assistant modules live in `legacy/` (with dependencies in `requirements-legacy.txt`) and `tools/`. They are **not** used by the P01–P02 preview app and should not be run to validate it. Some legacy scripts can interact with the desktop.
