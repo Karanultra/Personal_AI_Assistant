@@ -1,5 +1,7 @@
 # Agent Behavioral Rules: Anti-Hallucination, Accuracy & Manual Testing Protocol
 
+> Quick links: [README.md](README.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CHANGELOG.md](CHANGELOG.md) · [LICENSE.md](LICENSE.md)
+
 ## 1. Zero Hallucinations & Absolute Grounded Truth
 - **Never fabricate or simulate execution success**: Never claim an action succeeded unless verified by observable, empirical reality.
 - **Never invent fake outputs**: Do not create simulated process IDs, fake window handles (HWNDs), fake snapshot deltas, or synthetic UI states.
