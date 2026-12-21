@@ -6,7 +6,7 @@ The sampled-workload prices below cannot be presented as the cost of satisfying 
 
 ## Baseline
 
-No device or API measurements were made. All ranges are **engineering estimates** for a single 1080p view and one user, intended to size experiments. The [baseline targets](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#measurements) are acceptance criteria. OpenAI's [published product comparisons](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#13-performance-and-evaluation) concern a different system.
+No device or API measurements were made. All ranges are **engineering estimates** for a single 1080p view and one user, intended to size experiments. The [baseline targets](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#measurements) are acceptance criteria. OpenAI's [published product comparisons](SKYDIVE_ARCHITECTURE_ANALYSIS.md#13-performance-and-evaluation) concern a different system.
 
 |Configuration|Expected working set and load during motion|Feasible work and constraints|
 |---|---|---|

@@ -2,7 +2,7 @@
 
 ## Required behavior and separate capabilities
 
-The [mandatory amendment](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#mandatory-live-ai-monitoring-requirement) governs this design. Observation is active throughout reasoning, input, verification and correction handling until the user pauses media, revokes permission or stops. Capture, transmission and model understanding have independent state and evidence.
+The [mandatory amendment](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#mandatory-live-ai-monitoring-requirement) governs this design. Observation is active throughout reasoning, input, verification and correction handling until the user pauses media, revokes permission or stops. Capture, transmission and model understanding have independent state and evidence.
 
 |Capability|Design obligation|What cannot establish it|
 |---|---|---|

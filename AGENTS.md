@@ -43,15 +43,20 @@
 ## 5. Planning records and current phase
 
 - The current work is implementation planning. Do not begin a development milestone, install dependencies or execute desktop automation until the user requests development.
-- Read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [the planning index](docs/planning/00_RESEARCH_INDEX.md) and [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for the current state.
-- Preserve the original [Skydive research](SKYDIVE_ARCHITECTURE_ANALYSIS.md) and [Windows implementation plan](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md). Record refinements in the linked planning documents and [architecture decisions](ARCHITECTURE_DECISIONS.md).
-- [IMPLEMENTATION_CHECKLIST.md](IMPLEMENTATION_CHECKLIST.md) contains proposed tasks. Keep them unchecked until their stated acceptance evidence exists. A completed planning document does not establish an implemented feature.
+- Read [PROJECT_CONTEXT.md](docs/planning/PROJECT_CONTEXT.md), [the planning index](docs/planning/00_RESEARCH_INDEX.md) and [DEVELOPMENT_PROGRESS.md](docs/planning/DEVELOPMENT_PROGRESS.md) for the current state.
+- Preserve the original [Skydive research](docs/planning/SKYDIVE_ARCHITECTURE_ANALYSIS.md) and [Windows implementation plan](docs/planning/WINDOWS_AGENT_IMPLEMENTATION_PLAN.md). Record refinements in the linked planning documents and [architecture decisions](docs/planning/ARCHITECTURE_DECISIONS.md).
+- [IMPLEMENTATION_CHECKLIST.md](docs/planning/IMPLEMENTATION_CHECKLIST.md) contains proposed tasks. Keep them unchecked until their stated acceptance evidence exists. A completed planning document does not establish an implemented feature.
 - Track unresolved original-prompt coverage in [REQUIREMENTS_TRACEABILITY.md](docs/planning/REQUIREMENTS_TRACEABILITY.md). The separately promised master prompt remains pending.
 - These navigation notes preserve all behavioral and manual-testing rules above. A later explicit user instruction to start development changes the planning phase without waiving those rules.
 
 ---
 
-## 6. Commit Message Standards
-- **Subject line capacity**: Keep the commit title concise and within **50 characters** (never exceed 50 characters).
-- **Style**: Write a simple, clear, generalized summary in plain language rather than listing narrow or task-specific details in the title.
-- **Details in body**: After one blank line, list the full breakdown of changes, affected areas, and notes as bullet points in the commit body.
+## 6. SDLC, Commit Message & Git Hook Rules
+- **Branching**: Create feature/fix/docs/chore/test branches instead of committing directly to `main`.
+- **Git Hooks**: All contributors and agents must have `.githooks/` active (`git config core.hooksPath .githooks`, via `scripts/install_hooks.ps1`). Never bypass hooks with `--no-verify`.
+- **Commit Message Format (40–50 Characters Max)**:
+  - Format: `<type>(<scope>): <summary>` or `<type>: <summary>`
+  - Allowed types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `style`, `build`
+  - Length: **10–50 characters** on the subject line (target 40–50 chars), imperative mood, lowercase summary, no trailing period.
+  - Keep messages **generalized** to the component/area rather than overly specific to individual files or internal details; put detailed bullet points in the commit body after one blank line.
+- **Pre-Commit Hygiene**: Never stage `settings.json`, `.env`, `*.db`, `*.sqlite*`, `__pycache__/`, or API keys/tokens. See [CONTRIBUTING.md](CONTRIBUTING.md).
