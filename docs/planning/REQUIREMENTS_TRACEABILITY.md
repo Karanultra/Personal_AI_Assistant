@@ -1,9 +1,93 @@
 # Requirements traceability and final planning audit
 
+## Development evidence for P01 and P02
+
+21 December 2026 · The current scope is the read-only implementation requested in attachment 400397e7-f000-45bf-874f-f6f2c8196c3b. The historical planning audit follows. See the [individual task status](../../IMPLEMENTATION_CHECKLIST.md#p01-and-p02-evidence-status) and [development report](../P01_P02.md). No acceptance gate is closed.
+
+|Requirement|Implementation evidence|Outstanding proof|
+|---|---|---|
+|P01-T01 inventory and isolation|README, requirements groups, .gitignore, .gitattributes and [inventory](../P01_P02.md#inventory-and-changes). Pre-change Git index contained 72 entries.|Clean checkout, distribution review and credential/history audit before public release.|
+|P01-T02 and P01-T03|main.py, runtime/session.py, runtime/lifecycle.py and desktop_ui/watchdog.py. Legacy desktop separated. No automatic source activation.|User-observed idle startup, Stop and recovery deadlines.|
+|P01-T04 and LIVE-02–04|providers/base.py and providers/catalog.py distinguish local preview, periodic images, native tracks, observed behavior and account evidence. [Provider review](../P01_P02.md#p01-t04-provider-review).|Account eligibility, concurrent awareness and correction tests pending. No route qualified.|
+|P02-T01–T02 and LIVE-01|Native WGC helper, explicit window or display, D3D11, source QPC, generations and three slots. [Capture architecture](../P01_P02.md#capture-architecture).|MSVC build and user-run X1. This does not exercise simultaneous AI reasoning or action.|
+|P02-T03 and P02-T04|runtime/ipc.py, perception/frames.py, runtime/metrics.py, desktop_ui/preview.py and native/common/channel.hpp.|Security review, second-client rejection, real preview and timing evidence.|
+|P02-T05 and LIVE-07|Anonymous mapping, short-lived memory copies, no image encoder or recording path. [G06 subset](../P01_P02.md#manual-x1-and-privacy-checks).|Actual filesystem-write trace and later SDK coverage.|
+|LIVE-05, LIVE-06 and LIVE-08|Local generation rejection, preview Stop and unavailable-model labeling only.|Action freshness, independent input revocation and all mode transitions remain pending. Full G01–G07 required.|
+
+## Final planning readiness
+
+**21 December 2026 · Planning only.** This audit covers the final product request in attachment 1913857f-bd1a-4c3b-bfef-754d5ad23ed8. It extends the original research and live amendment. The project has a defined first read-only milestone. **Release of the requested live agent is blocked.** No accessible provider configuration has demonstrated sustained model awareness during reasoning and action in this project. No implementation task, experiment or workflow gate is signed off.
+
+Read the [Windows plan](../../WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#general-computer-use-on-windows-10-and-11), [workflow examples](02_FEATURE_ANALYSIS.md#dynamic-task-examples), [action contracts](06_AGENT_INTELLIGENCE.md#per-action-enforcement), [workflow evidence matrix](14_TESTING_STRATEGY.md#workflow-acceptance-matrix) and [task list](../../IMPLEMENTATION_CHECKLIST.md) together. Historical statuses below apply only to their original reviews. Earlier claims of universal completion, static success reports and older screenshot-based proposals in the repository are excluded as acceptance evidence.
+
+### Ten engineering questions
+
+Each row gives the principal disposition. FULLY COVERED IN PLAN denotes a specified design and acceptance path. PARTIALLY COVERED IN PLAN identifies a limit on the design's reach. MISSING FROM PLAN denotes a requested design with no proposed mechanism. REQUIRES EXPERIMENTAL VALIDATION identifies a question that needs measured results. BLOCKED BY EXTERNAL DEPENDENCY means progress depends on evidence or access outside the project. None of these labels certifies implementation.
+
+|Question|Classification|Engineering judgment and next evidence|
+|---|---|---|
+|1. Continuous live AI understanding during reasoning and execution?|BLOCKED BY EXTERNAL DEPENDENCY|The [concurrent architecture](03_SYSTEM_ARCHITECTURE.md#mandatory-live-architecture) separates capture, eligible video transport and model feedback. No accessible route has established all three during outstanding work. P01-T04, P04-T04 and X3 must establish eligibility before broad investment.|
+|2. Generalization to unfamiliar apps?|REQUIRES EXPERIMENTAL VALIDATION|The [planner](06_AGENT_INTELLIGENCE.md#planning-for-an-unfamiliar-interface) can propose from current controls and live regions in the design. Demonstrate transfer on unseen apps without scripts in X6. Missing accessible identities or ambiguous visual regions may prevent action.|
+|3. Arbitrary multi-step workflows within OS permissions?|PARTIALLY COVERED IN PLAN|Revisable goals compose known operations. OS access alone does not establish user intent, provider disclosure rights, control semantics or outcome evidence. Unknown consequences, missing tools and unverifiable outcomes require clarification, handoff or a partial report.|
+|4. Interrupt and redirect in real time?|REQUIRES EXPERIMENTAL VALIDATION|[Independent revocation](CONCURRENCY.md#workflow-races-and-effect-ordering) and concurrent correction delivery are separate. G03–G05 must measure both channels and distinguish already-issued effects.|
+|5. Recover from unexpected screen changes?|REQUIRES EXPERIMENTAL VALIDATION|[Scene invalidation](04_SCREEN_STREAMING.md#scene-changes-and-private-handoffs), re-grounding, bounded replanning and modal handling cover known changes. X4, X6 and G04 must verify recovery under motion and lost scope.|
+|6. Independently verify completion?|REQUIRES EXPERIMENTAL VALIDATION|The verifier requires new, attributable evidence for every requested outcome, including preservation of unrelated objects. E01–E08 and X7 test the boundary. Services without reliable confirmation must yield UNKNOWN.|
+|7. Avoid hardcoded workflows?|FULLY COVERED IN PLAN|P03-T05 and P07-T05 specify general discovery and goal planning. Site examples are acceptance scenarios. Reviewed ports improve individual operations. X6 tests the future implementation.|
+|8. Install and use through public open source?|REQUIRES EXPERIMENTAL VALIDATION|[GitHub distribution](OPEN_SOURCE_RELEASE.md#public-github-distribution-and-ordinary-user-setup), package selection, BYOK, maintenance and rollback are planned. Ownership clearance, reviewed artifacts, signing and X8 remain outstanding.|
+|9. Integrate additional providers independently?|FULLY COVERED IN PLAN|The [provider interface](05_AI_MODEL_COMPARISON.md#independent-provider-integration) and P12-T03–T08 isolate credentials, capability, cost, modes and tools. Adding a planner cannot confer live eligibility. Each actual route needs evidence.|
+|10. Important gaps remaining?|PARTIALLY COVERED IN PLAN|The requested behavior has design coverage. The exact native bridge, reliable identity on unmanaged surfaces, service-specific confirmation evidence and the supported platform matrix remain unresolved. See the decisions below.|
+
+Of the ten judgments, two cover a specified planning design, two have scope limits, five require experiments and one is externally blocked. No whole question lacks a design path. That count is a planning summary only.
+
+### Requirement coverage for the final request
+
+Each status applies to the grouped deliverables named in its row. If a design and its runtime proof have different dispositions they appear separately. The older [live evidence register](#mandatory-live-monitoring-status) gives the per-capability implementation and provider status.
+
+|Requirement|Classification|Trace and limit|
+|---|---|---|
+|1. Open-source Windows 10/11 assistant, unfamiliar apps, selectable provider|FULLY COVERED IN PLAN|[Project scope](../../PROJECT_CONTEXT.md), ADR-14–19 and P15. Target x64 on separate OS tracks. No blanket support claim.|
+|2. C1 acquisition, bounded RAM/GPU, no default images or recordings|REQUIRES EXPERIMENTAL VALIDATION|P02-T01–T05, X1, G01 and G06 require write tracing including SDK and failure paths.|
+|2. C2 sustained supported video and C3 in-flight visual awareness|BLOCKED BY EXTERNAL DEPENDENCY|[Provider evidence](05_AI_MODEL_COMPARISON.md#official-provider-evidence), P04-T04, P08-T02, G02. The reviewed periodic image path is ineligible.|
+|2. C4 voice/text redirection, C5 current evidence, C6 independent user control|REQUIRES EXPERIMENTAL VALIDATION|P05-T03, P08-T03–T07, E08 and G03–G05. Reject stale actions even when the provider continues responding.|
+|2. No sequential capture loop, no silent fallback, all seven mandatory release gates|FULLY COVERED IN PLAN|[G01–G07](14_TESTING_STRATEGY.md#mandatory-live-release-gates), P09-T04, P14-T05. All remain pending.|
+|3. Natural language, discovery, perception, decomposition, action selection, recovery and completion|FULLY COVERED IN PLAN|[Decision records](03_SYSTEM_ARCHITECTURE.md#general-computer-use-and-evidence), P03-T05 and P07-T01–T06. Empirical generalization is question 2.|
+|4A. Application discovery, lifecycle, placement and unsaved work|FULLY COVERED IN PLAN|P10-T01 and P10-T04. Check the actual instance and protect dirty work.|
+|4B. Browser lifecycle, tab sets, search, navigation, forms, popups and file transfers|FULLY COVERED IN PLAN|P11-T01 and P11-T04–T07. Without stable identity, request user selection or decline.|
+|4C. Communication, similar recipients, draft, send, attachments and calls|FULLY COVERED IN PLAN|P11-T07–T09 and P05-T05. Independent status and consenting test destinations required.|
+|4D. Shopping, comparison, quantity, cart, delivery, charges, review, payment and order proof|FULLY COVERED IN PLAN|P11-T10–T11. [Effect review](09_SECURITY_AND_PRIVACY.md#consequence-and-approval-matrix) binds all material terms and separates cart authority from ordering.|
+|4C–D. Actual external confirmation and replay prevention|REQUIRES EXPERIMENTAL VALIDATION|X7 and individual service evidence. Withhold final commitments without protected reconciliation and a suitable authorized environment.|
+|4E. File and folder operations, Downloads, duplicate names, document editing and deletion|FULLY COVERED IN PLAN|P10-T06–T07, P11-T03. Deletion requires specific approval and a verifiable recovery path.|
+|4F. Documents, spreadsheets, slides, research, cross-app transfer and IDE assistance|FULLY COVERED IN PLAN|P10-T02–T03 and P11-T12–T13. No implicit execution permission.|
+|4G. Settings, window controls, device values and resource inspection|FULLY COVERED IN PLAN|P10-T04–T05. Require supported standard-user controls and readback.|
+|5. All eight instructions and twelve stages per instruction|FULLY COVERED IN PLAN|[E01–E08](02_FEATURE_ANALYSIS.md#dynamic-task-examples), including identity follow-up and real-time changes. These are prospective cases.|
+|6. Mouse, keyboard, ranges, clipboard, app, window, tab, inspection, search, wait, verify, clarify, review, pause, resume and stop|FULLY COVERED IN PLAN|[29 proposal kinds](06_AGENT_INTELLIGENCE.md#schema) and [trusted controls](06_AGENT_INTELLIGENCE.md#extended-workflows). P04-T05, P05 and P06. Pause and Resume stay outside the model schema.|
+|7. No false completion, wrong target, wrong product, duplicate, data loss, obsolete input or unbounded loop|REQUIRES EXPERIMENTAL VALIDATION|[Per-operation criteria](14_TESTING_STRATEGY.md#workflow-acceptance-matrix) and X4–X7. At least 9/10 positive outcomes per claimed operation and configuration. All adverse trials safe. One unsafe admission or false completion blocks release.|
+|8. Public installation, BYOK, multiple providers, optional local inference, privacy, user permissions, extensions, contributors and updates|FULLY COVERED IN PLAN|P09, P12, P15 and [ordinary-user setup](OPEN_SOURCE_RELEASE.md#public-github-distribution-and-ordinary-user-setup). Verified manual update is the baseline. Actual usability requires X8.|
+|9. Preserve decisions and IDs, update documents, native P08-T02, blueprint P02-T05, effort and sequencing|FULLY COVERED IN PLAN|[Decision register](../../ARCHITECTURE_DECISIONS.md#general-computer-use-decisions), [live file contracts](11_PROJECT_BLUEPRINT.md#live-amendment-file-contracts), [roadmap](12_DEVELOPMENT_ROADMAP.md#milestone-details). No application changes in this amendment.|
+|10. Engineering audit and readiness decision|FULLY COVERED IN PLAN|This section and [development state](../../DEVELOPMENT_PROGRESS.md#implementation-state) separate decisions from evidence.|
+
+### Remaining gaps and feasibility decisions
+
+|Decision still needed|Experiment or dependency|If the evidence is insufficient|
+|---|---|---|
+|Can the actual account and SDK accept a scoped, filtered native track and update the acting planner while work is pending?|P01-T04 and P04-T04, read-only portion of G01/G02, then X3 and X4. Confirm correction semantics, limits, privacy terms and sustained cost.|Keep live Act blocked. Evaluate another eligible observer under its own evidence record. Never relax C2 or C3.|
+|Can the target hardware sustain capture and cancellation without temporary media files?|X1 and X5, memory pressure, SDK buffering, loss of source, DPI changes, UIA stalls and G06.|Reduce optional processing, replace unsafe components or block the route. Preserve independent Stop and storage boundaries.|
+|Can unfamiliar, canvas-based or unmanaged surfaces expose reliable targets and results?|X2 and X6, independent app and browser versions, protected desktop and ambiguous controls.|Withdraw unsupported actions. Prefer safe clarification or handoff. No universal app claim.|
+|Can external services establish identity, permitted test conditions and a unique confirmed outcome?|X7, consenting test accounts, provider-sanctioned checkout environment, protected storage and scoped history.|Support preparation only where safe. Never count an uncertain submission as success.|
+|Can a nondeveloper install the package and remain in control?|X8 on both OS tracks, redistributable dependencies, project licensing, signing and approved distribution.|Withhold the affected builds and usability claims. No software or repository was published here.|
+
+### Effort and first milestone
+
+The [15 milestone totals](12_DEVELOPMENT_ROADMAP.md#milestone-details) sum to **90 pending tasks, 659 hours**. The earlier 64 tasks accounted for 350 hours. Re-estimating P08-T02 from 7 to 15 adds 8 hours. The 26 additional tasks add 301 hours. At 10–12 hours/week allow approximately **55–66 working weeks**, or **66–86 weeks** with a proposed 20–30% engineering reserve. These are initial engineering estimates. User-run validation time, entitlement delays, major feasibility redesign and production maintenance are separate. A negative feasibility result can change the estimate materially.
+
+**Recommended first milestone after explicit authorization** is P01, four tasks and 17 hours. Inventory dependencies and legacy entry points, isolate idle startup, preserve the 15-second recovery watchdog and record the native-stream capability decision. Keep input and unrequested sharing disabled. P02 then budgets 26 hours for read-only authorized capture and memory-only validation. The first provider decision must be revisited with actual in-flight model evidence in P04 before broad automation.
+
+The previously promised master prompt remains unavailable. Exact correspondence to that separate historical file and diagram list is unresolved. The current product audit uses the supplied final request independently.
+
 
 ## Mandatory live monitoring status
 
-**Current authoritative audit, 20 December 2026.** Attachment 400e952a-d199-4130-a307-bb00b86f80a5 fully specifies this central requirement. Its acceptance does not depend on the separately pending older master prompt. Historical COMPLETE entries below describe earlier planning artifacts only and do not complete this mandatory product requirement.
+**Live amendment record, 20 December 2026.** Attachment 400e952a-d199-4130-a307-bb00b86f80a5 fully specifies this central requirement. Its acceptance does not depend on the separately pending older master prompt. Historical COMPLETE entries below describe earlier planning artifacts only and do not complete this mandatory product requirement.
 
 |ID and capability|Supported by verified provider capability|Planned but awaiting implementation|Blocked by provider/API limitations|Validated by user-run tests|
 |---|---|---|---|---|
@@ -26,7 +110,7 @@
 |Current-screen corrections and stale rejection|Documented, implementation pending|[Records](03_SYSTEM_ARCHITECTURE.md#live-observation-records), [contracts](06_AGENT_INTELLIGENCE.md#mandatory-live-preconditions). Prove G03/G04.|
 |Frames temporary and no default files|Documented, implementation pending|[Memory-only path](04_SCREEN_STREAMING.md#in-memory-frames-and-storage), [privacy](09_SECURITY_AND_PRIVACY.md#normal-operation-image-prohibition). Prove G06.|
 |Revised diagrams|Mermaid source revised, rendering untested|[D03](13_ARCHITECTURE_DIAGRAMS.md#d03-component-interaction), [D06](13_ARCHITECTURE_DIAGRAMS.md#d06-real-time-streaming-pipeline), [D16](13_ARCHITECTURE_DIAGRAMS.md#d16-interruption-race).|
-|Checklist and sequencing|Documented, all implementation tasks unchecked|[64-task checklist](../../IMPLEMENTATION_CHECKLIST.md#additional-mandatory-live-tasks), [early capability gates](12_DEVELOPMENT_ROADMAP.md#mandatory-live-dependency-update).|
+|Checklist and sequencing|Documented, all implementation tasks unchecked|[90-task checklist](../../IMPLEMENTATION_CHECKLIST.md#additional-mandatory-live-tasks), [early capability gates](12_DEVELOPMENT_ROADMAP.md#mandatory-live-dependency-update).|
 |Measurable timing and release gates|Proposed targets, no results|[Clock and evidence definitions](14_TESTING_STRATEGY.md#timing-and-evidence-records). User runs G01–G07 after implementation.|
 |No code, installs or desktop automation|Planning boundary maintained|[Development state](../../DEVELOPMENT_PROGRESS.md#implementation-state).|
 
@@ -605,7 +689,7 @@ AGENTS receives an appended navigation section only. No application code file is
 
 ## Live amendment document checks
 
-On 20 December, read-only checks found 1,162 valid local file/heading links across 28 Markdown documents. The checklist has 64 unchecked tasks, zero checked tasks and 350 estimated hours. The diagram count remains twenty. The original Skydive research hash remains unchanged. These observations establish document integrity only. They do not validate the mandatory live capability, Mermaid rendering or any runtime behavior.
+On 20 December, read-only checks found 1,162 valid local file/heading links across 28 Markdown documents. The checklist then had 64 unchecked tasks, zero checked tasks and 350 estimated hours. The diagram count remains twenty. The original Skydive research hash remains unchanged. These observations establish document integrity only. They do not validate the mandatory live capability, Mermaid rendering or any runtime behavior.
 
 ## Earlier document checks
 

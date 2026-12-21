@@ -39,16 +39,16 @@ class AppConfig:
         "provider": "groq",  # "groq", "gemini", "openai", "ollama", "offline"
         
         # Groq Settings (Extremely fast & budget friendly)
-        "groq_api_key": "YOUR_GROQ_API_KEY_HERE",
+        "groq_api_key": "",
         "groq_model": "openai/gpt-oss-20b",
         "groq_base_url": "https://api.groq.com/openai/v1",
 
         # Google Gemini Settings
-        "gemini_api_key": "YOUR_GEMINI_API_KEY_HERE",
+        "gemini_api_key": "",
         "gemini_model": "gemini-2.5-flash",
         
         # OpenAI & Ollama Settings
-        "openai_api_key": "YOUR_OPENAI_API_KEY_HERE",
+        "openai_api_key": "",
         "openai_model": "gpt-4o-mini",
         "ollama_base_url": "http://localhost:11434/v1",
         "ollama_model": "llama3.2",

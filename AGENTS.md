@@ -48,3 +48,10 @@
 - [IMPLEMENTATION_CHECKLIST.md](IMPLEMENTATION_CHECKLIST.md) contains proposed tasks. Keep them unchecked until their stated acceptance evidence exists. A completed planning document does not establish an implemented feature.
 - Track unresolved original-prompt coverage in [REQUIREMENTS_TRACEABILITY.md](docs/planning/REQUIREMENTS_TRACEABILITY.md). The separately promised master prompt remains pending.
 - These navigation notes preserve all behavioral and manual-testing rules above. A later explicit user instruction to start development changes the planning phase without waiving those rules.
+
+---
+
+## 6. Commit Message Standards
+- **Subject line capacity**: Keep the commit title concise and within **50 characters** (never exceed 50 characters).
+- **Style**: Write a simple, clear, generalized summary in plain language rather than listing narrow or task-specific details in the title.
+- **Details in body**: After one blank line, list the full breakdown of changes, affected areas, and notes as bullet points in the commit body.

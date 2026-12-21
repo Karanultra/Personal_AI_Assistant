@@ -1,0 +1,19 @@
+# Legacy engine only. Do not include in the read-only capture environment.
+PySide6>=6.6.0
+google-genai>=2.0.0
+openai>=1.12.0
+speechrecognition>=3.10.0
+pyaudio>=0.2.14
+pyttsx3>=2.90
+psutil>=5.9.0
+plyer>=2.1.0
+pydantic>=2.0.0
+requests>=2.31.0
+Pillow>=10.0.0
+pyautogui>=0.9.54
+pyperclip>=1.8.2
+pywin32>=306; platform_system=="Windows"
+comtypes>=1.4,<2
+pywinauto>=0.6.8
+playwright>=1.40
+pytesseract>=0.3.10

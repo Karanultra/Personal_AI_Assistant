@@ -1,16 +1,34 @@
 # Implementation checklist
 
-**Planning only. All tasks are pending.** The [baseline](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#6-implementation-sequence) retains milestone IDs. Mandatory live capability work is pulled forward, and P07 is a prototype until G01–G07 pass. Names below are future interfaces. See the [file map](docs/planning/11_PROJECT_BLUEPRINT.md) for contracts and [experiments](docs/planning/14_TESTING_STRATEGY.md) for X1–X5.
+**Development limited to P01 and P02. All acceptance boxes remain open.** The [baseline](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md#6-implementation-sequence) retains milestone IDs. Mandatory live capability work is pulled forward, and P07 is a prototype until G01–G07 pass. Unimplemented interfaces remain proposals. See the [file map](docs/planning/11_PROJECT_BLUEPRINT.md) for contracts and [experiments](docs/planning/14_TESTING_STRATEGY.md) for X1–X8.
 
 Each row is independently reviewable. Prerequisites are minimum gates, not instructions to execute tests. Only the user conducts live tests. Record build, actual outcome and evidence before checking a box. A blocked provider or unavailable device stays unchecked. Preserve raw errors privately with stage. No use of fictitious controls or success.
 
 **Current estimate** · 90 unchecked tasks across 15 milestones, 659 engineering hours. The previous 64 tasks totaled 350 hours. P08-T02 increases from 7 to 15 hours and 26 new tasks add 301 hours. At 10–12 hours/week allow 55–66 working weeks before contingency. See the [milestone totals](docs/planning/12_DEVELOPMENT_ROADMAP.md#milestone-details) for scheduling, exclusions and release dependencies.
+
+## P01 and P02 evidence status
+
+21 December 2026 · [Development report, build commands and manual procedures](docs/P01_P02.md). IMPLEMENTED means source is present. BUILT SUCCESSFULLY requires actual compiler success. VERIFIED requires the stated acceptance evidence. None of these nine tasks is marked verified. All original IDs, checkboxes, prerequisites and estimated hours remain in place. P03–P15 are PENDING.
+
+|ID|Source status|Build or acceptance still needed|
+|---|---|---|
+|P01-T01|IMPLEMENTED|AWAITING USER VALIDATION of the source allowlist and clean checkout. Legacy import groups inventoried.|
+|P01-T02|IMPLEMENTED|AWAITING USER VALIDATION of idle launch and offline exit without legacy startup.|
+|P01-T03|IMPLEMENTED|AWAITING USER VALIDATION of Stop, deadlines and late replies with the actual GUI.|
+|P01-T04|PARTIALLY IMPLEMENTED|Offline registry and official documentation review implemented. Actual account and model qualification BLOCKED pending access and experiments. No paid requests.|
+|P02-T01|IMPLEMENTED|Native build BLOCKED in authoring environment. Picker, cancellation, window and user-selected display require real checks.|
+|P02-T02|IMPLEMENTED|Native build BLOCKED. X1 generation, motion, resize, timing and pressure evidence pending.|
+|P02-T03|IMPLEMENTED|Native build BLOCKED. Review actual SID ACL, stale session rejection and peer isolation.|
+|P02-T04|IMPLEMENTED|AWAITING USER VALIDATION after native build. No actual FPS, latency or memory measurements yet.|
+|P02-T05|IMPLEMENTED for the capture path|AWAITING USER VALIDATION by filesystem tracing. Repeat G06 when later SDK and transport paths exist.|
 
 ## Mandatory live planning amendment
 
 Treat a bare milestone prerequisite as all tasks for that milestone, including its extensions. A named task depends only on the stated IDs and their prerequisites. The seven [mandatory live tasks](#additional-mandatory-live-tasks) are indexed separately and included exactly once in their milestone totals. The new tasks appear directly in their milestones. Task order follows prerequisites, including P05-T04 before cloud credentials are used.
 
 Pull P01-T04 and the read-only P04-T04 investigation forward. A sampled prototype cannot pass the mandatory live release gate. P04-T04 targets the supported stream bridge and model-awareness evidence, with implementation blocked if the API/runtime cannot supply them. For P04-T04 use the read-only portions of G01/G02. Run full X3 after P08-T06, X4 and X5 with the safety controls in place, then repeat all applicable gates on release candidates. P14-T06/T07 feed P14-T04. P15-T05 must pass before public distribution.
+
+P04-T02 is an independently skippable sampled comparison for Guide, budgeted in the full plan. P04-T03 uses the native candidate and P05-T01 requires the native path. No primary feature depends on sampled delivery. P06–P07 user-run trials are explicitly unvalidated, bounded development sessions using P04-T04 with independent Stop and fresh admission. Public Act stays unavailable until full live qualification. A failed live prerequisite closes the action gate.
 
 ## P01 Baseline and isolation
 
@@ -65,15 +83,15 @@ Pull P01-T04 and the read-only P04-T04 investigation forward. A sampled prototyp
 5 tasks · 30 h total · Risk — Disclosure or an obsolete highlight.
 
 - [ ] P04-T01 — Constrain proposals
-- [ ] P04-T02 — Add first adapter
+- [ ] P04-T02 — Compare sampled guidance
 - [ ] P04-T03 — Draw a safe preview
 - [ ] P04-T05 — Extend the proposal and verdict schemas
 
 |Done and ID|Objective and approach|Prerequisite and technical dependency|Files and proposed symbols|User check → acceptance|Hours|
 |---|---|---|---|---|---:|
 |**P04-T01**|Constrain proposals. Define schema version and gate both pixels and text before export.|P03 · Pydantic, UIA|`runtime/contracts.py`<br>`perception/privacy.py`<br>ActionEnvelope.parse, Disclosure.filter|Inspect local disclosure with a separate private window → No unrelated region or password text admitted.|4|
-|**P04-T02**|Add first adapter. Require P05-T04 before authentication. Use opt-in sampled Gemini Guide only, label live AI unavailable and buffer complete output.|P04-T05 + P05-T04 · google-genai, credential vault|`providers/base.py`<br>`providers/gemini.py`<br>ProviderSession.propose, GeminiAdapter.stream|Use a public view and decline cloud consent in another run → One valid proposal or explicit unavailable state. No unauthorized transfer.|4|
-|**P04-T03**|Draw a safe preview. Show only a current region. Disable mutation at dispatcher boundary.|P04-T02 · PySide6, geometry|`desktop_ui/overlay.py`<br>GuideOverlay.mark, GuideOverlay.clear|Perform X2 with real accessible and ambiguous targets → First Guide demo passes without clicks. Invalid marks disappear.|3|
+|**P04-T02**|Compare sampled guidance. Require P05-T04 before authentication. Use opt-in sampled Gemini Guide only, label live AI unavailable and buffer complete output.|P04-T05 + P05-T04 · google-genai, credential vault|`providers/base.py`<br>`providers/gemini.py`<br>ProviderSession.propose, GeminiAdapter.stream|Use a public view and decline cloud consent in another run → One valid proposal or explicit unavailable state. No unauthorized transfer.|4|
+|**P04-T03**|Draw a safe preview. Show only a current region. Disable mutation at dispatcher boundary.|P04-T04 + P04-T05 · PySide6, geometry|`desktop_ui/overlay.py`<br>GuideOverlay.mark, GuideOverlay.clear|Perform X2 with real accessible and ambiguous targets → First Guide demo passes without clicks. Invalid marks disappear.|3|
 |**P04-T05**|Extend the proposal and verdict schemas. Bind the extended tagged union and reject extra fields, stale references and empty proof.|P04-T01 · Pydantic, local ID registry|`runtime/contracts.py`<br>ActionEnvelope.parse, Verdict.validate|Review complete and incomplete provider output → Every kind has a result contract and partial output never reaches input.|7|
 
 ## P05 Safety and cancellation
@@ -88,10 +106,10 @@ Pull P01-T04 and the read-only P04-T04 investigation forward. A sampled prototyp
 
 |Done and ID|Objective and approach|Prerequisite and technical dependency|Files and proposed symbols|User check → acceptance|Hours|
 |---|---|---|---|---|---:|
-|**P05-T01**|Make policy mandatory. Close legacy bypasses and deny unknown effects including shortcut equivalents.|P04 · Effect taxonomy|`runtime/policy.py`<br>`guardrails.py`<br>`tool_registry.py`<br>`agent_engine.py`<br>Policy.assess, GuardrailManager.check_and_authorize, ToolRegistry.execute_tool, AgentEngine.process_query|Review every registered route and request a harmless blocked operation → All paths converge before dispatch. No old worker can mutate.|6|
+|**P05-T01**|Make policy mandatory. Close legacy bypasses and deny unknown effects including shortcut equivalents.|P04-T03 + P04-T04 + P04-T05 · Effect taxonomy|`runtime/policy.py`<br>`guardrails.py`<br>`tool_registry.py`<br>`agent_engine.py`<br>Policy.assess, GuardrailManager.check_and_authorize, ToolRegistry.execute_tool, AgentEngine.process_query|Review every registered route and request a harmless blocked operation → All paths converge before dispatch. No old worker can mutate.|6|
 |**P05-T02**|Build trusted consent. Bind the exact effect and destination, invalidate on changes.|P05-T01 · Local UI, monotonic expiry|`desktop_ui/approval.py`<br>`runtime/grants.py`<br>ReviewDialog.present, GrantStore.consume|Decline, then alter the proposed target during review → No reuse, automatic timeout approval or approval by model.|5|
 |**P05-T03**|Establish emergency control. Separate stop listener from UIA and inference. Distinguish own and physical input.|P05-T02 · Win32 hotkey, interlocked state|`native/automation_host/control.cpp`<br>`runtime/interrupt.py`<br>StopGate.revoke, InterruptManager.pause|Conflict the shortcut and cancel a pending model request → Act disabled on conflict. Old replies ignored. No physical action yet.|6|
-|**P05-T04**|Secure key handling. Complete before P04-T02. Keep handles only in settings.|P01 · User DPAPI, configuration validation|`storage/secrets.py`<br>`config.py`<br>SecretVault.load, ProviderSettings.resolve|Inspect storage and an offline restart with missing credentials → No plaintext in logs, profiles or error exports. Cloud stays disabled on failure.|5|
+|**P05-T04**|Secure key handling. Complete before P04-T02 and P04-T04. Keep handles only in settings.|P01 · User DPAPI, configuration validation|`storage/secrets.py`<br>`config.py`<br>SecretVault.load, ProviderSettings.resolve|Inspect storage and an offline restart with missing credentials → No plaintext in logs, profiles or error exports. Cloud stays disabled on failure.|5|
 |**P05-T05**|Protect consequential effects across interruptions. Reserve exact effects before admission and quarantine unknown attempts across restarts.|P05-T03 + P04-T05 · Policy, DPAPI, explicit storage consent|`storage/pending.py`<br>PendingEffects.reserve, reconcile|Interrupt a permitted harmless external test and reopen → No replay. Missing storage, consent or evidence blocks further commitment.|12|
 
 ## P06 Verified input
@@ -106,7 +124,7 @@ Pull P01-T04 and the read-only P04-T04 investigation forward. A sampled prototyp
 
 |Done and ID|Objective and approach|Prerequisite and technical dependency|Files and proposed symbols|User check → acceptance|Hours|
 |---|---|---|---|---|---:|
-|**P06-T01**|Bind one target. Re-read target, check occlusion, integrity and cancellation at last responsible moment.|P05 · UIA, SendInput, local grant|`runtime/dispatch.py`<br>`native/automation_host/input.cpp`<br>Dispatcher.commit, InputPort.apply|Move focus before typing in a disposable blank editor → Mismatched focus blocks dispatch. Only one valid operation is issued.|8|
+|**P06-T01**|Bind one target to a healthy candidate stream, scene, scope and current instruction. Re-read target, check occlusion, integrity and cancellation at last responsible moment.|P05 · UIA, SendInput, local grant|`runtime/dispatch.py`<br>`native/automation_host/input.cpp`<br>Dispatcher.commit, InputPort.apply|Move focus before typing in a disposable blank editor → Mismatched focus blocks dispatch. Only one valid operation is issued.|8|
 |**P06-T02**|Bound physical transitions. Track modifiers and mouse ownership per interruptible segment.|P06-T01 · Win32 input|`native/automation_host/held.cpp`<br>HeldInput.release_owned, HeldInput.step|Stop while entering a long benign phrase → No stuck modifier or new input after revocation. Report delivered prefix.|6|
 |**P06-T03**|Verify editor content. Compare expected content and active document after delivery.|P06-T02 · Fresh UIA or independent readback|`runtime/verify.py`<br>`runtime/evidence.py`<br>Verifier.check, EvidenceLedger.record|Manually alter the text before readback → Mismatch returns Failed or Unknown. Delivery alone never verifies.|8|
 |**P06-T04**|Control pointer and selection. Separate hover from annotations and bind exact source ranges and revision.|P06-T03 · UIA ranges, geometry, input ownership|`runtime/selection.py`<br>SelectionPort.resolve, verify|Move the target and edit the source → Stale selection rejected. Newly resolved selection matches the requested text.|8|
@@ -126,7 +144,7 @@ Pull P01-T04 and the read-only P04-T04 investigation forward. A sampled prototyp
 |Done and ID|Objective and approach|Prerequisite and technical dependency|Files and proposed symbols|User check → acceptance|Hours|
 |---|---|---|---|---|---:|
 |**P07-T01**|Plan goals. Decompose constraints into independently verifiable outcomes. Propose one eligible step.|P06 · Current goal, provider|`runtime/planner.py`<br>`runtime/generate.py`<br>TaskPlanner.revise, ActionGenerator.next|Request two edits without special keywords → Checklist contains both effects with relevant predicates.|6|
-|**P07-T02**|Schedule events. Order by revision and priority, reject late work and reserve control capacity.|P07-T01 · asyncio, single state owner|`runtime/events.py`<br>`runtime/scheduler.py`<br>EventManager.publish, Scheduler.advance|Run X4 during a real delayed response → One pending mutation maximum and no stale target accepted.|6|
+|**P07-T02**|Schedule events. Order by revision and priority, reject late work and reserve control capacity.|P07-T01 · asyncio, single state owner|`runtime/events.py`<br>`runtime/scheduler.py`<br>EventManager.publish, Scheduler.advance|Check the scheduler during a real delayed response, reserving full X4 for P08-T07 → One pending mutation maximum and no stale target accepted.|6|
 |**P07-T03**|Detect failure and recover. Handle busy UI, popup, stale target, unknown effect and retry limits.|P07-T02 · Evidence ledger|`runtime/recovery.py`<br>RecoveryManager.classify, RecoveryManager.replan|Interrupt with a real dialog and repeat an unavailable operation → Bounded wait or clear help request. No uncertain replay.|5|
 |**P07-T04**|Close the goal. Check every predicate, preserve partial progress and cap duration.|P07-T03 · Time and effect budgets|`runtime/session.py`<br>`runtime/limits.py`<br>SessionController.finish, Limits.admit|Cancel halfway through two independent requested edits → Partial status agrees with actual editor and limits terminate work.|5|
 |**P07-T05**|Plan by outcomes and evidence. Infer constraints and references, rank safe routes, track progress and invalidate dependent work.|P07-T04 + P03-T05 + P04-T05 · Grounding, task limits, local catalog|`runtime/goals.py`<br>GoalGraph.reconcile, choose|Paraphrase an unfamiliar two-app task and introduce a modal → Fresh plan or clarification with no app-name routing.|12|
@@ -301,7 +319,7 @@ Pull P01-T04 and the read-only P04-T04 investigation forward. A sampled prototyp
 
 ## Additional mandatory live tasks
 
-All tasks below remain pending. IDs preserve the original milestone numbering. G01–G07 are defined in [the release gates](docs/planning/14_TESTING_STRATEGY.md#mandatory-live-release-gates).
+All tasks below await acceptance. P01-T04 and P02-T05 have source changes recorded above. IDs preserve the original milestone numbering. G01–G07 are defined in [the release gates](docs/planning/14_TESTING_STRATEGY.md#mandatory-live-release-gates).
 
 - [ ] P01-T04 — Verify live capabilities
 
@@ -323,7 +341,7 @@ All tasks below remain pending. IDs preserve the original milestone numbering. G
 |Prerequisites|P02-T04|
 |Files and proposed symbols|native/capture_host/frames.cpp, perception/frames.py, perception/privacy.py. FramePool.release, Disclosure.filter|
 |Approach and dependencies|Use bounded memory and in-memory encoding. Disable SDK frame caches, spools and image diagnostics. Requires the documented provider and existing local ownership contracts.|
-|User-run procedure|User performs G06 with filesystem-write tracing during normal work and failure paths.|
+|User-run procedure|Apply G06 write tracing to the capture and preview paths available in P02. Repeat with transport in P08 and the entire release candidate in P14-T05.|
 |Acceptance|Zero application-originated screenshot files, including temporary/deleted artifacts.|
 |Estimated effort|4 hours|
 

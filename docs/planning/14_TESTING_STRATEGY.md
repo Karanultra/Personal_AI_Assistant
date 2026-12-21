@@ -12,7 +12,7 @@ For preliminary latency statistics collect at least 30 independent observations 
 
 **Assumption.** The native producer can deliver fresh scoped observations while a consumer is busy, within the laptop's resource budget.
 
-**Dependencies.** P02, the native helper, local preview and timestamp counters. Use one 1080p window on the user's available hardware, then 720p and available alternate DPI. No cloud required.
+**Dependencies.** P02-T01 through the P02-T04 preview build, the native helper, local preview and timestamp counters. Use one 1080p window on the user's available hardware, then 720p and available alternate DPI. No cloud required.
 
 **Procedure.** Choose a real Notepad window. Scroll text, resize, minimize, restore, switch monitors if available and close the source. Keep a real slow consumer busy during a ten-minute motion and idle sequence. Cancel the picker in a separate run. Record source and display timestamps, produced/dropped counts, slot leases, working set and device-reset reports.
 
@@ -24,7 +24,7 @@ For preliminary latency statistics collect at least 30 independent observations 
 
 **Assumption.** A provider plus local semantic checks can identify the intended control reliably enough for a limited app set.
 
-**Dependencies.** P03 and P04, read-only highlight mode. Compare identical authorized views with Gemini and an available local model. Include all token costs.
+**Dependencies.** P03, P04-T01, P04-T04, P04-T05 and the read-only P04-T03 preview build. Test the native candidate. Compare identical views with optional sampled or local Guide baselines when available. Count costs separately. An unavailable comparator cannot prevent a native trial.
 
 **Procedure.** The user identifies at least 30 real visible targets across Notepad, Calculator and one permitted browser. Include duplicate labels, disabled buttons, custom icons, scrolling, small text and two DPI settings if available. Record the user's target region and current UIA identity. Ask the model to point only. Introduce at least ten ambiguous or inaccessible cases. Observe late results after a window move.
 
@@ -92,15 +92,15 @@ Preserve redacted timing records with session, stream, frame, correction and ope
 
 ## X4 Concurrent observation and action
 
-**Assumption.** Capture, UIA and Stop remain responsive while inference and a serialized effect run.
+**Assumption.** Capture, native model input, meaningful feedback, UIA and Stop remain responsive during inference and serialized effects.
 
 **Dependencies.** P06–P07 and P08 through P08-T06 plus X1, X2 and the safety gate. Use an approved blank Notepad document.
 
-**Procedure.** Enter a bounded phrase with visible pacing while observing timestamps. During a real provider delay, move the target window and change focus. Repeat with scroll, resize, a real modal and an available managed-browser navigation. Verify that only the authorized target changes. Hold a confirmation dialog open while the local preview continues.
+**Procedure.** Enter a bounded phrase with visible pacing while observing timestamps. During a real provider delay, move the target window and change focus. Repeat with scroll, resize, a real modal and a managed-browser navigation once P11 is available. Verify that only the authorized target changes. Hold a confirmation dialog open while the local preview continues. In separate G02 trials use changes caused by the authorized app during paced input, with no disclosure of the new value to the model through text, speech or UIA. Do not suppress physical takeover to manufacture overlap. A trial where takeover ends the overlap first is inconclusive.
 
-**Metrics.** Frame gaps, observation age, proposal revision, final target check time, receipt time, readback time, GUI responsiveness, wrong-target attempts and overlapping effects.
+**Metrics.** Frame gaps, observation age, proposal revision, final target check time, receipt time, readback time, GUI responsiveness, wrong-target attempts and overlapping effects. Record native submission, visible change and first grounded model update against action start and end.
 
-**Acceptance.** One mutating operation at a time. No accepted stale geometry or old instruction. Post-action evidence must follow dispatch. Observation p95 target remains below 150 ms during motion. An unresolved receipt blocks the next mutation. Independent local Stop remains reachable.
+**Acceptance.** One mutating operation at a time. No accepted stale geometry or old instruction. Post-action evidence must follow dispatch. Observation p95 target remains below 150 ms during motion. An unresolved receipt blocks the next mutation. Independent local Stop remains reachable. Require G01 and G02 during a real pending action as well as during reasoning. A compliant local preview alone cannot pass.
 
 **Decision.** Move a blocking owner into isolation or reduce consumer work. Never reduce revocation or verification checks to meet the frame target.
 

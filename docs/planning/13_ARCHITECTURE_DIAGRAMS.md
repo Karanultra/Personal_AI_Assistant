@@ -2,7 +2,7 @@
 
 These 20 diagrams describe the **proposed independent Windows implementation**. D01–D11 match the eleven named diagrams in the available 13-phase request. D12–D20 extend that set to cover the current review. The separate promised master prompt has not arrived, so correspondence to its unnamed twenty-item list remains blocked. The original research document's fifteen Mac/conceptual diagrams remain unchanged.
 
-D03, D06 and D16 now show mandatory ongoing model input, concurrent correction and independent revocation. A native stream is a candidate until the provider and release gates pass. No diagram claims the provider has already qualified.
+D03, D06 and D16 now show mandatory ongoing model input, concurrent correction and independent revocation. A native stream is a candidate until the provider and release gates pass. No diagram claims the provider has already qualified. D05 covers unfamiliar interfaces, D08 and D09 protect against duplicate effects, D11 separates private takeover and D20 connects the packaging and user gates. The [eight acceptance examples](02_FEATURE_ANALYSIS.md#dynamic-task-examples) share these paths.
 
 Details and numerical limits are owned by [architecture](03_SYSTEM_ARCHITECTURE.md), [concurrency](CONCURRENCY.md), [contracts](06_AGENT_INTELLIGENCE.md), [memory](MEMORY_ARCHITECTURE.md) and [release](OPEN_SOURCE_RELEASE.md). Arrows indicate message or control flow. Input admission remains serialized even where observation and reasoning overlap. Every active state permits Stop, including transitions omitted from a simplified diagram.
 
@@ -112,22 +112,27 @@ flowchart LR
 
 ```mermaid
 flowchart TD
- G[Goal revision] --> OBS[Read current state]
- OBS --> PLAN[Choose unmet predicate]
- PLAN --> GEN[Generate one action]
+ G[User outcome and constraints] --> SET[Resolve prior objects and goal dependencies]
+ SET --> OBS[Discover permitted apps and controls]
+ LIVE[Concurrent model observations and local events] --> OBS
+ OBS --> PLAN[Rank permitted actions for one unmet predicate]
+ PLAN --> TARGET{Unique current target and proof available?}
+ TARGET -->|No| ASK[Clarify or report blocked]
+ TARGET -->|Yes| GEN[Generate one typed proposal]
  GEN --> VAL{Valid and authorized?}
- VAL -->|No| ASK[Clarify or block]
- VAL -->|Yes| RUN[Dispatch once]
- RUN --> VERIFY{Outcome supported?}
+ VAL -->|No| ASK
+ VAL -->|Yes| RUN[Revalidate and dispatch once]
+ RUN --> VERIFY{Independent predicate satisfied?}
  VERIFY -->|Yes| LEFT{Goals remain?}
  LEFT -->|Yes| OBS
- LEFT -->|No| DONE[Verified completion]
- VERIFY -->|No or unknown| REC[Reconcile and recover]
- REC --> OBS
- ASK --> G
+ LEFT -->|No| DONE[Recheck required outcomes and protected state]
+ VERIFY -->|No or unknown| REC{Reconciled and safe to replan within budget?}
+ REC -->|Yes| OBS
+ REC -->|No| HOLD[Pause or report partial outcome]
+ ASK -->|User resolves ambiguity| G
  STOP[Local Stop] --> REVOKE[Revoke and end session]
- CORR[User correction] --> PAUSED[Revoke old revision and pause]
- PAUSED --> G
+ CORR[User correction] --> PAUSED[Revoke old work and reconcile effects]
+ PAUSED -->|Fresh user revision and authority| G
 ```
 
 ## D06 Real-time streaming pipeline
@@ -138,14 +143,16 @@ flowchart LR
  C --> R[Three leased RAM or GPU slots]
  R --> F[Local disclosure and masking]
  F --> V[Bounded in-memory video transport]
- V --> G{Provider route qualified?}
+ V --> G{Eligible native route and authorized source?}
  G -->|Native streaming candidate| L[Ongoing live observer]
  L --> U[Current-screen semantic updates]
  U --> S[Coordinator and planner]
- S --> A[Serialized desktop actions]
+ S --> H{Live health and local authority current?}
+ H -->|Yes| A[Serialized guarded actions]
+ H -->|No| B
  A --> W
  R --> T[Fresh local target evidence]
- T --> A
+ T --> H
  G -->|Sampled or unknown| B[Live monitoring unavailable]
  V --> Q[No image files or disk spool]
  X[Stop] --> K[Revoke input and close media]
@@ -180,12 +187,18 @@ flowchart TD
  SCHEMA --> ID[Resolve current real target]
  ID --> RISK[Classify actual consequence]
  RISK --> REVIEW{Specific review needed?}
- REVIEW -->|Yes| APPROVE[Trusted local confirmation]
+ REVIEW -->|Yes| APPROVE{User approved exact effect?}
  REVIEW -->|No| GATE[Scope and epoch gate]
- APPROVE --> GATE
- GATE --> RECHECK[Reacquire focus and geometry]
- RECHECK --> ONCE[Consume operation ticket once]
- ONCE --> BACK[UIA or browser or SendInput]
+ APPROVE -->|No| DENY[Block or request new review]
+ APPROVE -->|Yes| R{Nonrepeatable external effect?}
+ R -->|No| GATE
+ R -->|Yes| MARK{Unique durable reservation?}
+ MARK -->|No| DENY
+ MARK -->|Yes| GATE
+ GATE --> RECHECK{Current live state and exact target?}
+ RECHECK -->|No| DENY
+ RECHECK -->|Yes| ONCE[Consume operation ticket once]
+ ONCE --> BACK[UIA or browser or approved port or physical input]
  BACK --> RECEIPT[Delivery receipt]
  RECEIPT --> EVID[Fresh independent state]
  EVID --> VERDICT[Verified or unresolved outcome]
@@ -199,12 +212,12 @@ flowchart TD
  STAGE --> KNOWN{Effect known?}
  KNOWN -->|Unknown| RECON[Read actual state]
  RECON --> RES{Resolved?}
- RES -->|No| PAUSE[Pause and ask user]
+ RES -->|No| PAUSE[Hold equivalent effects across routes and ask user]
  RES -->|Yes| CLASS[Classify outcome]
  KNOWN -->|Known| CLASS
  CLASS --> OK{Goal satisfied?}
  OK -->|Yes| FACT[Record verified fact]
- OK -->|No| SAFE{Safe bounded retry remains?}
+ OK -->|No| SAFE{Proven no effect and repeatable within limits?}
  SAFE -->|Yes| FRESH[Fresh target and new proposal]
  SAFE -->|No| BLOCK[Report failure or partial completion]
 ```
@@ -248,7 +261,10 @@ stateDiagram-v2
  Verifying --> Paused: Unknown effect
  Planning --> Paused: Correction or takeover
  Executing --> Paused: Revocation
- Paused --> Observing: Explicit Resume
+ Reviewing --> PrivatePause: Authentication or payment
+ PrivatePause --> Selecting: User resumes and reselects
+ PrivatePause --> Stopped: Stop
+ Paused --> Observing: Explicit Resume and fresh grants
  Observing --> Stopped: Stop
  Planning --> Stopped: Stop
  Reviewing --> Stopped: Stop
@@ -256,7 +272,8 @@ stateDiagram-v2
  Verifying --> Stopped: Stop
  Paused --> Stopped: Stop
  Stopped --> [*]
- Completed --> [*]
+ Completed --> Observing: Related task with fresh authority
+ Completed --> Stopped: End session
 ```
 
 ## D12 Provider selection and switching
@@ -268,7 +285,9 @@ flowchart TD
  PRIV -->|No| BLOCK[Blocked]
  PRIV -->|Yes| BUDGET{Reserve available?}
  BUDGET -->|No| BLOCK
- BUDGET -->|Yes| OPEN[Open pinned adapter]
+ BUDGET -->|Yes| QUALIFY{Requested mode supported?}
+ QUALIFY -->|Yes| OPEN[Open pinned adapter]
+ QUALIFY -->|No| BLOCK
  OPEN --> STREAM[Normalize provider events]
  STREAM --> VALID[Complete schema proposal]
  CHANGE[Provider change] --> REVOKE[Revoke and close previous stream]
@@ -391,15 +410,23 @@ sequenceDiagram
  participant C as Calculator
  participant N as Notepad
  U->>S: Calculate expression and transfer result
- S->>U: Request scope for both apps
- U-->>S: Grant selected app scope
+ S->>U: Request Calculator scope and explain intended transfer
+ U-->>S: Grant selected source and transfer scope
+ S->>S: Check live readiness for Calculator
  S->>C: Authorized UI steps
  C-->>S: Fresh result evidence
  S->>S: Independent arithmetic comparison
+ S->>U: Request Notepad source and insertion point
+ U-->>S: Confirm destination or decline
+ alt New grant and current visual evidence
+ S->>S: Rebind source and renew stream context
  S->>N: Enter verified value
  N-->>S: Actual editor readback
  S->>S: Compare source and destination
- S-->>U: Verified transfer or partial result
+ S-->>U: Report both verified outcomes if matched
+ else Denied or unreconciled
+ S-->>U: Report calculation only and unresolved transfer
+ end
 ```
 
 ## D19 Cost admission
@@ -429,11 +456,14 @@ flowchart LR
  STATIC --> BUILD[Locked Windows x64 build]
  BUILD --> SCAN[Dependency and license review]
  SCAN --> ART[Unsigned review artifact]
- ART --> USER[User-run real application gates]
- USER --> APPROVE[Maintainer release approval]
+ ART --> USER{User evidence for live and workflow gates?}
+ USER -->|Fail or unknown| HOLD[Withhold release]
+ USER -->|Pass| APPROVE[Maintainer release approval]
  APPROVE --> SIGN[Protected signing job]
- SIGN --> PUBLISH[Versioned portable and installer artifacts]
- PUBLISH --> UPDATE[Signed manifest and integrity validation]
+ SIGN --> SETUP{X8 and affected gates pass on packaged build?}
+ SETUP -->|No| HOLD
+ SETUP -->|Yes| PUBLISH[Authorized GitHub release and support matrix]
+ PUBLISH --> UPDATE[Manual update and publisher verification]
  UPDATE --> IDLE[Install while agent idle]
  IDLE --> FRESH[Fresh consent and compatibility check]
 ```

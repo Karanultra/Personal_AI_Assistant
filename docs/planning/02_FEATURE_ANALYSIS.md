@@ -70,15 +70,15 @@ Type a goal or update during work.
 
 ## F06 Continuous screen understanding
 
-Receive fresh local state while tasks run.
+Combine ongoing native model input with current local state throughout authorized reasoning and execution.
 
 |Aspect|Analysis|
 |---|---|
 |Skydive evidence|Continuous product observation documented, private rate unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
-|Windows mechanism and responsible files|WGC plus UIA fusion → perception/fusion.py|
-|Milestone, dependencies, difficulty and computation|P02/P03, graphics/UIA, high, GPU copies and CPU processing|
+|Windows mechanism and responsible files|WGC plus UIA fusion and live feedback → perception/fusion.py, providers/live_transport.py, runtime/evidence.py|
+|Milestone, dependencies, difficulty and computation|P02/P03/P04/P08, graphics/UIA and eligible model, high, GPU copies and CPU processing|
 |Failure to handle|Old image mistaken for current|
-|User-run acceptance|X1 and X4 source-time checks.|
+|User-run acceptance|Correlate X1 and X4 source times with X3 in-flight understanding. Require G01 and G02 in both reasoning and action conditions.|
 
 ## F07 Live video input
 
@@ -88,7 +88,7 @@ Explicitly share a continuing visual feed with the model.
 |---|---|
 |Skydive evidence|Live desktop video documented, exact encoding unknown. [Source discussion](../../SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
 |Windows mechanism and responsible files|Eligible ongoing native stream → providers/live_transport.py and providers/gemini_live.py. Qualification is blocked. Periodic sampled media is a non-compliant fallback.|
-|Milestone, dependencies, difficulty and computation|P08, consent/network, high, bandwidth/cost|
+|Milestone, dependencies, difficulty and computation|P04/P08, consent/network, high, bandwidth/cost|
 |Failure to handle|Unsupported endpoint or stale video|
 |User-run acceptance|G02 demonstrates changed-screen model awareness during outstanding work, with separate capture, submission and response times.|
 

@@ -1,6 +1,18 @@
 # Architecture decisions
 
-All decisions are proposed for future implementation. The [weighted evaluation](docs/planning/07_WINDOWS_TECH_STACK.md#evaluation-method) provides the selection criteria. The preserved baseline remains valid except for explicitly recorded extensions and effort estimates.
+ADR-20 through ADR-23 record the initial source implementation. Earlier decisions remain subject to their stated gates. The [weighted evaluation](docs/planning/07_WINDOWS_TECH_STACK.md#evaluation-method) provides the selection criteria. The preserved baseline remains valid except for explicitly recorded extensions and effort estimates.
+
+
+## P01 and P02 source decisions
+
+21 December 2026 · [Engineering evidence and limits](docs/P01_P02.md). These records describe the source and have no runtime sign-off.
+
+- **ADR-20** · Scope extension to ADR-03. The user explicitly requested display capture. Permit exactly one selected window or display through the Windows picker per session. Never expand automatically. Revoke the previous session before a new picker.
+- **ADR-21** · Separate the old shell in legacy_desktop.py. The default Qt entry point has no legacy engine import. A worker starts only on user action and owns an asyncio loop. A nonblocking latest-view mailbox keeps raw frames out of an unbounded GUI signal queue.
+- **ADR-22** · Keep WGC callbacks event-only. A single native owner drains the GPU frame pool and publishes BGRA into three zero-wait leased slots. A restricted local pipe carries status with peer PID, cookie and protocol checks. Anonymous inherited objects carry pixels and Stop. UI working set, ring capacity, first paint and compositor time are separate measurements. Validate by X1 and capture-path G06.
+- **ADR-23** · The offline provider registry records public evidence only. No network, microphone or paid probe in P01/P02. Known transport support is insufficient for an eligible label. Keep LIVE-ALL blocked until the documented account, implementation and user-run gates pass.
+
+## Planning decisions retained
 
 |ID|Decision and reason|Alternatives considered|Revisit condition|
 |---|---|---|---|
@@ -10,14 +22,14 @@ All decisions are proposed for future implementation. The [weighted evaluation](
 |ADR-04|C++/WinRT native helpers with strict resource ownership.|Rust/windows-rs or managed C# helper.|Rust materially lowers verified build/maintenance effort. Freefall provides source evidence.|
 |ADR-05|One async state owner and one serialized mutation gate.|Independent competing agents or legacy fallback executor.|Read-only parallelism may expand, authority remains singular.|
 |ADR-06|UIA/managed browser semantics before physical coordinates.|Pixel-only automation.|Actual app semantics unavailable, then visual grounding must pass X2.|
-|ADR-07|Gemini request baseline, Live as separately validated mode, optional local Ollama.|OpenAI, Claude, OpenRouter, custom/local VLM.|Equal-workload outcome, cost and privacy evidence favors another provider.|
+|ADR-07|Retain sampled Gemini and optional local Ollama only for labeled guidance or a planner with an independently qualified observer. ADR-13 governs live mode.|OpenAI, Claude, OpenRouter, custom/local VLM.|Equal-workload outcome, cost and privacy evidence favors another provider.|
 |ADR-08|Strict proposals and locally stamped authority, independent verification.|Free-form tool execution and success from API receipt.|No relaxation for unsupported apps. Add explicit contracts instead.|
 |ADR-09|Independent Stop, explicit Resume, scope and consequential review.|Model-controlled cancellation or permission.|Only improve usability while preserving required control semantics.|
 |ADR-10|RAM task state, opt-in protected preferences and short redacted history.|Persistent full media/context or vector database.|A demonstrated retrieval need with explicit retention design.|
 |ADR-11|Portable Windows 11 x64 first, separate Windows 10 compatibility.|Installer first or simultaneous architectures.|Packaging trial and user demand support additional targets.|
 |ADR-12|Extend documentation with 20 Windows diagrams and task-level plans.|Rewrite the original research and roadmap.|Reconcile diagram naming when the promised master prompt arrives.|
 
-The current extension adds alternate-provider tasks, conceptual action schemas, queue capacities, retention policy, release design and experiment protocols. It records the 305-hour expanded estimate. It does not implement any decision.
+The earlier planning extension adds alternate-provider tasks, conceptual action schemas, queue capacities, retention policy, release design and experiment protocols. It records the 305-hour expanded estimate. It does not implement any decision.
 
 
 ## ADR-13 Mandatory ongoing live understanding
@@ -26,4 +38,19 @@ Updated 20 December 2026 in response to the user's explicit planning amendment. 
 
 Investigate native Gemini Live 1 streaming first, subject to provider/account evidence and observed in-flight visual awareness. GPT-Live-1.2 and local duplex inference are alternatives with their own unresolved integration limits. No complete route is currently qualified. Keep release blocked instead of weakening the requirement.
 
-Pull capability and read-only streaming work forward. The revised checklist has 64 unchecked tasks totaling 350 estimated hours. Preserve the original research and record the main plan's amendment as authorized by the user's request. No development or testing has begun.
+Pull capability and read-only streaming work forward. The live amendment brought the previous baseline to 64 tasks and 350 hours. The current totals and refinements follow.
+
+## General computer use decisions
+
+Decisions dated 21 December 2026. Preserve ADR-01 through ADR-13, with ADR-13 taking precedence over any sampled primary path. These are design choices for future user review.
+
+|ID|Decision and rationale|Alternative considered|Evidence or reconsideration trigger|
+|---|---|---|---|
+|ADR-14|Resolve outcomes against current controls and live evidence. A single changing goal graph covers applications, browser, communications, commerce, files, productivity and Windows controls.|Keyword routing, fixed click sequences and app-specific workflows as prerequisites.|X6 on fresh apps with no dedicated adapter. Add only narrowly scoped optional ports.|
+|ADR-15|Version the 29-kind [proposal and result contract](docs/planning/06_AGENT_INTELLIGENCE.md#schema). Keep scope, authorization, verification and Resume local.|Provider tools directly driving Windows.|Reject unmatched records, unverified shortcuts and unsupported real-world effects across every route.|
+|ADR-16|Retain bounded, same-session identities for related tasks. At operation time revalidate profile, instance, generation and relevant content.|Remember titles, tab indexes or prior grants.|E01/E02 after tab reordering and replacement. Ask on uncertain attribution.|
+|ADR-17|For nonrepeatable external commitments use explicit approval, protected reservation, independent evidence and a private authentication/payment handoff. Offer preparation only without the required controls.|Retry an uncertain action or infer delivery from dispatch.|X7 must show no repeated commitments across interruption and restart. No guarantee of remote exactly-once delivery.|
+|ADR-18|P04-T04 investigates a native route. P08-T02 integrates that same eligible track during work. Preserve independent live feedback, C1–C6 and G01–G07.|Periodic image ingestion and response streaming as a live release route.|Unsupported filtered video or in-flight awareness keeps the product blocked.|
+|ADR-19|Publish a GitHub source project and reviewed packages, with BYOK, local options, manual updates and user evidence per Windows track.|One broad claim for every Windows build, model and app.|Separate X8, workflow and live evidence for each supported configuration.|
+
+The [revised estimate](docs/planning/12_DEVELOPMENT_ROADMAP.md#milestone-details) is 90 pending tasks and 659 engineering hours before contingency. See the [readiness audit](docs/planning/REQUIREMENTS_TRACEABILITY.md#final-planning-readiness) for limitations.

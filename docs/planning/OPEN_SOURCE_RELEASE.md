@@ -25,7 +25,7 @@ These workflows are proposed, uncreated and unexecuted. Current [AGENTS.md](../.
 |Pull-request checks|Untrusted PR, read-only token, no secrets|Formatting, static typing, schema parsing, meaningful pure-function checks, import/dependency inventory|No GUI startup, paid API, model download or production credential|
 |Windows build|Pinned Windows x64 image and dependencies|Build native helpers and portable bundle, protocol compatibility, SBOM and notices|All required source modules present, private data absent|
 |Dependency review|Lockfile change or scheduled maintainer review|Known advisory review and license changes|Resolve release-blocking findings and preserve audit|
-|Manual acceptance|User on a permitted real Windows machine|X1–X5 and supported app scenarios with redacted result record|All required gates met, unsupported combinations labeled|
+|Manual acceptance|User on a permitted real Windows machine|X1–X7, G01–G07 and supported app scenarios, followed by packaged X8 with redacted result record|All required gates met, unsupported combinations labeled|
 |Release preparation|Versioned protected tag after review|Same source inputs, version manifest, checksums and changelog|No unresolved unsafe dispatch or false completion|
 |Signing and publishing|Protected environment with maintainer approval|Signed installer and update manifest, portable archive and provenance|Signing credentials inaccessible to untrusted PRs|
 
