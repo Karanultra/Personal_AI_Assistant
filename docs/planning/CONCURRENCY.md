@@ -11,7 +11,7 @@
 |Desktop process · perception worker|Owns copies of selected pixels and local region operations, maps coordinates, filters export. A slow optional OCR worker receives one replaceable crop.|Fresh immutable data only. Discard stale replies by source, epoch and generation.|
 |Desktop process · audio worker and separate playback owner|Microphone device and sample clock, voice activity and optional local transcription. Playback owns speaker and output cancellation.|Use a bounded PCM queue. No model work in device callbacks. Clock labels survive resampling.|
 |Desktop process · storage worker|Sole SQLite connection owner for opt-in preferences and redacted summaries.|Short transactions, bounded writes, no Qt or action callbacks.|
-|Native capture helper|Owns the user picker, WGC, D3D device/context, frame pool and per-source texture copies. A single graphics owner serializes GPU access.|Publish only ready copies via restricted mapping. Return source sequence, valid region, layout epoch and QPC time on a pipe.|
+|Native capture helper|The P02 picker and graphics owner drains WGC on callback signals. It serializes GPU copies, rejects transitional sizes and publishes valid pixels.|[Shared slots](../../native/common/channel.hpp) carry sequence, generation, source time and dimensions. The restricted pipe carries status. P03 needs a separate layout revision for target mapping.|
 |Native automation helper|Windowless MTA owns UIA reads and subscriptions. A different thread owns the hotkey and takeover monitor. A serialized input owner receives only single-effect tickets.|The stop listener directly increments the local epoch. UIA callbacks copy primitives and signal dirtiness. No COM objects cross owners.|
 |Optional isolated browser and local inference workers|Own their own event loops, browser profile or model buffers. Launch and discovery are bounded. Weight loading may continue asynchronously with Act disabled.|Explicit acknowledgement and disconnect on timeout. A browser mutation still consumes the global ticket.|
 
@@ -39,7 +39,7 @@ Maintain one latched latest correction revision and the existing sixteen-entry o
 |Proposals / approved effect|One of each, zero prefetched effects|New proposal only after terminal receipt or revocation. Pending approval bound to revision.|
 |Receipts|Eight records reserved independently of presentation|Loss or overflow blocks subsequent action and sets Unknown. Store identifiers for the task duration, including rejected duplicates.|
 |Telemetry and display|128 redacted summaries, one latest UI state|Drop low-priority diagnostics with count. Never drop blocking safety status.|
-|IPC|64 KiB maximum ordinary envelope. Large pixels only by validated slot reference.|Reject malformed, oversized or incompatible peer messages. Use a 500 ms heartbeat and suspend admission after two missed beats.|
+|IPC|64 KiB maximum ordinary envelope. Large pixels only by validated slot reference.|Reject malformed, oversized or incompatible peers. For future general channels propose 500 ms heartbeats and suspend after two misses. [P02 capture](../P01_P02.md#capture-architecture) uses 250 ms status intervals and a one-second timeout. Neither is proof of fresh pixels or a working input hook.|
 
 ## Ordering
 

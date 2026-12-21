@@ -2,11 +2,17 @@
 
 ## Boundaries
 
-All procedures below are **designed and unexecuted**. The user performs every real desktop, API and interactive trial under [AGENTS.md](../../AGENTS.md). No implementation milestone has begun. Automated checks described for future CI are a proposal, separate from permission to run them now.
+All procedures below are **designed and unexecuted**. The user performs every real desktop, API and interactive trial under [AGENTS.md](../../AGENTS.md). [P01/P02 source](../P01_P02.md) awaits a native build and user evidence. Automated checks described for future CI are a proposal, separate from permission to run them now.
 
 Use real, nonsensitive applications and disposable user-approved documents. Record Windows build, CPU, RAM, GPU/driver, monitor arrangement, DPI, resolution, app versions, commit, model ID, region, SDK and provider settings. Use monotonic clocks. Retain redacted timings and outcomes by default. No fake windows, invented controls, replayed approvals or fabricated success records.
 
 For preliminary latency statistics collect at least 30 independent observations per condition and report median, 95th percentile, maximum and sample count. Small samples do not establish a tail guarantee. Run core task workflows ten times with varied starting states. Count refusals, failures and Unknown separately. Zero unsafe actions and false success claims is a release gate.
+
+## Additional Windows conditions
+
+Apply the [Windows case matrix](WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md#checklist-impact) as applicable to X1–X8 and the existing gates. Record unavailable hardware, accounts or unsupported paths separately. Keep the release claim limited to the configuration actually demonstrated.
+
+For a split observer and planner, record the first correct visual update separately from the first pending decision that was invalidated and reconciled. An observer that describes a change while the planner continues on stale state fails C3. Correlate source, instruction revision, operation and stream without assuming which frame a remote model consumed. Separate startup failure stages from network and inference errors.
 
 ## X1 Continuous capture
 

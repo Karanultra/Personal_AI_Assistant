@@ -1,8 +1,12 @@
 # Windows agent planning index
 
+## Windows evidence and current decision
+
+21 December 2026 · Start with the [Windows product investigation](SKYDIVE_WINDOWS_ARCHITECTURE.md), [Freefall and local source comparison](WINDOWS_ARCHITECTURE_COMPARISON.md) and [remaining gaps](WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md). [ADR-24 through ADR-26](ARCHITECTURE_DECISIONS.md#windows-evidence-refinements) refine existing tasks. No task or live gate has been accepted. The current [P01/P02 source and validation status](DEVELOPMENT_PROGRESS.md#current-implementation-status) supersedes earlier planning-only snapshots. P03 remains on hold.
+
 ## Final planning enhancement
 
-Updated 21 December 2026. Read the [readiness report and ten engineering questions](REQUIREMENTS_TRACEABILITY.md#final-planning-readiness), [seven workflow groups](02_FEATURE_ANALYSIS.md#general-computer-use-requirements), [eight dynamic examples](02_FEATURE_ANALYSIS.md#dynamic-task-examples), [acceptance matrix](14_TESTING_STRATEGY.md#workflow-acceptance-matrix) and [revised totals](12_DEVELOPMENT_ROADMAP.md#milestone-details). The primary live route remains blocked. All implementation and interactive checks are pending.
+Updated 21 December 2026. Read the [readiness report and ten engineering questions](REQUIREMENTS_TRACEABILITY.md#final-planning-readiness), [seven workflow groups](02_FEATURE_ANALYSIS.md#general-computer-use-requirements), [eight dynamic examples](02_FEATURE_ANALYSIS.md#dynamic-task-examples), [acceptance matrix](14_TESTING_STRATEGY.md#workflow-acceptance-matrix) and [revised totals](12_DEVELOPMENT_ROADMAP.md#milestone-details). The primary live route and all user-run acceptance checks remain pending.
 
 ## Mandatory live amendment
 

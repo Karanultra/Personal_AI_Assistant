@@ -8,7 +8,7 @@ Each row is independently reviewable. Prerequisites are minimum gates, not instr
 
 ## P01 and P02 evidence status
 
-21 December 2026 · [Development report, build commands and manual procedures](docs/P01_P02.md). IMPLEMENTED means source is present. BUILT SUCCESSFULLY requires actual compiler success. VERIFIED requires the stated acceptance evidence. None of these nine tasks is marked verified. All original IDs, checkboxes, prerequisites and estimated hours remain in place. P03–P15 are PENDING.
+21 December 2026 · [Development report, build commands and manual procedures](../P01_P02.md). IMPLEMENTED means source is present. BUILT SUCCESSFULLY requires actual compiler success. VERIFIED requires the stated acceptance evidence. None of these nine tasks is marked verified. All original IDs, checkboxes, prerequisites and estimated hours remain in place. P03–P15 are PENDING.
 
 |ID|Source status|Build or acceptance still needed|
 |---|---|---|
@@ -21,6 +21,14 @@ Each row is independently reviewable. Prerequisites are minimum gates, not instr
 |P02-T03|IMPLEMENTED|Native build BLOCKED. Review actual SID ACL, stale session rejection and peer isolation.|
 |P02-T04|IMPLEMENTED|AWAITING USER VALIDATION after native build. No actual FPS, latency or memory measurements yet.|
 |P02-T05|IMPLEMENTED for the capture path|AWAITING USER VALIDATION by filesystem tracing. Repeat G06 when later SDK and transport paths exist.|
+
+## Windows evidence for existing tasks
+
+21 December 2026 · Apply the [Windows case matrix](WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md#checklist-impact) within the existing user checks. These refinements preserve all 90 tasks, prerequisites, time estimates, C1–C6 and G01–G07. No additional task or acceptance is recorded.
+
+- P02/P03/P06 require evidence for unchanged-size moves, changed hosted owners, mixed displays and independent target freshness. Distinguish source time, preview paint and final admission.
+- P04/P07/P08 require proof that an observer update reaches pending decisions. Record stalled media and stale delegation separately. Revoke old work on steering, stream loss or scope change.
+- P05/P09/P14/P15 cover shortcut conflicts, taskbar access, emergency control during text entry, overlay feedback, exact failure stage and stale helper recovery. Mark unavailable hardware or provider cases unverified.
 
 ## Mandatory live planning amendment
 

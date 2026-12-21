@@ -14,8 +14,8 @@ Open panel from tray or shortcut.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Activation documented, exact Windows hotkey configuration is product-dependent. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#11-desktop-interface).|
-|Windows mechanism and responsible files|Tray and RegisterHotKey → desktop_ui/tray.py, panel.py|
+|Skydive evidence|CONFIRMED · High · Windows taskbar entry and configurable Ctrl+Shift+Space default in [Learn](https://learn.chatgpt.com/docs/features/skydive), checked 21 Dec 2026.|
+|Windows mechanism and responsible files|Accessible taskbar re-entry and optional tray shortcut → desktop_ui/tray.py, panel.py. Preserve access when activation registration fails.|
 |Milestone, dependencies, difficulty and computation|P01/P09, Qt and Win32, medium, light CPU|
 |Failure to handle|Shortcut conflict or launch side effect|
 |User-run acceptance|Activate over Notepad without typing into it.|
@@ -38,7 +38,7 @@ Activate or stop from an application.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|User controls documented, our emergency mapping is proposed. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
+|Skydive evidence|CONFIRMED · High · [Windows guide](https://learn.chatgpt.com/docs/features/skydive), 21 Dec 2026. Double Esc within one second applies outside the agent text box. Our independent emergency shortcut is a separate design choice.|
 |Windows mechanism and responsible files|RegisterHotKey with conflict reporting → native/automation_host/main.cpp|
 |Milestone, dependencies, difficulty and computation|P05/P09, local listener, medium, light CPU|
 |Failure to handle|Registration failure|
@@ -110,7 +110,7 @@ Click a real approved control.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Computer interaction documented, Mac API choice partly inferred. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#8-macos-action-execution).|
+|Skydive evidence|CONFIRMED · High · [Help](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), 21 Dec 2026, describes an agent cursor. UNKNOWN · separate OS cursor, input API or simultaneous isolated keyboard focus.|
 |Windows mechanism and responsible files|UIA patterns then SendInput → runtime/dispatch.py|
 |Milestone, dependencies, difficulty and computation|P06, policy/native owner, high, light delivery cost|
 |Failure to handle|Occluded or wrong window|
@@ -302,7 +302,7 @@ Pause through takeover or stop locally.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Intervention controls documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#9-voice-and-interruption).|
+|Skydive evidence|CONFIRMED · High · [Help](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), 21 Dec 2026. Manual intervention can pause activity temporarily. Our explicit Resume policy remains stricter.|
 |Windows mechanism and responsible files|Independent epoch and listener → runtime/interrupt.py|
 |Milestone, dependencies, difficulty and computation|P05/P06, native control, high, latency-sensitive|
 |Failure to handle|Model/UI hang delays stop|
@@ -386,7 +386,7 @@ Start, pause, resume and stop with clear scope.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Session controls documented. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#12-safety-and-permissions).|
+|Skydive evidence|CONFIRMED · High · [Help](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows), 21 Dec 2026. Stop ends the task, mute controls listening and the app can remain open.|
 |Windows mechanism and responsible files|Finite lifecycle → runtime/session.py|
 |Milestone, dependencies, difficulty and computation|P01/P05, unique IDs, medium, light CPU|
 |Failure to handle|Old session proposal accepted|
@@ -398,11 +398,11 @@ Select source and handle coordinates on available displays.
 
 |Aspect|Analysis|
 |---|---|
-|Skydive evidence|Full product support matrix unestablished. [Source discussion](SKYDIVE_ARCHITECTURE_ANALYSIS.md#3-live-screen-monitoring).|
+|Skydive evidence|OBSERVED · Medium · [Windows reports of display transitions](SKYDIVE_WINDOWS_ARCHITECTURE.md#what-the-windows-field-reports-actually-show), 19–20 Dec 2026. UNKNOWN · simultaneous-monitor capture and exact DPI mapping.|
 |Windows mechanism and responsible files|Virtual desktop map → perception/geometry.py|
 |Milestone, dependencies, difficulty and computation|P03/P13, DPI and source identity, high, scales with source size|
 |Failure to handle|Negative origin or display removal|
-|User-run acceptance|Real second-monitor checks when available, otherwise mark untested.|
+|User-run acceptance|Check same-size moves, negative origins, portrait orientation, DPI transitions and display removal with available hardware. Mark missing cases unverified.|
 
 ## F34 Performance
 

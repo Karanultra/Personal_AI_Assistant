@@ -5,12 +5,22 @@ ADR-20 through ADR-23 record the initial source implementation. Earlier decision
 
 ## P01 and P02 source decisions
 
-21 December 2026 · [Engineering evidence and limits](docs/P01_P02.md). These records describe the source and have no runtime sign-off.
+21 December 2026 · [Engineering evidence and limits](../P01_P02.md). These records describe the source and have no runtime sign-off.
 
 - **ADR-20** · Scope extension to ADR-03. The user explicitly requested display capture. Permit exactly one selected window or display through the Windows picker per session. Never expand automatically. Revoke the previous session before a new picker.
 - **ADR-21** · Separate the old shell in legacy_desktop.py. The default Qt entry point has no legacy engine import. A worker starts only on user action and owns an asyncio loop. A nonblocking latest-view mailbox keeps raw frames out of an unbounded GUI signal queue.
 - **ADR-22** · Keep WGC callbacks event-only. A single native owner drains the GPU frame pool and publishes BGRA into three zero-wait leased slots. A restricted local pipe carries status with peer PID, cookie and protocol checks. Anonymous inherited objects carry pixels and Stop. UI working set, ring capacity, first paint and compositor time are separate measurements. Validate by X1 and capture-path G06.
 - **ADR-23** · The offline provider registry records public evidence only. No network, microphone or paid probe in P01/P02. Known transport support is insufficient for an eligible label. Keep LIVE-ALL blocked until the documented account, implementation and user-run gates pass.
+
+## Windows evidence refinements
+
+21 December 2026 · **PROPOSED · High confidence in design rationale.** These extend ADR-13 and ADR-20–23. Implementation and user acceptance remain separate.
+
+|ID|Decision|Evidence and reconsideration trigger|
+|---|---|---|
+|ADR-24|Track capture generation, layout revision and target ownership separately. Validate the grant and owner around acquisition and export. Invalidate input on an unverified same-size move, hosted-window change, focus loss or uncertain topology.|[Display and capture evidence](WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md#display-capture-and-privacy). Revisit the mapping only after X2 and G04 on each supported layout.|
+|ADR-25|Record capture, filtered submission, observer update, planner reconciliation and local admission separately. A live front end cannot independently qualify a stale delegated plan. Isolate previous media context on scope change.|[Transport and delegation evidence](SKYDIVE_WINDOWS_ARCHITECTURE.md#where-apparent-continuity-can-fail). Qualify each client, provider and planner pairing under G01–G04.|
+|ADR-26|Distinguish activation, task acknowledgement, user takeover, emergency revocation and helper exit. Provide taskbar access if activation conflicts. Missing independent control disables Act. Distinguish local graphics, media and network errors.|[Windows reports](SKYDIVE_WINDOWS_ARCHITECTURE.md#what-the-windows-field-reports-actually-show). Review G05–G07, X5 and packaged restart evidence under X8.|
 
 ## Planning decisions retained
 

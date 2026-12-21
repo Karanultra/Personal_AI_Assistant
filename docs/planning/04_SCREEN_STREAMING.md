@@ -42,7 +42,9 @@ A video stream consists of frames. The useful difference is whether acquisition 
 
 Use a C++/WinRT helper with [Windows Graphics Capture](https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture), an explicit source picker and D3D11. The API supports window or display capture and a system capture indicator. Feature-detect support on the real Windows build. Device or source loss invalidates the session view.
 
-The callback records source time, layout version and valid bounds, copies into an available owned surface and releases the OS frame promptly. Three transport slots hold independently leased generations. A latest-frame notification replaces old unsent notifications. A busy consumer never forces the writer to overwrite a leased slot. Skip and count a sample when no slot is free. Convert to CPU-visible, cropped content only for consumers that need it.
+**Observed in P02 source.** [Frame callbacks](../../native/capture_host/frames.cpp) signal the native owner. It drains available WGC frames, checks content size and source time, copies via a D3D11 staging texture and publishes valid BGRA into an available leased slot. Three CPU transport slots are separate from the three WGC buffers. Contended slots may cause a counted drop. The [reader](../../perception/frames.py) makes a bounded copy for local preview. No model export path is enabled.
+
+**Proposed for P03 onward.** Advance a separate layout revision for movement, scaling, rotation and owner changes even when buffer dimensions stay constant. Recheck authorized identity before and after the read and before export. Block export and admission if the scope or geometry is uncertain. See [Windows display cases](WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md#display-capture-and-privacy).
 
 Run downscaled tile comparison on the newest frame. Use a starting 15 FPS processing budget during motion with a 30 FPS capture stretch goal, both subject to X1. Refresh local semantics on focus or structural change, with a bounded fallback read. Keep static idle work low. A modal, layout change or source closure invalidates affected targets immediately. Ignore caret-only changes for model export when no task depends on them. No fixed pixel threshold is accepted until X2 demonstrates small-control recall.
 
@@ -86,7 +88,7 @@ These are arithmetic examples using 8-bit BGRA and decimal MB. JPEG sizes are as
 |1920 × 1080|8.2944|124.416 / 248.832|200|192 / 960 / 4800|
 |3840 × 2160|33.1776|497.664 / 995.328|700|672 / 3360 / 16800|
 
-Formula is width × height × 4 for raw bytes and assumed JPEG bytes × FPS × 3600 × 4/3 for base64 traffic. Three 1080p raw slots occupy 24.88 MB before staging textures, encoder buffers and graphics-driver allocations. At 4K the three slots occupy 99.53 MB. Avoid multiplying sources automatically.
+Raw bytes equal width × height × 4. Estimated base64 traffic equals assumed JPEG bytes × FPS × 3600 × 4/3 per hour. Three 1080p payloads occupy 24.88 MB, or 99.53 MB for three 4K UHD payloads. The [P02 mapping](../../native/common/channel.hpp) reserves a fixed 108 MiB plus 256 bytes across three slots regardless of the selected size. Measure working set, GPU surfaces, staging and consumer copies separately. See [performance decisions](WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md#performance-decisions).
 
 At 16 kHz mono PCM16, continuous input is 32 KB/s or 115.2 MB/hour before framing, and about 153.6 MB/hour if base64 encoded. Provider output audio is additional. Compression and lower sampling can reduce transport. Neither directly establishes lower billable image tokens. [Budget calculations](10_PERFORMANCE_AND_COST.md) use provider billing units.
 
