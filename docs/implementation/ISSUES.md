@@ -40,6 +40,8 @@ The original 90 task IDs, prerequisites and 659-hour baseline are preserved. All
 
 ## PLAN
 
+[GitHub issue #10](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/10)
+
 **Full Windows agent implementation and first release**
 
 **Domain** product. **Type** epic. **Initial status** PLANNED.
@@ -88,6 +90,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## DECISIONS
 
+[GitHub issue #11](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/11)
+
 **Owner decisions and phase approvals**
 
 **Domain** product. **Type** epic. **Initial status** PLANNED.
@@ -132,6 +136,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [D13](#d13) — Approve full-feature release and phase entry
 
 ## VALIDATION
+
+[GitHub issue #12](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/12)
 
 **Experiments and mandatory live release evidence**
 
@@ -181,6 +187,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## RELEASE
 
+[GitHub issue #13](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/13)
+
 **Release engineering and full-scope readiness**
 
 **Domain** release. **Type** epic. **Initial status** PLANNED.
@@ -222,6 +230,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P01
 
+[GitHub issue #14](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/14)
+
 **Baseline and isolation**
 
 **Domain** foundation. **Type** phase. **Initial status** PLANNED.
@@ -259,6 +269,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [P01-T04](#p01-t04) — Verify live capabilities
 
 ## P02
+
+[GitHub issue #15](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/15)
 
 **Live Windows capture**
 
@@ -299,6 +311,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P03
 
+[GitHub issue #16](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/16)
+
 **Screen semantics**
 
 **Domain** perception. **Type** phase. **Initial status** PLANNED.
@@ -337,6 +351,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [P03-T05](#p03-t05) — Discover capabilities in unfamiliar apps
 
 ## P04
+
+[GitHub issue #17](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/17)
 
 **Read-only model guidance**
 
@@ -377,6 +393,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P05
 
+[GitHub issue #18](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/18)
+
 **Safety and cancellation**
 
 **Domain** safety. **Type** phase. **Initial status** PLANNED.
@@ -415,6 +433,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [P05-T05](#p05-t05) — Protect consequential effects across interruptions
 
 ## P06
+
+[GitHub issue #19](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/19)
 
 **Verified input**
 
@@ -455,6 +475,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P07
 
+[GitHub issue #20](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/20)
+
 **Supervised autonomous loop**
 
 **Domain** planner. **Type** phase. **Initial status** PLANNED.
@@ -494,6 +516,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [P07-T06](#p07-t06) — Track identity across related requests
 
 ## P08
+
+[GitHub issue #21](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/21)
 
 **Live speech and video**
 
@@ -536,6 +560,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P09
 
+[GitHub issue #22](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/22)
+
 **Floating interface**
 
 **Domain** desktop. **Type** phase. **Initial status** PLANNED.
@@ -574,6 +600,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [P09-T05](#p09-t05) — Review ambiguous and consequential requests
 
 ## P10
+
+[GitHub issue #23](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/23)
 
 **Cross-application work**
 
@@ -615,6 +643,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [P10-T07](#p10-t07) — Protect file lifecycle changes
 
 ## P11
+
+[GitHub issue #24](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/24)
 
 **Browser and documents**
 
@@ -663,6 +693,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P12
 
+[GitHub issue #25](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/25)
+
 **Memory and replanning**
 
 **Domain** memory. **Type** phase. **Initial status** PLANNED.
@@ -705,6 +737,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P13
 
+[GitHub issue #26](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/26)
+
 **Performance**
 
 **Domain** performance. **Type** phase. **Initial status** PLANNED.
@@ -741,6 +775,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [ ] [P13-T03](#p13-t03) — Bound resource use
 
 ## P14
+
+[GitHub issue #27](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/27)
 
 **Security and reliability**
 
@@ -783,6 +819,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P15
 
+[GitHub issue #28](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/28)
+
 **Distribution**
 
 **Domain** release. **Type** phase. **Initial status** PLANNED.
@@ -822,6 +860,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P01-T01
 
+[GitHub issue #29](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/29)
+
 **Inventory runtime paths**
 
 **Domain** foundation. **Type** task. **Initial status** IMPLEMENTED in recorded source; build and manual evidence pending.
@@ -859,6 +899,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P01-T02
 
+[GitHub issue #30](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/30)
+
 **Isolate startup**
 
 **Domain** foundation. **Type** task. **Initial status** IMPLEMENTED in recorded source; build and manual evidence pending.
@@ -894,6 +936,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P01-T03
 
+[GitHub issue #31](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/31)
+
 **Bound GUI recovery**
 
 **Domain** foundation. **Type** task. **Initial status** IMPLEMENTED in recorded source; build and manual evidence pending.
@@ -928,6 +972,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P01-T04
+
+[GitHub issue #32](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/32)
 
 **Verify live capabilities**
 
@@ -968,6 +1014,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P02-T01
 
+[GitHub issue #33](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/33)
+
 **Create capture helper**
 
 **Domain** capture. **Type** task. **Initial status** IMPLEMENTED in recorded source; build and manual evidence pending.
@@ -1004,6 +1052,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P02-T02
+
+[GitHub issue #34](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/34)
 
 **Publish fresh surfaces**
 
@@ -1042,6 +1092,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P02-T03
 
+[GitHub issue #35](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/35)
+
 **Restrict transport**
 
 **Domain** safety. **Type** task. **Initial status** IMPLEMENTED in recorded source; build and manual evidence pending.
@@ -1079,6 +1131,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P02-T04
 
+[GitHub issue #36](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/36)
+
 **Expose local preview**
 
 **Domain** capture. **Type** task. **Initial status** IMPLEMENTED in recorded source; build and manual evidence pending.
@@ -1115,6 +1169,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P02-T05
+
+[GitHub issue #37](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/37)
 
 **Enforce temporary frame storage**
 
@@ -1155,6 +1211,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P03-T01
 
+[GitHub issue #38](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/38)
+
 **Read real controls**
 
 **Domain** perception. **Type** task. **Initial status** PENDING.
@@ -1192,6 +1250,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P03-T02
 
+[GitHub issue #39](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/39)
+
 **Invalidate on changes**
 
 **Domain** perception. **Type** task. **Initial status** PENDING.
@@ -1228,6 +1288,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P03-T03
+
+[GitHub issue #40](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/40)
 
 **Map coordinates**
 
@@ -1268,6 +1330,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P03-T04
 
+[GitHub issue #41](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/41)
+
 **Merge evidence**
 
 **Domain** perception. **Type** task. **Initial status** PENDING.
@@ -1305,6 +1369,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P03-T05
 
+[GitHub issue #42](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/42)
+
 **Discover capabilities in unfamiliar apps**
 
 **Domain** perception. **Type** task. **Initial status** PENDING.
@@ -1341,6 +1407,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P04-T01
+
+[GitHub issue #43](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/43)
 
 **Constrain proposals**
 
@@ -1381,6 +1449,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P04-T02
 
+[GitHub issue #44](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/44)
+
 **Compare sampled guidance**
 
 **Domain** providers. **Type** task. **Initial status** PENDING.
@@ -1418,6 +1488,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P04-T03
 
+[GitHub issue #45](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/45)
+
 **Draw a safe preview**
 
 **Domain** providers. **Type** task. **Initial status** PENDING.
@@ -1454,6 +1526,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P04-T04
+
+[GitHub issue #46](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/46)
 
 **Prototype ongoing native model input**
 
@@ -1496,6 +1570,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P04-T05
 
+[GitHub issue #47](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/47)
+
 **Extend the proposal and verdict schemas**
 
 **Domain** planner. **Type** task. **Initial status** PENDING.
@@ -1533,6 +1609,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P05-T01
 
+[GitHub issue #48](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/48)
+
 **Make policy mandatory**
 
 **Domain** safety. **Type** task. **Initial status** PENDING.
@@ -1567,6 +1645,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P05-T02
+
+[GitHub issue #49](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/49)
 
 **Build trusted consent**
 
@@ -1605,6 +1685,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P05-T03
 
+[GitHub issue #50](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/50)
+
 **Establish emergency control**
 
 **Domain** safety. **Type** task. **Initial status** PENDING.
@@ -1641,6 +1723,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P05-T04
+
+[GitHub issue #51](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/51)
 
 **Secure key handling**
 
@@ -1679,6 +1763,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P05-T05
 
+[GitHub issue #52](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/52)
+
 **Protect consequential effects across interruptions**
 
 **Domain** safety. **Type** task. **Initial status** PENDING.
@@ -1713,6 +1799,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P06-T01
+
+[GitHub issue #53](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/53)
 
 **Bind one target to a healthy candidate stream, scene, scope and current instruction**
 
@@ -1751,6 +1839,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P06-T02
 
+[GitHub issue #54](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/54)
+
 **Bound physical transitions**
 
 **Domain** input. **Type** task. **Initial status** PENDING.
@@ -1788,6 +1878,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P06-T03
 
+[GitHub issue #55](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/55)
+
 **Verify editor content**
 
 **Domain** input. **Type** task. **Initial status** PENDING.
@@ -1824,6 +1916,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P06-T04
+
+[GitHub issue #56](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/56)
 
 **Control pointer and selection**
 
@@ -1864,6 +1958,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P06-T05
 
+[GitHub issue #57](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/57)
+
 **Constrain clipboard operations**
 
 **Domain** input. **Type** task. **Initial status** PENDING.
@@ -1901,6 +1997,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P07-T01
 
+[GitHub issue #58](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/58)
+
 **Plan goals**
 
 **Domain** planner. **Type** task. **Initial status** PENDING.
@@ -1935,6 +2033,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P07-T02
+
+[GitHub issue #59](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/59)
 
 **Schedule events**
 
@@ -1971,6 +2071,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P07-T03
 
+[GitHub issue #60](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/60)
+
 **Detect failure and recover**
 
 **Domain** planner. **Type** task. **Initial status** PENDING.
@@ -2006,6 +2108,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P07-T04
 
+[GitHub issue #61](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/61)
+
 **Close the goal**
 
 **Domain** planner. **Type** task. **Initial status** PENDING.
@@ -2040,6 +2144,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P07-T05
+
+[GitHub issue #62](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/62)
 
 **Plan by outcomes and evidence**
 
@@ -2078,6 +2184,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P07-T06
 
+[GitHub issue #63](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/63)
+
 **Track identity across related requests**
 
 **Domain** planner. **Type** task. **Initial status** PENDING.
@@ -2112,6 +2220,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P08-T01
+
+[GitHub issue #64](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/64)
 
 **Acquire microphone**
 
@@ -2152,6 +2262,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P08-T02
 
+[GitHub issue #65](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/65)
+
 **Connect native live input**
 
 **Domain** providers. **Type** task. **Initial status** PENDING.
@@ -2190,6 +2302,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P08-T03
+
+[GitHub issue #66](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/66)
 
 **Support speech correction**
 
@@ -2230,6 +2344,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P08-T04
 
+[GitHub issue #67](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/67)
+
 **Disconnect safely**
 
 **Domain** providers. **Type** task. **Initial status** PENDING.
@@ -2266,6 +2382,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P08-T05
+
+[GitHub issue #68](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/68)
 
 **Integrate concurrent correction delivery**
 
@@ -2308,6 +2426,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P08-T06
 
+[GitHub issue #69](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/69)
+
 **Enforce stream and action freshness**
 
 **Domain** safety. **Type** task. **Initial status** PENDING.
@@ -2349,6 +2469,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P08-T07
 
+[GitHub issue #70](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/70)
+
 **Prove native transport failure handling**
 
 **Domain** providers. **Type** task. **Initial status** PENDING.
@@ -2385,6 +2507,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P09-T01
+
+[GitHub issue #71](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/71)
 
 **Launch and onboard**
 
@@ -2423,6 +2547,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P09-T02
 
+[GitHub issue #72](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/72)
+
 **Steer in place**
 
 **Domain** desktop. **Type** task. **Initial status** PENDING.
@@ -2460,6 +2586,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P09-T03
 
+[GitHub issue #73](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/73)
+
 **Check overlay behavior**
 
 **Domain** desktop. **Type** task. **Initial status** PENDING.
@@ -2494,6 +2622,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P09-T04
+
+[GitHub issue #74](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/74)
 
 **Expose live capability and fallback status**
 
@@ -2532,6 +2662,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P09-T05
 
+[GitHub issue #75](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/75)
+
 **Review ambiguous and consequential requests**
 
 **Domain** desktop. **Type** task. **Initial status** PENDING.
@@ -2569,6 +2701,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P10-T01
 
+[GitHub issue #76](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/76)
+
 **Launch and identify**
 
 **Domain** workflows. **Type** task. **Initial status** PENDING.
@@ -2603,6 +2737,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P10-T02
+
+[GitHub issue #77](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/77)
 
 **Handoff evidence**
 
@@ -2639,6 +2775,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P10-T03
 
+[GitHub issue #78](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/78)
+
 **Handle refusal**
 
 **Domain** workflows. **Type** task. **Initial status** PENDING.
@@ -2673,6 +2811,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P10-T04
+
+[GitHub issue #79](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/79)
 
 **Discover and manage windows**
 
@@ -2709,6 +2849,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P10-T05
 
+[GitHub issue #80](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/80)
+
 **Expose supported Windows controls**
 
 **Domain** workflows. **Type** task. **Initial status** PENDING.
@@ -2743,6 +2885,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P10-T06
+
+[GitHub issue #81](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/81)
 
 **Resolve and organize scoped items**
 
@@ -2779,6 +2923,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P10-T07
 
+[GitHub issue #82](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/82)
+
 **Protect file lifecycle changes**
 
 **Domain** workflows. **Type** task. **Initial status** PENDING.
@@ -2813,6 +2959,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P11-T01
+
+[GitHub issue #83](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/83)
 
 **Scope browser**
 
@@ -2849,6 +2997,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P11-T02
 
+[GitHub issue #84](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/84)
+
 **Support extended input**
 
 **Domain** browser. **Type** task. **Initial status** PENDING.
@@ -2883,6 +3033,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P11-T03
+
+[GitHub issue #85](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/85)
 
 **Create a document**
 
@@ -2919,6 +3071,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P11-T04
 
+[GitHub issue #86](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/86)
+
 **Block indirect requests**
 
 **Domain** browser. **Type** task. **Initial status** PENDING.
@@ -2953,6 +3107,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P11-T05
+
+[GitHub issue #87](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/87)
 
 **Track tabs by identity**
 
@@ -2989,6 +3145,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P11-T06
 
+[GitHub issue #88](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/88)
+
 **Navigate dynamic sites and forms**
 
 **Domain** browser. **Type** task. **Initial status** PENDING.
@@ -3023,6 +3181,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P11-T07
+
+[GitHub issue #89](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/89)
 
 **Gate document transfers**
 
@@ -3059,6 +3219,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P11-T08
 
+[GitHub issue #90](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/90)
+
 **Disambiguate recipients and drafts**
 
 **Domain** browser. **Type** task. **Initial status** PENDING.
@@ -3093,6 +3255,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P11-T09
+
+[GitHub issue #91](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/91)
 
 **Guard sends, attachments and calls**
 
@@ -3131,6 +3295,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P11-T10
 
+[GitHub issue #92](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/92)
+
 **Compare offerings and verify cart changes**
 
 **Domain** browser. **Type** task. **Initial status** PENDING.
@@ -3165,6 +3331,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P11-T11
+
+[GitHub issue #93](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/93)
 
 **Bind order review and reconciliation**
 
@@ -3203,6 +3371,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P11-T12
 
+[GitHub issue #94](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/94)
+
 **Verify research and office artifacts**
 
 **Domain** browser. **Type** task. **Initial status** PENDING.
@@ -3238,6 +3408,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P11-T13
 
+[GitHub issue #95](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/95)
+
 **Scope development assistance**
 
 **Domain** browser. **Type** task. **Initial status** PENDING.
@@ -3272,6 +3444,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P12-T01
+
+[GitHub issue #96](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/96)
 
 **Bound context**
 
@@ -3310,6 +3484,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P12-T02
 
+[GitHub issue #97](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/97)
+
 **Handle evolving goals**
 
 **Domain** memory. **Type** task. **Initial status** PENDING.
@@ -3346,6 +3522,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P12-T03
+
+[GitHub issue #98](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/98)
 
 **Add local inference**
 
@@ -3384,6 +3562,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P12-T04
 
+[GitHub issue #99](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/99)
+
 **Integrate OpenAI**
 
 **Domain** providers. **Type** task. **Initial status** PENDING.
@@ -3420,6 +3600,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P12-T05
+
+[GitHub issue #100](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/100)
 
 **Integrate Claude**
 
@@ -3458,6 +3640,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P12-T06
 
+[GitHub issue #101](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/101)
+
 **Integrate OpenRouter**
 
 **Domain** providers. **Type** task. **Initial status** PENDING.
@@ -3494,6 +3678,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P12-T07
+
+[GitHub issue #102](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/102)
 
 **Integrate custom**
 
@@ -3532,6 +3718,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P12-T08
 
+[GitHub issue #103](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/103)
+
 **Admit extensible integrations**
 
 **Domain** memory. **Type** task. **Initial status** PENDING.
@@ -3569,6 +3757,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P13-T01
 
+[GitHub issue #104](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/104)
+
 **Separate stage metrics**
 
 **Domain** performance. **Type** task. **Initial status** PENDING.
@@ -3604,6 +3794,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P13-T02
 
+[GitHub issue #105](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/105)
+
 **Adapt optional OCR and fallback workload only**
 
 **Domain** performance. **Type** task. **Initial status** PENDING.
@@ -3638,6 +3830,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P13-T03
+
+[GitHub issue #106](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/106)
 
 **Bound resource use**
 
@@ -3676,6 +3870,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P14-T01
 
+[GitHub issue #107](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/107)
+
 **Audit permissions**
 
 **Domain** validation. **Type** task. **Initial status** PENDING.
@@ -3713,6 +3909,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P14-T02
 
+[GitHub issue #108](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/108)
+
 **Audit cancellation**
 
 **Domain** validation. **Type** task. **Initial status** PENDING.
@@ -3748,6 +3946,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P14-T03
 
+[GitHub issue #109](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/109)
+
 **Audit privacy**
 
 **Domain** validation. **Type** task. **Initial status** PENDING.
@@ -3782,6 +3982,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P14-T04
+
+[GitHub issue #110](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/110)
 
 **Review coverage**
 
@@ -3820,6 +4022,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P14-T05
 
+[GitHub issue #111](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/111)
+
 **Qualify mandatory live release**
 
 **Domain** validation. **Type** task. **Initial status** PENDING.
@@ -3856,6 +4060,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P14-T06
+
+[GitHub issue #112](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/112)
 
 **Evaluate unfamiliar apps and redirection**
 
@@ -3894,6 +4100,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P14-T07
 
+[GitHub issue #113](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/113)
+
 **Audit workflow accuracy and duplicate protection**
 
 **Domain** validation. **Type** task. **Initial status** PENDING.
@@ -3930,6 +4138,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P15-T01
+
+[GitHub issue #114](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/114)
 
 **Lock build**
 
@@ -3968,6 +4178,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P15-T02
 
+[GitHub issue #115](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/115)
+
 **Prepare packages**
 
 **Domain** release. **Type** task. **Initial status** PENDING.
@@ -4004,6 +4216,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P15-T03
+
+[GitHub issue #116](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/116)
 
 **Protect releases**
 
@@ -4042,6 +4256,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## P15-T04
 
+[GitHub issue #117](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/117)
+
 **Document support**
 
 **Domain** release. **Type** task. **Initial status** PENDING.
@@ -4078,6 +4294,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [11_PROJECT_BLUEPRINT.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/11_PROJECT_BLUEPRINT.md)
 
 ## P15-T05
+
+[GitHub issue #118](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/118)
 
 **Rehearse nondeveloper installation**
 
@@ -4116,6 +4334,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D01
 
+[GitHub issue #119](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/119)
+
 **Select and qualify the primary live model interface**
 
 **Domain** providers. **Type** decision. **Initial status** NEEDS OWNER DECISION.
@@ -4145,6 +4365,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [05_AI_MODEL_COMPARISON.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/05_AI_MODEL_COMPARISON.md)
 
 ## D02
+
+[GitHub issue #120](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/120)
 
 **Approve sharing scope and private handoffs**
 
@@ -4176,6 +4398,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D03
 
+[GitHub issue #121](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/121)
+
 **Approve hardware and Windows support matrix**
 
 **Domain** capture. **Type** decision. **Initial status** NEEDS OWNER DECISION.
@@ -4206,6 +4430,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D04
 
+[GitHub issue #122](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/122)
+
 **Approve API budgets and credential handling**
 
 **Domain** providers. **Type** decision. **Initial status** NEEDS OWNER DECISION.
@@ -4235,6 +4461,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [10_PERFORMANCE_AND_COST.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/10_PERFORMANCE_AND_COST.md)
 
 ## D05
+
+[GitHub issue #6](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/6)
 
 **Approve licensing and repository protection**
 
@@ -4268,6 +4496,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D06
 
+[GitHub issue #123](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/123)
+
 **Select packaging signing and update policy**
 
 **Domain** release. **Type** decision. **Initial status** NEEDS OWNER DECISION.
@@ -4297,6 +4527,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [OPEN_SOURCE_RELEASE.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/OPEN_SOURCE_RELEASE.md)
 
 ## D07
+
+[GitHub issue #124](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/124)
 
 **Approve retained memory and deletion behavior**
 
@@ -4328,6 +4560,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D08
 
+[GitHub issue #125](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/125)
+
 **Approve supported provider and local-model configurations**
 
 **Domain** providers. **Type** decision. **Initial status** NEEDS OWNER DECISION.
@@ -4357,6 +4591,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [05_AI_MODEL_COMPARISON.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/05_AI_MODEL_COMPARISON.md)
 
 ## D09
+
+[GitHub issue #126](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/126)
 
 **Approve voice focus and emergency-control defaults**
 
@@ -4388,6 +4624,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D10
 
+[GitHub issue #127](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/127)
+
 **Approve workflow acceptance and holdout matrix**
 
 **Domain** validation. **Type** decision. **Initial status** NEEDS OWNER DECISION.
@@ -4417,6 +4655,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [14_TESTING_STRATEGY.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/14_TESTING_STRATEGY.md)
 
 ## D11
+
+[GitHub issue #128](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/128)
 
 **Resolve original prompt coverage and research gaps**
 
@@ -4448,6 +4688,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D12
 
+[GitHub issue #129](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/129)
+
 **Approve collaboration and review authority**
 
 **Domain** foundation. **Type** decision. **Initial status** NEEDS OWNER DECISION.
@@ -4478,6 +4720,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## D13
 
+[GitHub issue #130](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/130)
+
 **Approve full-feature release and phase entry**
 
 **Domain** product. **Type** decision. **Initial status** OWNER CHOICE RECORDED; phase-specific approval remains pending.
@@ -4507,6 +4751,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [12_DEVELOPMENT_ROADMAP.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/12_DEVELOPMENT_ROADMAP.md)
 
 ## X1
+
+[GitHub issue #7](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/7)
 
 **Continuous capture**
 
@@ -4548,6 +4794,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [P01_P02.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/P01_P02.md)
 
 ## X2
+
+[GitHub issue #131](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/131)
 
 **Visual grounding**
 
@@ -4591,6 +4839,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## X3
 
+[GitHub issue #132](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/132)
+
 **Live model understanding**
 
 **Domain** validation. **Type** experiment. **Initial status** AWAITING USER VALIDATION.
@@ -4631,6 +4881,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [P01_P02.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/P01_P02.md)
 
 ## X4
+
+[GitHub issue #133](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/133)
 
 **Concurrent observation and action**
 
@@ -4673,6 +4925,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## X5
 
+[GitHub issue #134](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/134)
+
 **Interruption and cancellation**
 
 **Domain** validation. **Type** experiment. **Initial status** AWAITING USER VALIDATION.
@@ -4714,6 +4968,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## X6
 
+[GitHub issue #135](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/135)
+
 **Unfamiliar applications**
 
 **Domain** validation. **Type** experiment. **Initial status** AWAITING USER VALIDATION.
@@ -4742,6 +4998,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [P01_P02.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/P01_P02.md)
 
 ## X7
+
+[GitHub issue #136](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/136)
 
 **Uncertain external effects**
 
@@ -4772,6 +5030,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## X8
 
+[GitHub issue #137](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/137)
+
 **Packaged installation**
 
 **Domain** validation. **Type** experiment. **Initial status** AWAITING USER VALIDATION.
@@ -4800,6 +5060,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [P01_P02.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/P01_P02.md)
 
 ## G01
+
+[GitHub issue #138](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/138)
 
 **Observation during slow reasoning**
 
@@ -4830,6 +5092,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## G02
 
+[GitHub issue #139](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/139)
+
 **Ongoing updates reach and inform the model**
 
 **Domain** validation. **Type** gate. **Initial status** UNEXECUTED MANDATORY GATE.
@@ -4858,6 +5122,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [14_TESTING_STRATEGY.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/14_TESTING_STRATEGY.md#mandatory-live-release-gates)
 
 ## G03
+
+[GitHub issue #140](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/140)
 
 **Correction during processing and execution**
 
@@ -4888,6 +5154,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## G04
 
+[GitHub issue #141](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/141)
+
 **Stale evidence rejected**
 
 **Domain** validation. **Type** gate. **Initial status** UNEXECUTED MANDATORY GATE.
@@ -4916,6 +5184,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [14_TESTING_STRATEGY.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/14_TESTING_STRATEGY.md#mandatory-live-release-gates)
 
 ## G05
+
+[GitHub issue #142](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/142)
 
 **Immediate Stop and takeover**
 
@@ -4946,6 +5216,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## G06
 
+[GitHub issue #143](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/143)
+
 **No normal-operation screenshot files**
 
 **Domain** validation. **Type** gate. **Initial status** UNEXECUTED MANDATORY GATE.
@@ -4975,6 +5247,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## G07
 
+[GitHub issue #144](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/144)
+
 **Honest mode indication**
 
 **Domain** validation. **Type** gate. **Initial status** UNEXECUTED MANDATORY GATE.
@@ -5003,6 +5277,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [14_TESTING_STRATEGY.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/14_TESTING_STRATEGY.md#mandatory-live-release-gates)
 
 ## R01
+
+[GitHub issue #4](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/4)
 
 **Build native helpers reproducibly in Windows CI**
 
@@ -5035,6 +5311,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## R02
 
+[GitHub issue #145](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/145)
+
 **Audit dependency licenses and release contents**
 
 **Domain** release. **Type** release. **Initial status** PLANNED.
@@ -5063,6 +5341,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md)
 
 ## R03
+
+[GitHub issue #146](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/146)
 
 **Review security boundaries and repository exposure**
 
@@ -5093,6 +5373,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## R04
 
+[GitHub issue #147](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/147)
+
 **Verify crash recovery and version migration**
 
 **Domain** memory. **Type** release. **Initial status** PLANNED.
@@ -5121,6 +5403,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md)
 
 ## R05
+
+[GitHub issue #148](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/148)
 
 **Validate accessibility and operator documentation**
 
@@ -5151,6 +5435,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## R06
 
+[GitHub issue #149](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/149)
+
 **Rehearse signed release and rollback process**
 
 **Domain** release. **Type** release. **Initial status** PLANNED.
@@ -5179,6 +5465,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md)
 
 ## R07
+
+[GitHub issue #150](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/150)
 
 **Audit full release scope against sources**
 
@@ -5209,6 +5497,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## R08
 
+[GitHub issue #151](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/151)
+
 **Approve the first full-feature release candidate**
 
 **Domain** release. **Type** release. **Initial status** PLANNED.
@@ -5238,6 +5528,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 
 ## R09
 
+[GitHub issue #152](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/152)
+
 **Validate graphics and operating-system matrix**
 
 **Domain** capture. **Type** release. **Initial status** PLANNED.
@@ -5266,6 +5558,8 @@ Confirm dependencies and relevant owner decisions, claim the issue, reserve shar
 - [WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md](https://github.com/karanbainade9356-png/Personal_AI_Assistant/blob/f529ac9ec3f60682f1972d900b610fbb534b0701/docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md)
 
 ## R10
+
+[GitHub issue #5](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/5)
 
 **Complete contribution and repository controls**
 

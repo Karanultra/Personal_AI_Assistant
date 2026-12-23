@@ -36,4 +36,4 @@ Retain Python/PySide6, C++/WinRT, WGC/D3D11, restricted IPC, isolated COM owners
 
 ## Projects permission
 
-The GitHub API returned INSUFFICIENT_SCOPES for Projects access. The current credential has repository access but lacks project/read:project scope. If the owner identifies the existing classic token, GitHub Settings → Developer settings → Personal access tokens → Tokens (classic) allows adding project. OAuth credentials may require reauthorization. Never paste a credential into an issue or chat. Do not change permissions automatically.
+The GitHub API returned INSUFFICIENT_SCOPES for Projects access even after the owner reported saving a project-enabled token. The API continued selecting the older credential. The board was subsequently created through the already signed-in browser and verified with 147 Todo items. Automated API access remains unresolved. Never paste a credential into an issue or chat or change permissions automatically.

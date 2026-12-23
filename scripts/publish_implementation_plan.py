@@ -309,6 +309,25 @@ def write_status(plan, receipt):
     project = receipt.get("project", {})
     lines.extend(["", "## Projects board", "", project.get("url", project.get("state", "Pending access")), "",
                   "Dependency links in issue bodies preserve all baseline prerequisites. Native sub-issues provide phase hierarchy. No runtime acceptance is inferred from publication.", ""])
+    verification = receipt.get("remote_verification")
+    if verification:
+        lines.extend([
+            "## Verified publication", "",
+            str(verification["issue_entries"]) + " open, unassigned backlog entries, including "
+            + str(verification["new_issues"]) + " newly created issues and "
+            + str(verification["reused_issues"]) + " reused issues.",
+            str(verification["milestones"]) + " milestones and "
+            + str(verification["native_parent_links"]) + " native parent links were checked against GitHub.",
+            "Domain labels and managed issue bodies were verified. Closing an issue still requires its own acceptance evidence.", "",
+        ])
+    if project.get("observed_item_count"):
+        lines.extend([
+            str(project["observed_item_count"]) + " project items were observed in "
+            + project["observed_status"] + " through the signed-in browser.",
+            "Views observed — " + ", ".join(project.get("views", [])) + ".", "",
+            project.get("api_access", ""),
+            project.get("view_configuration_limit", ""), "",
+        ])
     if receipt.get("errors"):
         lines.extend(["## Publication errors", ""])
         lines.extend("- " + entry for entry in receipt["errors"])

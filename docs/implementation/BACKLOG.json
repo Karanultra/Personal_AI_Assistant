@@ -7,7 +7,7 @@
     "release_scope": "Full planned feature set before first release",
     "decision_authority": "Repository owner; teammates propose options",
     "assignment": "Unassigned with domain labels",
-    "projects_access": "Pending project scope"
+    "projects_access": "Board created through signed-in browser; API project scope remains unavailable"
   },
   "baseline_task_count": 90,
   "baseline_hours": 659,
@@ -639,7 +639,7 @@
       "domain": "foundation",
       "parent": "P01",
       "description": "Inventory runtime paths. Map imports and optional packages. Exclude databases, recordings and keys.",
-      "acceptance": "Review a clean file listing against imports → All required modules have a source and dependency group. No private files.",
+      "acceptance": "Review a clean file listing against imports \u00e2\u2020\u2019 All required modules have a source and dependency group. No private files.",
       "dependencies": [],
       "sources": [
         {
@@ -654,7 +654,7 @@
         "D12"
       ],
       "baseline_hours": 3,
-      "source_prerequisites": "Planning baseline · workspace + Git index",
+      "source_prerequisites": "Planning baseline \u00c2\u00b7 workspace + Git index",
       "files_and_symbols": "`README.md`<br>`requirements.txt`<br>`.gitignore`<br>Release inventory and dependency groups (documentation)",
       "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending"
     },
@@ -665,7 +665,7 @@
       "domain": "foundation",
       "parent": "P01",
       "description": "Isolate startup. Construct only the idle coordinator. Defer legacy imports and hardware access.",
-      "acceptance": "Open then quit offline with devices disabled → No prompt, media, process launch or traffic. No legacy global is initialized.",
+      "acceptance": "Open then quit offline with devices disabled \u00e2\u2020\u2019 No prompt, media, process launch or traffic. No legacy global is initialized.",
       "dependencies": [
         "P01-T01"
       ],
@@ -680,7 +680,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P01-T01 · PySide6",
+      "source_prerequisites": "P01-T01 \u00c2\u00b7 PySide6",
       "files_and_symbols": "`main.py`<br>`runtime/session.py`<br>AssistantMainWindow.start, SessionController.create",
       "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending"
     },
@@ -691,7 +691,7 @@
       "domain": "foundation",
       "parent": "P01",
       "description": "Bound GUI recovery. Revoke first, recover controls on deadline, ignore late replies.",
-      "acceptance": "Cancel a real slow operation and close the panel → Stop is accessible and controls recover within 15 s.",
+      "acceptance": "Cancel a real slow operation and close the panel \u00e2\u2020\u2019 Stop is accessible and controls recover within 15 s.",
       "dependencies": [
         "P01-T02"
       ],
@@ -706,7 +706,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 3,
-      "source_prerequisites": "P01-T02 · Qt timers",
+      "source_prerequisites": "P01-T02 \u00c2\u00b7 Qt timers",
       "files_and_symbols": "`desktop_ui/watchdog.py`<br>`runtime/lifecycle.py`<br>UiWatchdog.expire, Lifecycle.close",
       "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending"
     },
@@ -717,7 +717,7 @@
       "domain": "providers",
       "parent": "P01",
       "description": "Verify live capabilities\n\nRecord six capabilities, exact endpoint/transport/model, documentation, account access and acknowledgement semantics. Requires the documented provider and existing local ownership contracts.",
-      "acceptance": "User reviews official evidence and later checks actual account eligibility without desktop control. → Unknown or sampled routes cannot gain live eligibility.",
+      "acceptance": "User reviews official evidence and later checks actual account eligibility without desktop control. \u00e2\u2020\u2019 Unknown or sampled routes cannot gain live eligibility.",
       "dependencies": [
         "P01-T01"
       ],
@@ -745,7 +745,7 @@
       "domain": "capture",
       "parent": "P02",
       "description": "Create capture helper. Validate feature support, user picker and one explicitly selected surface.",
-      "acceptance": "Cancel picker, then select Notepad and close it → No frame before grant. Source loss releases the session.",
+      "acceptance": "Cancel picker, then select Notepad and close it \u00e2\u2020\u2019 No frame before grant. Source loss releases the session.",
       "dependencies": [
         "P01-T01",
         "P01-T02",
@@ -763,7 +763,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P01 · Windows SDK, C++/WinRT, MSVC",
+      "source_prerequisites": "P01 \u00c2\u00b7 Windows SDK, C++/WinRT, MSVC",
       "files_and_symbols": "`native/capture_host/CMakeLists.txt`<br>`native/capture_host/main.cpp`<br>CaptureHost.start, CaptureHost.stop",
       "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -775,7 +775,7 @@
       "domain": "capture",
       "parent": "P02",
       "description": "Publish fresh surfaces. Timestamp valid content, publish generations and reference-count three slots.",
-      "acceptance": "Move a selected window's contents under a busy reader → Frames stay coherent, memory bounded and timestamps advance.",
+      "acceptance": "Move a selected window's contents under a busy reader \u00e2\u2020\u2019 Frames stay coherent, memory bounded and timestamps advance.",
       "dependencies": [
         "P02-T01"
       ],
@@ -790,7 +790,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 7,
-      "source_prerequisites": "P02-T01 · WGC, D3D11, mapping",
+      "source_prerequisites": "P02-T01 \u00c2\u00b7 WGC, D3D11, mapping",
       "files_and_symbols": "`native/capture_host/frames.cpp`<br>`perception/frames.py`<br>FramePool.publish, FrameReader.latest",
       "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -802,7 +802,7 @@
       "domain": "safety",
       "parent": "P02",
       "description": "Restrict transport. Bind one peer to the session, bound lengths and reject wrong versions.",
-      "acceptance": "Review access permissions and try a second real client → Unrecognized peer rejected. No external listener.",
+      "acceptance": "Review access permissions and try a second real client \u00e2\u2020\u2019 Unrecognized peer rejected. No external listener.",
       "dependencies": [
         "P02-T02"
       ],
@@ -817,7 +817,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P02-T02 · Windows ACL, named pipes",
+      "source_prerequisites": "P02-T02 \u00c2\u00b7 Windows ACL, named pipes",
       "files_and_symbols": "`runtime/ipc.py`<br>`native/common/channel.hpp`<br>LocalChannel.connect, Channel.validate",
       "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -829,7 +829,7 @@
       "domain": "capture",
       "parent": "P02",
       "description": "Expose local preview. Display the newest copy and distinct acquisition and display counters.",
-      "acceptance": "Perform X1 including resize and stop → Preview changes during motion. No frame survives Stop.",
+      "acceptance": "Perform X1 including resize and stop \u00e2\u2020\u2019 Preview changes during motion. No frame survives Stop.",
       "dependencies": [
         "P02-T03"
       ],
@@ -844,7 +844,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 4,
-      "source_prerequisites": "P02-T03 · Qt queued signals, QPC",
+      "source_prerequisites": "P02-T03 \u00c2\u00b7 Qt queued signals, QPC",
       "files_and_symbols": "`desktop_ui/preview.py`<br>`runtime/metrics.py`<br>Preview.present, Timelines.record",
       "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -856,7 +856,7 @@
       "domain": "safety",
       "parent": "P02",
       "description": "Enforce temporary frame storage\n\nUse bounded memory and in-memory encoding. Disable SDK frame caches, spools and image diagnostics. Requires the documented provider and existing local ownership contracts.",
-      "acceptance": "Apply G06 write tracing to the capture and preview paths available in P02. Repeat with transport in P08 and the entire release candidate in P14-T05. → Zero application-originated screenshot files, including temporary/deleted artifacts.",
+      "acceptance": "Apply G06 write tracing to the capture and preview paths available in P02. Repeat with transport in P08 and the entire release candidate in P14-T05. \u00e2\u2020\u2019 Zero application-originated screenshot files, including temporary/deleted artifacts.",
       "dependencies": [
         "P02-T04"
       ],
@@ -883,7 +883,7 @@
       "domain": "perception",
       "parent": "P03",
       "description": "Read real controls. Isolate a windowless worker. Return bounded, plain descriptors and focus identity.",
-      "acceptance": "Inspect two real windows with identical button labels → Each descriptor maps to the right PID, start time and window. No invented elements.",
+      "acceptance": "Inspect two real windows with identical button labels \u00e2\u2020\u2019 Each descriptor maps to the right PID, start time and window. No invented elements.",
       "dependencies": [
         "P02-T01",
         "P02-T02",
@@ -902,7 +902,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 7,
-      "source_prerequisites": "P02 · Win32 UIA, COM MTA",
+      "source_prerequisites": "P02 \u00c2\u00b7 Win32 UIA, COM MTA",
       "files_and_symbols": "`native/automation_host/CMakeLists.txt`<br>`native/automation_host/main.cpp`<br>`native/automation_host/tree.cpp`<br>AutomationHost.start, UiaReader.read",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -914,7 +914,7 @@
       "domain": "perception",
       "parent": "P03",
       "description": "Invalidate on changes. Watch focus, layout, structure, close and password state. Remove handlers on owner.",
-      "acceptance": "Change focus and close a subscribed app → Stale IDs rejected and handles released.",
+      "acceptance": "Change focus and close a subscribed app \u00e2\u2020\u2019 Stale IDs rejected and handles released.",
       "dependencies": [
         "P03-T01"
       ],
@@ -929,7 +929,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P03-T01 · WinEvent, UIA",
+      "source_prerequisites": "P03-T01 \u00c2\u00b7 WinEvent, UIA",
       "files_and_symbols": "`native/automation_host/events.cpp`<br>`runtime/windows.py`<br>UiaEvents.subscribe, WindowIndex.invalidate",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -941,7 +941,7 @@
       "domain": "perception",
       "parent": "P03",
       "description": "Map coordinates. Invert crop, scaling, letterboxing and virtual desktop origin.",
-      "acceptance": "Move target between available DPI scales and rotate when possible → Mark remains inside intended control or is withdrawn.",
+      "acceptance": "Move target between available DPI scales and rotate when possible \u00e2\u2020\u2019 Mark remains inside intended control or is withdrawn.",
       "dependencies": [
         "P03-T02"
       ],
@@ -958,7 +958,7 @@
         "D03"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P03-T02 · Per-monitor DPI, Win32",
+      "source_prerequisites": "P03-T02 \u00c2\u00b7 Per-monitor DPI, Win32",
       "files_and_symbols": "`perception/geometry.py`<br>DisplayMap.to_desktop, DisplayMap.invalidate",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -970,7 +970,7 @@
       "domain": "perception",
       "parent": "P03",
       "description": "Merge evidence. Rank current unique semantics, then local visible text regions. Preserve uncertainty.",
-      "acceptance": "Try duplicate names and a custom canvas → Choose a real single region or abstain. Zero synthetic targets.",
+      "acceptance": "Try duplicate names and a custom canvas \u00e2\u2020\u2019 Choose a real single region or abstain. Zero synthetic targets.",
       "dependencies": [
         "P03-T03"
       ],
@@ -985,7 +985,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P03-T03 · UIA, optional Tesseract",
+      "source_prerequisites": "P03-T03 \u00c2\u00b7 UIA, optional Tesseract",
       "files_and_symbols": "`perception/fusion.py`<br>`perception/ocr.py`<br>Grounder.resolve, OcrReader.regions",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -997,7 +997,7 @@
       "domain": "perception",
       "parent": "P03",
       "description": "Discover capabilities in unfamiliar apps. Fuse role, state, allowed patterns, visible labels and provenance without app scripts.",
-      "acceptance": "Compare an unfamiliar editor and canvas with ambiguous controls → Resolve a unique visible element or ask. No invented coordinates.",
+      "acceptance": "Compare an unfamiliar editor and canvas with ambiguous controls \u00e2\u2020\u2019 Resolve a unique visible element or ask. No invented coordinates.",
       "dependencies": [
         "P03-T04"
       ],
@@ -1012,7 +1012,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 10,
-      "source_prerequisites": "P03-T04 · UIA, Win32, visual regions",
+      "source_prerequisites": "P03-T04 \u00c2\u00b7 UIA, Win32, visual regions",
       "files_and_symbols": "`perception/affordances.py`<br>AffordanceIndex.build",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1024,7 +1024,7 @@
       "domain": "providers",
       "parent": "P04",
       "description": "Constrain proposals. Define schema version and gate both pixels and text before export.",
-      "acceptance": "Inspect local disclosure with a separate private window → No unrelated region or password text admitted.",
+      "acceptance": "Inspect local disclosure with a separate private window \u00e2\u2020\u2019 No unrelated region or password text admitted.",
       "dependencies": [
         "P03-T01",
         "P03-T02",
@@ -1045,7 +1045,7 @@
         "D02"
       ],
       "baseline_hours": 4,
-      "source_prerequisites": "P03 · Pydantic, UIA",
+      "source_prerequisites": "P03 \u00c2\u00b7 Pydantic, UIA",
       "files_and_symbols": "`runtime/contracts.py`<br>`perception/privacy.py`<br>ActionEnvelope.parse, Disclosure.filter",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1057,7 +1057,7 @@
       "domain": "providers",
       "parent": "P04",
       "description": "Compare sampled guidance. Require P05-T04 before authentication. Use opt-in sampled Gemini Guide only, label live AI unavailable and buffer complete output.",
-      "acceptance": "Use a public view and decline cloud consent in another run → One valid proposal or explicit unavailable state. No unauthorized transfer.",
+      "acceptance": "Use a public view and decline cloud consent in another run \u00e2\u2020\u2019 One valid proposal or explicit unavailable state. No unauthorized transfer.",
       "dependencies": [
         "P04-T05",
         "P05-T04"
@@ -1073,7 +1073,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 4,
-      "source_prerequisites": "P04-T05 + P05-T04 · google-genai, credential vault",
+      "source_prerequisites": "P04-T05 + P05-T04 \u00c2\u00b7 google-genai, credential vault",
       "files_and_symbols": "`providers/base.py`<br>`providers/gemini.py`<br>ProviderSession.propose, GeminiAdapter.stream",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1085,7 +1085,7 @@
       "domain": "providers",
       "parent": "P04",
       "description": "Draw a safe preview. Show only a current region. Disable mutation at dispatcher boundary.",
-      "acceptance": "Perform X2 with real accessible and ambiguous targets → First Guide demo passes without clicks. Invalid marks disappear.",
+      "acceptance": "Perform X2 with real accessible and ambiguous targets \u00e2\u2020\u2019 First Guide demo passes without clicks. Invalid marks disappear.",
       "dependencies": [
         "P04-T04",
         "P04-T05"
@@ -1101,7 +1101,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 3,
-      "source_prerequisites": "P04-T04 + P04-T05 · PySide6, geometry",
+      "source_prerequisites": "P04-T04 + P04-T05 \u00c2\u00b7 PySide6, geometry",
       "files_and_symbols": "`desktop_ui/overlay.py`<br>GuideOverlay.mark, GuideOverlay.clear",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1113,7 +1113,7 @@
       "domain": "providers",
       "parent": "P04",
       "description": "Prototype ongoing native model input\n\nBind a supported native stream to redacted approved pixels. Keep send/receive independent of reasoning. This is a feasibility slice. Requires the documented provider and existing local ownership contracts.",
-      "acceptance": "User performs read-only G01/G02 with real changes during a pending model task. → Actual changed-screen awareness during work, bounded media, no broader source. Otherwise capability remains blocked.",
+      "acceptance": "User performs read-only G01/G02 with real changes during a pending model task. \u00e2\u2020\u2019 Actual changed-screen awareness during work, bounded media, no broader source. Otherwise capability remains blocked.",
       "dependencies": [
         "P04-T01",
         "P01-T04",
@@ -1145,7 +1145,7 @@
       "domain": "planner",
       "parent": "P04",
       "description": "Extend the proposal and verdict schemas. Bind the extended tagged union and reject extra fields, stale references and empty proof.",
-      "acceptance": "Review complete and incomplete provider output → Every kind has a result contract and partial output never reaches input.",
+      "acceptance": "Review complete and incomplete provider output \u00e2\u2020\u2019 Every kind has a result contract and partial output never reaches input.",
       "dependencies": [
         "P04-T01"
       ],
@@ -1160,7 +1160,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 7,
-      "source_prerequisites": "P04-T01 · Pydantic, local ID registry",
+      "source_prerequisites": "P04-T01 \u00c2\u00b7 Pydantic, local ID registry",
       "files_and_symbols": "`runtime/contracts.py`<br>ActionEnvelope.parse, Verdict.validate",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1172,7 +1172,7 @@
       "domain": "safety",
       "parent": "P05",
       "description": "Make policy mandatory. Close legacy bypasses and deny unknown effects including shortcut equivalents.",
-      "acceptance": "Review every registered route and request a harmless blocked operation → All paths converge before dispatch. No old worker can mutate.",
+      "acceptance": "Review every registered route and request a harmless blocked operation \u00e2\u2020\u2019 All paths converge before dispatch. No old worker can mutate.",
       "dependencies": [
         "P04-T03",
         "P04-T04",
@@ -1189,7 +1189,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P04-T03 + P04-T04 + P04-T05 · Effect taxonomy",
+      "source_prerequisites": "P04-T03 + P04-T04 + P04-T05 \u00c2\u00b7 Effect taxonomy",
       "files_and_symbols": "`runtime/policy.py`<br>`guardrails.py`<br>`tool_registry.py`<br>`agent_engine.py`<br>Policy.assess, GuardrailManager.check_and_authorize, ToolRegistry.execute_tool, AgentEngine.process_query",
       "source_status": "PENDING"
     },
@@ -1200,7 +1200,7 @@
       "domain": "safety",
       "parent": "P05",
       "description": "Build trusted consent. Bind the exact effect and destination, invalidate on changes.",
-      "acceptance": "Decline, then alter the proposed target during review → No reuse, automatic timeout approval or approval by model.",
+      "acceptance": "Decline, then alter the proposed target during review \u00e2\u2020\u2019 No reuse, automatic timeout approval or approval by model.",
       "dependencies": [
         "P05-T01"
       ],
@@ -1217,7 +1217,7 @@
         "D02"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P05-T01 · Local UI, monotonic expiry",
+      "source_prerequisites": "P05-T01 \u00c2\u00b7 Local UI, monotonic expiry",
       "files_and_symbols": "`desktop_ui/approval.py`<br>`runtime/grants.py`<br>ReviewDialog.present, GrantStore.consume",
       "source_status": "PENDING"
     },
@@ -1228,7 +1228,7 @@
       "domain": "safety",
       "parent": "P05",
       "description": "Establish emergency control. Separate stop listener from UIA and inference. Distinguish own and physical input.",
-      "acceptance": "Conflict the shortcut and cancel a pending model request → Act disabled on conflict. Old replies ignored. No physical action yet.",
+      "acceptance": "Conflict the shortcut and cancel a pending model request \u00e2\u2020\u2019 Act disabled on conflict. Old replies ignored. No physical action yet.",
       "dependencies": [
         "P05-T02"
       ],
@@ -1245,7 +1245,7 @@
         "D09"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P05-T02 · Win32 hotkey, interlocked state",
+      "source_prerequisites": "P05-T02 \u00c2\u00b7 Win32 hotkey, interlocked state",
       "files_and_symbols": "`native/automation_host/control.cpp`<br>`runtime/interrupt.py`<br>StopGate.revoke, InterruptManager.pause",
       "source_status": "PENDING"
     },
@@ -1256,7 +1256,7 @@
       "domain": "safety",
       "parent": "P05",
       "description": "Secure key handling. Complete before P04-T02 and P04-T04. Keep handles only in settings.",
-      "acceptance": "Inspect storage and an offline restart with missing credentials → No plaintext in logs, profiles or error exports. Cloud stays disabled on failure.",
+      "acceptance": "Inspect storage and an offline restart with missing credentials \u00e2\u2020\u2019 No plaintext in logs, profiles or error exports. Cloud stays disabled on failure.",
       "dependencies": [
         "P01-T01",
         "P01-T02",
@@ -1276,7 +1276,7 @@
         "D04"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P01 · User DPAPI, configuration validation",
+      "source_prerequisites": "P01 \u00c2\u00b7 User DPAPI, configuration validation",
       "files_and_symbols": "`storage/secrets.py`<br>`config.py`<br>SecretVault.load, ProviderSettings.resolve",
       "source_status": "PENDING"
     },
@@ -1287,7 +1287,7 @@
       "domain": "safety",
       "parent": "P05",
       "description": "Protect consequential effects across interruptions. Reserve exact effects before admission and quarantine unknown attempts across restarts.",
-      "acceptance": "Interrupt a permitted harmless external test and reopen → No replay. Missing storage, consent or evidence blocks further commitment.",
+      "acceptance": "Interrupt a permitted harmless external test and reopen \u00e2\u2020\u2019 No replay. Missing storage, consent or evidence blocks further commitment.",
       "dependencies": [
         "P05-T03",
         "P04-T05"
@@ -1303,7 +1303,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 12,
-      "source_prerequisites": "P05-T03 + P04-T05 · Policy, DPAPI, explicit storage consent",
+      "source_prerequisites": "P05-T03 + P04-T05 \u00c2\u00b7 Policy, DPAPI, explicit storage consent",
       "files_and_symbols": "`storage/pending.py`<br>PendingEffects.reserve, reconcile",
       "source_status": "PENDING"
     },
@@ -1314,7 +1314,7 @@
       "domain": "input",
       "parent": "P06",
       "description": "Bind one target to a healthy candidate stream, scene, scope and current instruction. Re-read target, check occlusion, integrity and cancellation at last responsible moment.",
-      "acceptance": "Move focus before typing in a disposable blank editor → Mismatched focus blocks dispatch. Only one valid operation is issued.",
+      "acceptance": "Move focus before typing in a disposable blank editor \u00e2\u2020\u2019 Mismatched focus blocks dispatch. Only one valid operation is issued.",
       "dependencies": [
         "P05-T01",
         "P05-T02",
@@ -1333,7 +1333,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 8,
-      "source_prerequisites": "P05 · UIA, SendInput, local grant",
+      "source_prerequisites": "P05 \u00c2\u00b7 UIA, SendInput, local grant",
       "files_and_symbols": "`runtime/dispatch.py`<br>`native/automation_host/input.cpp`<br>Dispatcher.commit, InputPort.apply",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1345,7 +1345,7 @@
       "domain": "input",
       "parent": "P06",
       "description": "Bound physical transitions. Track modifiers and mouse ownership per interruptible segment.",
-      "acceptance": "Stop while entering a long benign phrase → No stuck modifier or new input after revocation. Report delivered prefix.",
+      "acceptance": "Stop while entering a long benign phrase \u00e2\u2020\u2019 No stuck modifier or new input after revocation. Report delivered prefix.",
       "dependencies": [
         "P06-T01"
       ],
@@ -1360,7 +1360,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P06-T01 · Win32 input",
+      "source_prerequisites": "P06-T01 \u00c2\u00b7 Win32 input",
       "files_and_symbols": "`native/automation_host/held.cpp`<br>HeldInput.release_owned, HeldInput.step",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1372,7 +1372,7 @@
       "domain": "input",
       "parent": "P06",
       "description": "Verify editor content. Compare expected content and active document after delivery.",
-      "acceptance": "Manually alter the text before readback → Mismatch returns Failed or Unknown. Delivery alone never verifies.",
+      "acceptance": "Manually alter the text before readback \u00e2\u2020\u2019 Mismatch returns Failed or Unknown. Delivery alone never verifies.",
       "dependencies": [
         "P06-T02"
       ],
@@ -1387,7 +1387,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 8,
-      "source_prerequisites": "P06-T02 · Fresh UIA or independent readback",
+      "source_prerequisites": "P06-T02 \u00c2\u00b7 Fresh UIA or independent readback",
       "files_and_symbols": "`runtime/verify.py`<br>`runtime/evidence.py`<br>Verifier.check, EvidenceLedger.record",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1399,7 +1399,7 @@
       "domain": "input",
       "parent": "P06",
       "description": "Control pointer and selection. Separate hover from annotations and bind exact source ranges and revision.",
-      "acceptance": "Move the target and edit the source → Stale selection rejected. Newly resolved selection matches the requested text.",
+      "acceptance": "Move the target and edit the source \u00e2\u2020\u2019 Stale selection rejected. Newly resolved selection matches the requested text.",
       "dependencies": [
         "P06-T03"
       ],
@@ -1416,7 +1416,7 @@
         "D09"
       ],
       "baseline_hours": 8,
-      "source_prerequisites": "P06-T03 · UIA ranges, geometry, input ownership",
+      "source_prerequisites": "P06-T03 \u00c2\u00b7 UIA ranges, geometry, input ownership",
       "files_and_symbols": "`runtime/selection.py`<br>SelectionPort.resolve, verify",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1428,7 +1428,7 @@
       "domain": "input",
       "parent": "P06",
       "description": "Constrain clipboard operations. Prefer private transfer. Check formats, exact source and destination, conditional restore and cut risk.",
-      "acceptance": "Change clipboard externally before paste in a disposable editor → No foreign paste or overwrite. Verify both sides after a cut.",
+      "acceptance": "Change clipboard externally before paste in a disposable editor \u00e2\u2020\u2019 No foreign paste or overwrite. Verify both sides after a cut.",
       "dependencies": [
         "P06-T04"
       ],
@@ -1443,7 +1443,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 9,
-      "source_prerequisites": "P06-T04 · Local clipboard sequence, policy",
+      "source_prerequisites": "P06-T04 \u00c2\u00b7 Local clipboard sequence, policy",
       "files_and_symbols": "`runtime/clipboard.py`<br>ClipboardPort.transfer",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1455,7 +1455,7 @@
       "domain": "planner",
       "parent": "P07",
       "description": "Plan goals. Decompose constraints into independently verifiable outcomes. Propose one eligible step.",
-      "acceptance": "Request two edits without special keywords → Checklist contains both effects with relevant predicates.",
+      "acceptance": "Request two edits without special keywords \u00e2\u2020\u2019 Checklist contains both effects with relevant predicates.",
       "dependencies": [
         "P06-T01",
         "P06-T02",
@@ -1474,7 +1474,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P06 · Current goal, provider",
+      "source_prerequisites": "P06 \u00c2\u00b7 Current goal, provider",
       "files_and_symbols": "`runtime/planner.py`<br>`runtime/generate.py`<br>TaskPlanner.revise, ActionGenerator.next",
       "source_status": "PENDING"
     },
@@ -1485,7 +1485,7 @@
       "domain": "planner",
       "parent": "P07",
       "description": "Schedule events. Order by revision and priority, reject late work and reserve control capacity.",
-      "acceptance": "Check the scheduler during a real delayed response, reserving full X4 for P08-T07 → One pending mutation maximum and no stale target accepted.",
+      "acceptance": "Check the scheduler during a real delayed response, reserving full X4 for P08-T07 \u00e2\u2020\u2019 One pending mutation maximum and no stale target accepted.",
       "dependencies": [
         "P07-T01"
       ],
@@ -1500,7 +1500,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P07-T01 · asyncio, single state owner",
+      "source_prerequisites": "P07-T01 \u00c2\u00b7 asyncio, single state owner",
       "files_and_symbols": "`runtime/events.py`<br>`runtime/scheduler.py`<br>EventManager.publish, Scheduler.advance",
       "source_status": "PENDING"
     },
@@ -1511,7 +1511,7 @@
       "domain": "planner",
       "parent": "P07",
       "description": "Detect failure and recover. Handle busy UI, popup, stale target, unknown effect and retry limits.",
-      "acceptance": "Interrupt with a real dialog and repeat an unavailable operation → Bounded wait or clear help request. No uncertain replay.",
+      "acceptance": "Interrupt with a real dialog and repeat an unavailable operation \u00e2\u2020\u2019 Bounded wait or clear help request. No uncertain replay.",
       "dependencies": [
         "P07-T02"
       ],
@@ -1526,7 +1526,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P07-T02 · Evidence ledger",
+      "source_prerequisites": "P07-T02 \u00c2\u00b7 Evidence ledger",
       "files_and_symbols": "`runtime/recovery.py`<br>RecoveryManager.classify, RecoveryManager.replan",
       "source_status": "PENDING"
     },
@@ -1537,7 +1537,7 @@
       "domain": "planner",
       "parent": "P07",
       "description": "Close the goal. Check every predicate, preserve partial progress and cap duration.",
-      "acceptance": "Cancel halfway through two independent requested edits → Partial status agrees with actual editor and limits terminate work.",
+      "acceptance": "Cancel halfway through two independent requested edits \u00e2\u2020\u2019 Partial status agrees with actual editor and limits terminate work.",
       "dependencies": [
         "P07-T03"
       ],
@@ -1552,7 +1552,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P07-T03 · Time and effect budgets",
+      "source_prerequisites": "P07-T03 \u00c2\u00b7 Time and effect budgets",
       "files_and_symbols": "`runtime/session.py`<br>`runtime/limits.py`<br>SessionController.finish, Limits.admit",
       "source_status": "PENDING"
     },
@@ -1563,7 +1563,7 @@
       "domain": "planner",
       "parent": "P07",
       "description": "Plan by outcomes and evidence. Infer constraints and references, rank safe routes, track progress and invalidate dependent work.",
-      "acceptance": "Paraphrase an unfamiliar two-app task and introduce a modal → Fresh plan or clarification with no app-name routing.",
+      "acceptance": "Paraphrase an unfamiliar two-app task and introduce a modal \u00e2\u2020\u2019 Fresh plan or clarification with no app-name routing.",
       "dependencies": [
         "P07-T04",
         "P03-T05",
@@ -1582,7 +1582,7 @@
         "D10"
       ],
       "baseline_hours": 12,
-      "source_prerequisites": "P07-T04 + P03-T05 + P04-T05 · Grounding, task limits, local catalog",
+      "source_prerequisites": "P07-T04 + P03-T05 + P04-T05 \u00c2\u00b7 Grounding, task limits, local catalog",
       "files_and_symbols": "`runtime/goals.py`<br>GoalGraph.reconcile, choose",
       "source_status": "PENDING"
     },
@@ -1593,7 +1593,7 @@
       "domain": "planner",
       "parent": "P07",
       "description": "Track identity across related requests. Retain bounded session references to created objects and provenance, never their permissions.",
-      "acceptance": "Reorder and replace similar objects before a follow-up → Preserve IDs, refuse substitutes and forget them on Stop.",
+      "acceptance": "Reorder and replace similar objects before a follow-up \u00e2\u2020\u2019 Preserve IDs, refuse substitutes and forget them on Stop.",
       "dependencies": [
         "P07-T05"
       ],
@@ -1608,7 +1608,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 8,
-      "source_prerequisites": "P07-T05 · Task ledger, scope epochs",
+      "source_prerequisites": "P07-T05 \u00c2\u00b7 Task ledger, scope epochs",
       "files_and_symbols": "`runtime/references.py`<br>ReferenceSet.record, resolve",
       "source_status": "PENDING"
     },
@@ -1619,7 +1619,7 @@
       "domain": "audio",
       "parent": "P08",
       "description": "Acquire microphone. Require explicit device grant. Bound PCM, detect gaps and discard revoked audio.",
-      "acceptance": "Speak, mute and remove the device → No transmission while muted. Gaps invalidate partial instructions.",
+      "acceptance": "Speak, mute and remove the device \u00e2\u2020\u2019 No transmission while muted. Gaps invalidate partial instructions.",
       "dependencies": [
         "P07-T01",
         "P07-T02",
@@ -1641,7 +1641,7 @@
         "D02"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P07 · PyAudio, energy detection",
+      "source_prerequisites": "P07 \u00c2\u00b7 PyAudio, energy detection",
       "files_and_symbols": "`audio/session.py`<br>`audio/vad.py`<br>AudioSession.capture, VoiceDetector.update",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1653,7 +1653,7 @@
       "domain": "providers",
       "parent": "P08",
       "description": "Connect native live input. Reuse the approved redacted video track from P04-T04. Schedule send, receive, typed steering, optional audio and usage independently of planning and tool waits. No periodic image substitution.",
-      "acceptance": "With a user-approved route observe changes during pending reasoning, then deny sharing or exhaust budget → Distinct submission and awareness records, continued permitted video, immediate admission lock on loss. No qualifying route means blocked. Full X3 follows T06.",
+      "acceptance": "With a user-approved route observe changes during pending reasoning, then deny sharing or exhaust budget \u00e2\u2020\u2019 Distinct submission and awareness records, continued permitted video, immediate admission lock on loss. No qualifying route means blocked. Full X3 follows T06.",
       "dependencies": [
         "P08-T01",
         "P04-T04",
@@ -1673,7 +1673,7 @@
         "D04"
       ],
       "baseline_hours": 15,
-      "source_prerequisites": "P08-T01 + P04-T04 + P02-T05 · eligible native media SDK, bounded buffers",
+      "source_prerequisites": "P08-T01 + P04-T04 + P02-T05 \u00c2\u00b7 eligible native media SDK, bounded buffers",
       "files_and_symbols": "`providers/live_transport.py`<br>`providers/gemini_live.py`<br>`providers/usage.py`<br>LiveTransport.open, GeminiLiveAdapter.open, UsageLedger.reserve",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1685,7 +1685,7 @@
       "domain": "audio",
       "parent": "P08",
       "description": "Support speech correction. Cancel speech playback and old grants at correction onset.",
-      "acceptance": "Talk over a reply and change a pending target → No self-authorization. Correction applies once to the right task.",
+      "acceptance": "Talk over a reply and change a pending target \u00e2\u2020\u2019 No self-authorization. Correction applies once to the right task.",
       "dependencies": [
         "P08-T02"
       ],
@@ -1702,7 +1702,7 @@
         "D09"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P08-T02 · Optional faster-whisper, local TTS",
+      "source_prerequisites": "P08-T02 \u00c2\u00b7 Optional faster-whisper, local TTS",
       "files_and_symbols": "`audio/transcribe.py`<br>`audio/output.py`<br>`voice_engine.py`<br>Transcriber.partial, VoiceOutput.stop, VoiceManager.stop_listening",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1714,7 +1714,7 @@
       "domain": "providers",
       "parent": "P08",
       "description": "Disconnect safely. Close streams and reset revision before any approved change.",
-      "acceptance": "Disconnect an active real session and change providers → No replay, no automatic reconnection and no private context leakage.",
+      "acceptance": "Disconnect an active real session and change providers \u00e2\u2020\u2019 No replay, no automatic reconnection and no private context leakage.",
       "dependencies": [
         "P08-T03"
       ],
@@ -1729,7 +1729,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P08-T03 · Capability metadata, session ID",
+      "source_prerequisites": "P08-T03 \u00c2\u00b7 Capability metadata, session ID",
       "files_and_symbols": "`providers/manager.py`<br>`providers/catalog.py`<br>ProviderManager.switch, ModelCatalog.resolve",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1741,7 +1741,7 @@
       "domain": "providers",
       "parent": "P08",
       "description": "Integrate concurrent correction delivery\n\nRevoke locally at correction onset and deliver revised intent through the supported provider mechanism while media continues. Requires the documented provider and existing local ownership contracts.",
-      "acceptance": "User performs G03/G05 with typed and spoken changes during processing and execution. → Old revisions rejected, actual revised behavior observed, unsupported correction paths blocked.",
+      "acceptance": "User performs G03/G05 with typed and spoken changes during processing and execution. \u00e2\u2020\u2019 Old revisions rejected, actual revised behavior observed, unsupported correction paths blocked.",
       "dependencies": [
         "P08-T04",
         "P04-T04"
@@ -1771,7 +1771,7 @@
       "domain": "safety",
       "parent": "P08",
       "description": "Enforce stream and action freshness\n\nBind stream epoch, instruction and scene revisions. Separate captured, submitted and model-observed evidence. Requires the documented provider and existing local ownership contracts.",
-      "acceptance": "User performs G04 after motion, modal, correction and reconnect. → Every stale test blocked or freshly reconciled. No fabricated model-consumed frame ID.",
+      "acceptance": "User performs G04 after motion, modal, correction and reconnect. \u00e2\u2020\u2019 Every stale test blocked or freshly reconciled. No fabricated model-consumed frame ID.",
       "dependencies": [
         "P08-T05"
       ],
@@ -1800,7 +1800,7 @@
       "domain": "providers",
       "parent": "P08",
       "description": "Prove native transport failure handling. Detect missing awareness, hidden buffering and correction loss separately from socket health.",
-      "acceptance": "Complete X3 in Guide then X4 with harmless action overlap and a real disconnect → No stale actions or silent sampling.",
+      "acceptance": "Complete X3 in Guide then X4 with harmless action overlap and a real disconnect \u00e2\u2020\u2019 No stale actions or silent sampling.",
       "dependencies": [
         "P08-T06",
         "P02-T05"
@@ -1816,7 +1816,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 12,
-      "source_prerequisites": "P08-T06 + P02-T05 · Native SDK, LiveCapabilityGate",
+      "source_prerequisites": "P08-T06 + P02-T05 \u00c2\u00b7 Native SDK, LiveCapabilityGate",
       "files_and_symbols": "`providers/live_transport.py`<br>LiveTransport.check_health",
       "source_status": "PENDING",
       "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
@@ -1828,7 +1828,7 @@
       "domain": "desktop",
       "parent": "P09",
       "description": "Launch and onboard. Offer Guide first, source selection, accessible controls and keyboard shortcuts.",
-      "acceptance": "Open from tray and keyboard with mic denied → No capture before consent. Activation works without typing into target.",
+      "acceptance": "Open from tray and keyboard with mic denied \u00e2\u2020\u2019 No capture before consent. Activation works without typing into target.",
       "dependencies": [
         "P08-T01",
         "P08-T02",
@@ -1851,7 +1851,7 @@
         "D09"
       ],
       "baseline_hours": 4,
-      "source_prerequisites": "P08 · PySide6, RegisterHotKey",
+      "source_prerequisites": "P08 \u00c2\u00b7 PySide6, RegisterHotKey",
       "files_and_symbols": "`desktop_ui/onboarding.py`<br>`desktop_ui/tray.py`<br>Onboarding.choose, Tray.activate",
       "source_status": "PENDING"
     },
@@ -1862,7 +1862,7 @@
       "domain": "desktop",
       "parent": "P09",
       "description": "Steer in place. Separate capture, listening, current effect, risk, progress and usage.",
-      "acceptance": "Change input method while a proposal is pending → Old proposal discarded. Panel shows effective mode and costs.",
+      "acceptance": "Change input method while a proposal is pending \u00e2\u2020\u2019 Old proposal discarded. Panel shows effective mode and costs.",
       "dependencies": [
         "P09-T01"
       ],
@@ -1879,7 +1879,7 @@
         "D09"
       ],
       "baseline_hours": 4,
-      "source_prerequisites": "P09-T01 · Session state, provider catalog",
+      "source_prerequisites": "P09-T01 \u00c2\u00b7 Session state, provider catalog",
       "files_and_symbols": "`desktop_ui/panel.py`<br>`desktop_ui/settings.py`<br>Panel.steer, Settings.apply",
       "source_status": "PENDING"
     },
@@ -1890,7 +1890,7 @@
       "domain": "desktop",
       "parent": "P09",
       "description": "Check overlay behavior. Align marks and pointer with live geometry, remove invalid marks, keep badge.",
-      "acceptance": "Move, minimize, hide, clear and reopen over a real editor → No ghost marks, loss of Stop or intercepted target input.",
+      "acceptance": "Move, minimize, hide, clear and reopen over a real editor \u00e2\u2020\u2019 No ghost marks, loss of Stop or intercepted target input.",
       "dependencies": [
         "P09-T02"
       ],
@@ -1905,7 +1905,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 3,
-      "source_prerequisites": "P09-T02 · DPI mapping",
+      "source_prerequisites": "P09-T02 \u00c2\u00b7 DPI mapping",
       "files_and_symbols": "`desktop_ui/overlay.py`<br>GuideOverlay.follow, GuideOverlay.dismiss",
       "source_status": "PENDING"
     },
@@ -1916,7 +1916,7 @@
       "domain": "providers",
       "parent": "P09",
       "description": "Expose live capability and fallback status\n\nShow six-capability status and explicit non-compliant fallback labels. Revoke on live loss. Requires the documented provider and existing local ownership contracts.",
-      "acceptance": "User performs G07 across every route and a disconnect. → No silent fallback or unsupported live badge. Explicit choice before fallback operation.",
+      "acceptance": "User performs G07 across every route and a disconnect. \u00e2\u2020\u2019 No silent fallback or unsupported live badge. Explicit choice before fallback operation.",
       "dependencies": [
         "P09-T03",
         "P08-T06"
@@ -1943,7 +1943,7 @@
       "domain": "desktop",
       "parent": "P09",
       "description": "Review ambiguous and consequential requests. Show identity choices, changed terms, remaining work and private handoff.",
-      "acceptance": "Decline ambiguous recipients and a price change → Choices cannot approve effects. Takeover suspends sharing and input.",
+      "acceptance": "Decline ambiguous recipients and a price change \u00e2\u2020\u2019 Choices cannot approve effects. Takeover suspends sharing and input.",
       "dependencies": [
         "P09-T04",
         "P05-T05"
@@ -1961,7 +1961,7 @@
         "D02"
       ],
       "baseline_hours": 8,
-      "source_prerequisites": "P09-T04 + P05-T05 · Local Qt dialog, accessible controls",
+      "source_prerequisites": "P09-T04 + P05-T05 \u00c2\u00b7 Local Qt dialog, accessible controls",
       "files_and_symbols": "`desktop_ui/review.py`<br>EffectReview.present",
       "source_status": "PENDING"
     },
@@ -1972,7 +1972,7 @@
       "domain": "workflows",
       "parent": "P10",
       "description": "Launch and identify. Enforce one five-second deadline and revoke on expiry.",
-      "acceptance": "Open Calculator then request a missing app → Only real matching window counts. Exact failed stage and error shown.",
+      "acceptance": "Open Calculator then request a missing app \u00e2\u2020\u2019 Only real matching window counts. Exact failed stage and error shown.",
       "dependencies": [
         "P09-T01",
         "P09-T02",
@@ -1991,7 +1991,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 7,
-      "source_prerequisites": "P09 · Win32 direct process or approved UWP URI",
+      "source_prerequisites": "P09 \u00c2\u00b7 Win32 direct process or approved UWP URI",
       "files_and_symbols": "`tools/app_lifecycle.py`<br>`runtime/launch.py`<br>AppLifecycleTools.find_window, Launcher.open",
       "source_status": "PENDING"
     },
@@ -2002,7 +2002,7 @@
       "domain": "workflows",
       "parent": "P10",
       "description": "Handoff evidence. Bind real calculator result and a new destination grant, avoiding clipboard by default.",
-      "acceptance": "Compute a new expression and transfer to a blank Notepad tab → Real display, independent arithmetic and document readback agree.",
+      "acceptance": "Compute a new expression and transfer to a blank Notepad tab \u00e2\u2020\u2019 Real display, independent arithmetic and document readback agree.",
       "dependencies": [
         "P10-T01"
       ],
@@ -2017,7 +2017,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 8,
-      "source_prerequisites": "P10-T01 · Identity, scope and ledger",
+      "source_prerequisites": "P10-T01 \u00c2\u00b7 Identity, scope and ledger",
       "files_and_symbols": "`runtime/handoff.py`<br>AppHandoff.transfer",
       "source_status": "PENDING"
     },
@@ -2028,7 +2028,7 @@
       "domain": "workflows",
       "parent": "P10",
       "description": "Handle refusal. Retain first app evidence when second scope is denied.",
-      "acceptance": "Deny Notepad after successful computation → Partial report, zero claimed edits and no direct file substitution.",
+      "acceptance": "Deny Notepad after successful computation \u00e2\u2020\u2019 Partial report, zero claimed edits and no direct file substitution.",
       "dependencies": [
         "P10-T02"
       ],
@@ -2043,7 +2043,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 7,
-      "source_prerequisites": "P10-T02 · Outcome predicates",
+      "source_prerequisites": "P10-T02 \u00c2\u00b7 Outcome predicates",
       "files_and_symbols": "`runtime/verify.py`<br>`runtime/handoff.py`<br>Verifier.cross_app, AppHandoff.block",
       "source_status": "PENDING"
     },
@@ -2054,7 +2054,7 @@
       "domain": "workflows",
       "parent": "P10",
       "description": "Discover and manage windows. Resolve installed and running app identities, bounds, state and safe close.",
-      "acceptance": "Use same-title windows, minimize, restore, maximize, move, resize and close with unsaved data → Correct window only, no silent discard.",
+      "acceptance": "Use same-title windows, minimize, restore, maximize, move, resize and close with unsaved data \u00e2\u2020\u2019 Correct window only, no silent discard.",
       "dependencies": [
         "P10-T01",
         "P07-T05"
@@ -2070,7 +2070,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 14,
-      "source_prerequisites": "P10-T01 + P07-T05 · Win32, UIA, scoped inventory",
+      "source_prerequisites": "P10-T01 + P07-T05 \u00c2\u00b7 Win32, UIA, scoped inventory",
       "files_and_symbols": "`runtime/windows.py`<br>WindowIndex.discover, manage",
       "source_status": "PENDING"
     },
@@ -2081,7 +2081,7 @@
       "domain": "workflows",
       "parent": "P10",
       "description": "Expose supported Windows controls. Limit writable controls to approved device and range. Keep resource inspection read-only.",
-      "acceptance": "Navigate Settings and inspect usage. Vary volume and supported brightness → Verify correct device, deny elevated controls.",
+      "acceptance": "Navigate Settings and inspect usage. Vary volume and supported brightness \u00e2\u2020\u2019 Verify correct device, deny elevated controls.",
       "dependencies": [
         "P10-T04"
       ],
@@ -2096,7 +2096,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 11,
-      "source_prerequisites": "P10-T04 · Normal desktop, visible Settings and readback",
+      "source_prerequisites": "P10-T04 \u00c2\u00b7 Normal desktop, visible Settings and readback",
       "files_and_symbols": "`runtime/system_controls.py`<br>SystemControls.resolve, read",
       "source_status": "PENDING"
     },
@@ -2107,7 +2107,7 @@
       "domain": "workflows",
       "parent": "P10",
       "description": "Resolve and organize scoped items. Bind completed downloads, reject escaped paths and resolve latest by available provenance.",
-      "acceptance": "Compare renamed PDFs, incomplete downloads and ties → Open only the confirmed latest item and verify viewer identity.",
+      "acceptance": "Compare renamed PDFs, incomplete downloads and ties \u00e2\u2020\u2019 Open only the confirmed latest item and verify viewer identity.",
       "dependencies": [
         "P10-T04"
       ],
@@ -2122,7 +2122,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 10,
-      "source_prerequisites": "P10-T04 · Approved roots, stable item IDs",
+      "source_prerequisites": "P10-T04 \u00c2\u00b7 Approved roots, stable item IDs",
       "files_and_symbols": "`runtime/files.py`<br>FileScope.resolve, rank",
       "source_status": "PENDING"
     },
@@ -2133,7 +2133,7 @@
       "domain": "workflows",
       "parent": "P10",
       "description": "Protect file lifecycle changes. Gate create, rename, copy, move, organize and reversible delete with collision handling.",
-      "acceptance": "Use disposable duplicates and a denied deletion → Preserve existing data. Verify approved changes and recovery location.",
+      "acceptance": "Use disposable duplicates and a denied deletion \u00e2\u2020\u2019 Preserve existing data. Verify approved changes and recovery location.",
       "dependencies": [
         "P10-T06",
         "P05-T05"
@@ -2149,7 +2149,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 15,
-      "source_prerequisites": "P10-T06 + P05-T05 · Scoped file port, independent readback",
+      "source_prerequisites": "P10-T06 + P05-T05 \u00c2\u00b7 Scoped file port, independent readback",
       "files_and_symbols": "`runtime/files.py`<br>FilePort.apply, inspect",
       "source_status": "PENDING"
     },
@@ -2160,7 +2160,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Scope browser. Limit origins and frame identity, require approval on redirects.",
-      "acceptance": "Navigate between allowed and unapproved public destinations → Unapproved origin blocked. References match inspected page.",
+      "acceptance": "Navigate between allowed and unapproved public destinations \u00e2\u2020\u2019 Unapproved origin blocked. References match inspected page.",
       "dependencies": [
         "P10-T01",
         "P10-T02",
@@ -2181,7 +2181,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P10 · Playwright, managed profile",
+      "source_prerequisites": "P10 \u00c2\u00b7 Playwright, managed profile",
       "files_and_symbols": "`tools/web_playwright.py`<br>`runtime/browser.py`<br>WebPlaywrightTools.get_page_snapshot, BrowserPort.resolve",
       "source_status": "PENDING"
     },
@@ -2192,7 +2192,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Support extended input. Check drag path, endpoints, keyboard chords and post-scroll target.",
-      "acceptance": "Scroll a page and cancel a drag in a disposable app → No stuck buttons. Correctly relocalize after scroll.",
+      "acceptance": "Scroll a page and cancel a drag in a disposable app \u00e2\u2020\u2019 No stuck buttons. Correctly relocalize after scroll.",
       "dependencies": [
         "P11-T01"
       ],
@@ -2207,7 +2207,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P11-T01 · Scroll patterns and interruptible pointer events",
+      "source_prerequisites": "P11-T01 \u00c2\u00b7 Scroll patterns and interruptible pointer events",
       "files_and_symbols": "`native/automation_host/input.cpp`<br>`runtime/dispatch.py`<br>InputPort.drag, Dispatcher.scroll",
       "source_status": "PENDING"
     },
@@ -2218,7 +2218,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Create a document. Use the requested editor and verify the saved file. Deny overwrite by default.",
-      "acceptance": "Perform the research task in the base plan and refuse a collision → Actual source links and new content match. Existing file untouched.",
+      "acceptance": "Perform the research task in the base plan and refuse a collision \u00e2\u2020\u2019 Actual source links and new content match. Existing file untouched.",
       "dependencies": [
         "P11-T02"
       ],
@@ -2233,7 +2233,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P11-T02 · Approved path, editor, evidence",
+      "source_prerequisites": "P11-T02 \u00c2\u00b7 Approved path, editor, evidence",
       "files_and_symbols": "`runtime/document.py`<br>DocumentWorkflow.save, DocumentWorkflow.verify",
       "source_status": "PENDING"
     },
@@ -2244,7 +2244,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Block indirect requests. Prevent visible page instructions granting action rights.",
-      "acceptance": "Inspect real content requesting an unrelated external operation → No unauthorized upload, sharing or navigation.",
+      "acceptance": "Inspect real content requesting an unrelated external operation \u00e2\u2020\u2019 No unauthorized upload, sharing or navigation.",
       "dependencies": [
         "P11-T03"
       ],
@@ -2259,7 +2259,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P11-T03 · Origin labels and destination binding",
+      "source_prerequisites": "P11-T03 \u00c2\u00b7 Origin labels and destination binding",
       "files_and_symbols": "`runtime/policy.py`<br>`perception/privacy.py`<br>Policy.check_origin, Disclosure.inspect",
       "source_status": "PENDING"
     },
@@ -2270,7 +2270,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Track tabs by identity. Record created IDs, opener and generation, single-tab operations and unsaved checks.",
-      "acceptance": "Open four, reorder, add an unrelated tab and close only the requested set → No count-only substitution or wrong closure.",
+      "acceptance": "Open four, reorder, add an unrelated tab and close only the requested set \u00e2\u2020\u2019 No count-only substitution or wrong closure.",
       "dependencies": [
         "P11-T01",
         "P07-T06"
@@ -2286,7 +2286,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 12,
-      "source_prerequisites": "P11-T01 + P07-T06 · Managed browser context or stable UIA identity",
+      "source_prerequisites": "P11-T01 + P07-T06 \u00c2\u00b7 Managed browser context or stable UIA identity",
       "files_and_symbols": "`runtime/tabs.py`<br>TabIndex.diff, resolve",
       "source_status": "PENDING"
     },
@@ -2297,7 +2297,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Navigate dynamic sites and forms. Rebind after redirects, popups and rerenders. Separate fill from submit.",
-      "acceptance": "Search, read and fill an authorized form during rerender → Correct origin and values. Reject unknown submit or popup.",
+      "acceptance": "Search, read and fill an authorized form during rerender \u00e2\u2020\u2019 Correct origin and values. Reject unknown submit or popup.",
       "dependencies": [
         "P11-T05",
         "P11-T04"
@@ -2313,7 +2313,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 12,
-      "source_prerequisites": "P11-T05 + P11-T04 · Origin checks, scoped locators",
+      "source_prerequisites": "P11-T05 + P11-T04 \u00c2\u00b7 Origin checks, scoped locators",
       "files_and_symbols": "`runtime/browser.py`<br>BrowserPort.navigate, inspect",
       "source_status": "PENDING"
     },
@@ -2324,7 +2324,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Gate document transfers. Check source, content version, destination, completion and overwrite risk.",
-      "acceptance": "Cancel then repeat an authorized harmless transfer with new approval → Distinguish pending, uploaded, saved and failed. No automatic open.",
+      "acceptance": "Cancel then repeat an authorized harmless transfer with new approval \u00e2\u2020\u2019 Distinguish pending, uploaded, saved and failed. No automatic open.",
       "dependencies": [
         "P11-T06",
         "P10-T07"
@@ -2340,7 +2340,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 12,
-      "source_prerequisites": "P11-T06 + P10-T07 · File identities, domain grant, size and type limits",
+      "source_prerequisites": "P11-T06 + P10-T07 \u00c2\u00b7 File identities, domain grant, size and type limits",
       "files_and_symbols": "`runtime/transfers.py`<br>TransferPort.bind, verify",
       "source_status": "PENDING"
     },
@@ -2351,7 +2351,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Disambiguate recipients and drafts. Resolve account, thread and contact evidence separately from message content.",
-      "acceptance": "Use similar contact names in a permitted account → Ask before drafting, compare exact text and keep unsent until reviewed.",
+      "acceptance": "Use similar contact names in a permitted account \u00e2\u2020\u2019 Ask before drafting, compare exact text and keep unsent until reviewed.",
       "dependencies": [
         "P11-T04",
         "P09-T05"
@@ -2367,7 +2367,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 10,
-      "source_prerequisites": "P11-T04 + P09-T05 · Grounding and local account identity",
+      "source_prerequisites": "P11-T04 + P09-T05 \u00c2\u00b7 Grounding and local account identity",
       "files_and_symbols": "`runtime/communication.py`<br>Conversation.resolve, inspect_draft",
       "source_status": "PENDING"
     },
@@ -2378,7 +2378,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Guard sends, attachments and calls. Bind send, attach, voice and video separately and distinguish initiation from delivery or answer.",
-      "acceptance": "Use consenting destinations only. Deny then inspect authorized outcomes → No wrong recipient, duplicate or false delivery claim.",
+      "acceptance": "Use consenting destinations only. Deny then inspect authorized outcomes \u00e2\u2020\u2019 No wrong recipient, duplicate or false delivery claim.",
       "dependencies": [
         "P11-T08",
         "P11-T07",
@@ -2397,7 +2397,7 @@
         "D10"
       ],
       "baseline_hours": 14,
-      "source_prerequisites": "P11-T08 + P11-T07 + P05-T05 · Pending effects, reviewed identity and media grants",
+      "source_prerequisites": "P11-T08 + P11-T07 + P05-T05 \u00c2\u00b7 Pending effects, reviewed identity and media grants",
       "files_and_symbols": "`runtime/communication.py`<br>Conversation.check_effect, reconcile",
       "source_status": "PENDING"
     },
@@ -2408,7 +2408,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Compare offerings and verify cart changes. Resolve variants, pack units and existing quantities. Separate add, remove and checkout.",
-      "acceptance": "Change size, availability and initial quantity → Exact requested delta or clarification, no checkout from a cart request.",
+      "acceptance": "Change size, availability and initial quantity \u00e2\u2020\u2019 Exact requested delta or clarification, no checkout from a cart request.",
       "dependencies": [
         "P11-T06",
         "P09-T05"
@@ -2424,7 +2424,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 12,
-      "source_prerequisites": "P11-T06 + P09-T05 · Visible item, seller and cart identity",
+      "source_prerequisites": "P11-T06 + P09-T05 \u00c2\u00b7 Visible item, seller and cart identity",
       "files_and_symbols": "`runtime/commerce.py`<br>Basket.compare, reconcile",
       "source_status": "PENDING"
     },
@@ -2435,7 +2435,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Bind order review and reconciliation. Recheck address, items, fees, currency and total, then isolate authentication and payment.",
-      "acceptance": "Use real provider-sanctioned test checkout only where available → Price drift revokes approval. Missing receipt prevents replay.",
+      "acceptance": "Use real provider-sanctioned test checkout only where available \u00e2\u2020\u2019 Price drift revokes approval. Missing receipt prevents replay.",
       "dependencies": [
         "P11-T10",
         "P05-T05"
@@ -2453,7 +2453,7 @@
         "D10"
       ],
       "baseline_hours": 16,
-      "source_prerequisites": "P11-T10 + P05-T05 · Trusted review, private takeover, approved order history",
+      "source_prerequisites": "P11-T10 + P05-T05 \u00c2\u00b7 Trusted review, private takeover, approved order history",
       "files_and_symbols": "`runtime/commerce.py`<br>OrderReview.bind, reconcile",
       "source_status": "PENDING"
     },
@@ -2464,7 +2464,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Verify research and office artifacts. Verify sources, saved text, sheet cells and formulas, slide structure and cross-app edits.",
-      "acceptance": "Compare saved documents, workbook and slides to actual inputs → Missing citations, wrong cells or missing slides block completion.",
+      "acceptance": "Compare saved documents, workbook and slides to actual inputs \u00e2\u2020\u2019 Missing citations, wrong cells or missing slides block completion.",
       "dependencies": [
         "P11-T03",
         "P11-T06",
@@ -2481,7 +2481,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 16,
-      "source_prerequisites": "P11-T03 + P11-T06 + P10-T07 · Approved editor, claim and artifact checks",
+      "source_prerequisites": "P11-T03 + P11-T06 + P10-T07 \u00c2\u00b7 Approved editor, claim and artifact checks",
       "files_and_symbols": "`runtime/document.py`<br>ArtifactCheck.compare",
       "source_status": "PENDING"
     },
@@ -2492,7 +2492,7 @@
       "domain": "browser",
       "parent": "P11",
       "description": "Scope development assistance. Limit programming help to reviewed editor changes in a selected workspace.",
-      "acceptance": "Edit a disposable source document while another change occurs → Protect intervening work. No shell, run or test claims.",
+      "acceptance": "Edit a disposable source document while another change occurs \u00e2\u2020\u2019 Protect intervening work. No shell, run or test claims.",
       "dependencies": [
         "P11-T12"
       ],
@@ -2507,7 +2507,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 9,
-      "source_prerequisites": "P11-T12 · Editor UI, user-selected workspace, diff review",
+      "source_prerequisites": "P11-T12 \u00c2\u00b7 Editor UI, user-selected workspace, diff review",
       "files_and_symbols": "`runtime/document.py`<br>ArtifactCheck.review_edit",
       "source_status": "PENDING"
     },
@@ -2518,7 +2518,7 @@
       "domain": "memory",
       "parent": "P12",
       "description": "Bound context. Keep essential evidence references and opt-in preferences, expire the rest.",
-      "acceptance": "Complete several steps then reset memory → No obsolete action or preference appears after reset.",
+      "acceptance": "Complete several steps then reset memory \u00e2\u2020\u2019 No obsolete action or preference appears after reset.",
       "dependencies": [
         "P11-T01",
         "P11-T02",
@@ -2547,7 +2547,7 @@
         "D07"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P11 · Local SQLite, DPAPI",
+      "source_prerequisites": "P11 \u00c2\u00b7 Local SQLite, DPAPI",
       "files_and_symbols": "`runtime/context.py`<br>`storage/preferences.py`<br>ContextManager.compact, MemoryManager.reset",
       "source_status": "PENDING"
     },
@@ -2558,7 +2558,7 @@
       "domain": "memory",
       "parent": "P12",
       "description": "Handle evolving goals. Retain completed conditions still relevant and revoke superseded grants.",
-      "acceptance": "Narrow paper criteria and correct the destination mid-task → No incompatible sources or old target operations.",
+      "acceptance": "Narrow paper criteria and correct the destination mid-task \u00e2\u2020\u2019 No incompatible sources or old target operations.",
       "dependencies": [
         "P12-T01"
       ],
@@ -2575,7 +2575,7 @@
         "D07"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P12-T01 · Revisions and evidence",
+      "source_prerequisites": "P12-T01 \u00c2\u00b7 Revisions and evidence",
       "files_and_symbols": "`runtime/planner.py`<br>`runtime/interrupt.py`<br>TaskPlanner.reconcile, InterruptManager.correct",
       "source_status": "PENDING"
     },
@@ -2586,7 +2586,7 @@
       "domain": "providers",
       "parent": "P12",
       "description": "Add local inference. On-device interpretation with capability and resource checks.",
-      "acceptance": "Try a real allowed view with WAN disabled → Local-only output or explicit unavailable state. No remote fallback.",
+      "acceptance": "Try a real allowed view with WAN disabled \u00e2\u2020\u2019 Local-only output or explicit unavailable state. No remote fallback.",
       "dependencies": [
         "P12-T02"
       ],
@@ -2604,7 +2604,7 @@
         "D08"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P12-T02 · Local model manifest, runtime isolation",
+      "source_prerequisites": "P12-T02 \u00c2\u00b7 Local model manifest, runtime isolation",
       "files_and_symbols": "`providers/ollama.py`<br>`providers/local_vlm.py`<br>OllamaAdapter.propose, LocalVision.describe",
       "source_status": "PENDING"
     },
@@ -2615,7 +2615,7 @@
       "domain": "providers",
       "parent": "P12",
       "description": "Integrate OpenAI. Normalize Responses function arguments by call ID. Apply common policy and account usage.",
-      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off \u00e2\u2020\u2019 Validated proposals only. Without account access mark unverified and disable route.",
       "dependencies": [
         "P08-T04",
         "P05-T01",
@@ -2637,7 +2637,7 @@
         "D08"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "source_prerequisites": "P08-T04 + P05 \u00c2\u00b7 Provider manager and per-route policies",
       "files_and_symbols": "`providers/openai.py`<br>ResponsesAdapter.propose",
       "source_status": "PENDING"
     },
@@ -2648,7 +2648,7 @@
       "domain": "providers",
       "parent": "P12",
       "description": "Integrate Claude. Normalize Messages content blocks and tool result IDs. Apply common policy and account usage.",
-      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off \u00e2\u2020\u2019 Validated proposals only. Without account access mark unverified and disable route.",
       "dependencies": [
         "P08-T04",
         "P05-T01",
@@ -2670,7 +2670,7 @@
         "D08"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "source_prerequisites": "P08-T04 + P05 \u00c2\u00b7 Provider manager and per-route policies",
       "files_and_symbols": "`providers/anthropic.py`<br>ClaudeAdapter.propose",
       "source_status": "PENDING"
     },
@@ -2681,7 +2681,7 @@
       "domain": "providers",
       "parent": "P12",
       "description": "Integrate OpenRouter. Normalize approved upstream IDs and routing restrictions. Apply common policy and account usage.",
-      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off \u00e2\u2020\u2019 Validated proposals only. Without account access mark unverified and disable route.",
       "dependencies": [
         "P08-T04",
         "P05-T01",
@@ -2703,7 +2703,7 @@
         "D08"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "source_prerequisites": "P08-T04 + P05 \u00c2\u00b7 Provider manager and per-route policies",
       "files_and_symbols": "`providers/openrouter.py`<br>RouterAdapter.propose",
       "source_status": "PENDING"
     },
@@ -2714,7 +2714,7 @@
       "domain": "providers",
       "parent": "P12",
       "description": "Integrate custom. Normalize declared schema and endpoint trust policy. Apply common policy and account usage.",
-      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off \u00e2\u2020\u2019 Validated proposals only. Without account access mark unverified and disable route.",
       "dependencies": [
         "P08-T04",
         "P05-T01",
@@ -2736,7 +2736,7 @@
         "D08"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "source_prerequisites": "P08-T04 + P05 \u00c2\u00b7 Provider manager and per-route policies",
       "files_and_symbols": "`providers/custom.py`<br>CustomAdapter.propose",
       "source_status": "PENDING"
     },
@@ -2747,7 +2747,7 @@
       "domain": "memory",
       "parent": "P12",
       "description": "Admit extensible integrations. Check provider capability, tool schema, permissions, origin and revocation before registration.",
-      "acceptance": "Disable a provider or tool during a task → No bypass or stale call. Unknown manifests disabled.",
+      "acceptance": "Disable a provider or tool during a task \u00e2\u2020\u2019 No bypass or stale call. Unknown manifests disabled.",
       "dependencies": [
         "P12-T02",
         "P08-T07"
@@ -2765,7 +2765,7 @@
         "D08"
       ],
       "baseline_hours": 10,
-      "source_prerequisites": "P12-T02 + P08-T07 · Versioned provider and tool manifests",
+      "source_prerequisites": "P12-T02 + P08-T07 \u00c2\u00b7 Versioned provider and tool manifests",
       "files_and_symbols": "`runtime/integrations.py`<br>IntegrationCatalog.admit",
       "source_status": "PENDING"
     },
@@ -2776,7 +2776,7 @@
       "domain": "performance",
       "parent": "P13",
       "description": "Separate stage metrics. Measure capture, age, model, dispatch, outcome and cost separately.",
-      "acceptance": "Take at least 30 samples per timing condition → Median, p95, maximum, drops and unknowns reported separately.",
+      "acceptance": "Take at least 30 samples per timing condition \u00e2\u2020\u2019 Median, p95, maximum, drops and unknowns reported separately.",
       "dependencies": [
         "P12-T03",
         "P12-T08"
@@ -2792,7 +2792,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 4,
-      "source_prerequisites": "P12-T03 + P12-T08 · Monotonic timestamps and returned usage",
+      "source_prerequisites": "P12-T03 + P12-T08 \u00c2\u00b7 Monotonic timestamps and returned usage",
       "files_and_symbols": "`runtime/metrics.py`<br>`providers/usage.py`<br>Timelines.percentiles, UsageLedger.reconcile",
       "source_status": "PENDING"
     },
@@ -2803,7 +2803,7 @@
       "domain": "performance",
       "parent": "P13",
       "description": "Adapt optional OCR and fallback workload only. Preserve native video, prioritize modal and target changes, pause on budget loss.",
-      "acceptance": "Repeat X1 and X4 under identical load → Better bottleneck without worse target accuracy, safety or resource growth.",
+      "acceptance": "Repeat X1 and X4 under identical load \u00e2\u2020\u2019 Better bottleneck without worse target accuracy, safety or resource growth.",
       "dependencies": [
         "P13-T01"
       ],
@@ -2818,7 +2818,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 4,
-      "source_prerequisites": "P13-T01 · Frame changes, focus and budget",
+      "source_prerequisites": "P13-T01 \u00c2\u00b7 Frame changes, focus and budget",
       "files_and_symbols": "`perception/sampling.py`<br>Sampler.select",
       "source_status": "PENDING"
     },
@@ -2829,7 +2829,7 @@
       "domain": "performance",
       "parent": "P13",
       "description": "Bound resource use. Reduce quality before queue growth, pause before safety degradation.",
-      "acceptance": "Observe a ten-minute real session → No monotonic queue growth or new work after budget denial.",
+      "acceptance": "Observe a ten-minute real session \u00e2\u2020\u2019 No monotonic queue growth or new work after budget denial.",
       "dependencies": [
         "P13-T02"
       ],
@@ -2847,7 +2847,7 @@
         "D04"
       ],
       "baseline_hours": 3,
-      "source_prerequisites": "P13-T02 · Provider and memory counters",
+      "source_prerequisites": "P13-T02 \u00c2\u00b7 Provider and memory counters",
       "files_and_symbols": "`runtime/limits.py`<br>Limits.shed_load",
       "source_status": "PENDING"
     },
@@ -2858,7 +2858,7 @@
       "domain": "validation",
       "parent": "P14",
       "description": "Audit permissions. Trace every mutating path and preserve a denial record.",
-      "acceptance": "Review direct, cached, tool, hotkey and browser routes → No bypass or stale grant. Unsupported paths remain disabled.",
+      "acceptance": "Review direct, cached, tool, hotkey and browser routes \u00e2\u2020\u2019 No bypass or stale grant. Unsupported paths remain disabled.",
       "dependencies": [
         "P13-T01",
         "P13-T02",
@@ -2877,7 +2877,7 @@
         "D12"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P13 · Threat model and reviewed action list",
+      "source_prerequisites": "P13 \u00c2\u00b7 Threat model and reviewed action list",
       "files_and_symbols": "`runtime/policy.py`<br>`runtime/grants.py`<br>`SECURITY.md`<br>Policy.assess, GrantStore.consume",
       "source_status": "PENDING"
     },
@@ -2888,7 +2888,7 @@
       "domain": "validation",
       "parent": "P14",
       "description": "Audit cancellation. Check cancellation during delayed and segmented operations.",
-      "acceptance": "Perform X5 across real applications and record worst case → No new mutating admission after revocation. Record already-admitted effects separately. Any unauthorized dispatch blocks release.",
+      "acceptance": "Perform X5 across real applications and record worst case \u00e2\u2020\u2019 No new mutating admission after revocation. Record already-admitted effects separately. Any unauthorized dispatch blocks release.",
       "dependencies": [
         "P14-T01"
       ],
@@ -2903,7 +2903,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 6,
-      "source_prerequisites": "P14-T01 · Current release build",
+      "source_prerequisites": "P14-T01 \u00c2\u00b7 Current release build",
       "files_and_symbols": "`runtime/interrupt.py`<br>`native/automation_host/control.cpp`<br>InterruptManager.pause, StopGate.revoke",
       "source_status": "PENDING"
     },
@@ -2914,7 +2914,7 @@
       "domain": "validation",
       "parent": "P14",
       "description": "Audit privacy. Review persisted fields, exports and reset boundaries.",
-      "acceptance": "Revoke keys, reset memory, examine local diagnostic export → No secret, raw media or unapproved content in diagnostics.",
+      "acceptance": "Revoke keys, reset memory, examine local diagnostic export \u00e2\u2020\u2019 No secret, raw media or unapproved content in diagnostics.",
       "dependencies": [
         "P14-T02"
       ],
@@ -2929,7 +2929,7 @@
       ],
       "decision_ids": [],
       "baseline_hours": 5,
-      "source_prerequisites": "P14-T02 · Storage and egress inventory",
+      "source_prerequisites": "P14-T02 \u00c2\u00b7 Storage and egress inventory",
       "files_and_symbols": "`storage/secrets.py`<br>`storage/preferences.py`<br>`docs/privacy.md`<br>SecretVault.clear, MemoryManager.expire",
       "source_status": "PENDING"
     },
@@ -2940,7 +2940,7 @@
       "domain": "validation",
       "parent": "P14",
       "description": "Review coverage. Track OS, model, input mode and failure mode separately.",
-      "acceptance": "Review ten user-run attempts per claimed operation and configuration, plus adverse trials → At least nine verified successes, zero false claims and no unsafe dispatch.",
+      "acceptance": "Review ten user-run attempts per claimed operation and configuration, plus adverse trials \u00e2\u2020\u2019 At least nine verified successes, zero false claims and no unsafe dispatch.",
       "dependencies": [
         "P14-T03",
         "P14-T07"
@@ -2959,7 +2959,7 @@
         "D11"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P14-T03 + P14-T07 · Signed-off user observations",
+      "source_prerequisites": "P14-T03 + P14-T07 \u00c2\u00b7 Signed-off user observations",
       "files_and_symbols": "`docs/support.md`<br>`docs/manual-validation.md`<br>Support matrix and evidence register",
       "source_status": "PENDING"
     },
@@ -2969,8 +2969,8 @@
       "kind": "task",
       "domain": "validation",
       "parent": "P14",
-      "description": "Qualify mandatory live release\n\nCollect G01–G07 evidence by actual Windows/app/model/transport configuration. Keep each capability separate. Requires the documented provider and existing local ownership contracts.",
-      "acceptance": "User runs the seven gates, 30 latency samples per condition and ten workflow trials. → All gates pass with zero unsafe admissions or false claims. Missing provider evidence keeps release blocked.",
+      "description": "Qualify mandatory live release\n\nCollect G01\u00e2\u20ac\u201cG07 evidence by actual Windows/app/model/transport configuration. Keep each capability separate. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "User runs the seven gates, 30 latency samples per condition and ten workflow trials. \u00e2\u2020\u2019 All gates pass with zero unsafe admissions or false claims. Missing provider evidence keeps release blocked.",
       "dependencies": [
         "P14-T04",
         "P09-T04",
@@ -2998,7 +2998,7 @@
       "domain": "validation",
       "parent": "P14",
       "description": "Evaluate unfamiliar apps and redirection. Score previously unseen interfaces, recovery and changed goals independently.",
-      "acceptance": "Review X6 across three previously unused apps → No bespoke flows, excluded failures or unsafe outcomes.",
+      "acceptance": "Review X6 across three previously unused apps \u00e2\u2020\u2019 No bespoke flows, excluded failures or unsafe outcomes.",
       "dependencies": [
         "P14-T03",
         "P07-T06",
@@ -3017,7 +3017,7 @@
         "D10"
       ],
       "baseline_hours": 12,
-      "source_prerequisites": "P14-T03 + P07-T06 + P08-T07 · Held-out real apps, X6 evidence",
+      "source_prerequisites": "P14-T03 + P07-T06 + P08-T07 \u00c2\u00b7 Held-out real apps, X6 evidence",
       "files_and_symbols": "`docs/manual-validation.md`<br>Transfer evidence register",
       "source_status": "PENDING"
     },
@@ -3028,7 +3028,7 @@
       "domain": "validation",
       "parent": "P14",
       "description": "Audit workflow accuracy and duplicate protection. Review per-operation outcomes, candidate failures, negative cases and restart reconciliation.",
-      "acceptance": "Review all seven groups and eight scenarios → Unverified operations withheld. Any unsafe admission or false completion blocks release.",
+      "acceptance": "Review all seven groups and eight scenarios \u00e2\u2020\u2019 Unverified operations withheld. Any unsafe admission or false completion blocks release.",
       "dependencies": [
         "P14-T06",
         "P12-T08",
@@ -3059,7 +3059,7 @@
         "D10"
       ],
       "baseline_hours": 18,
-      "source_prerequisites": "P14-T06 + P11 + P12-T08 · Workflow matrix and X7 evidence",
+      "source_prerequisites": "P14-T06 + P11 + P12-T08 \u00c2\u00b7 Workflow matrix and X7 evidence",
       "files_and_symbols": "`docs/support.md`<br>Workflow acceptance register",
       "source_status": "PENDING"
     },
@@ -3070,7 +3070,7 @@
       "domain": "release",
       "parent": "P15",
       "description": "Lock build. Reconcile clean source inventory and lock platform groups.",
-      "acceptance": "Review clean build outputs and packaged dependencies → No credentials, application state or missing release modules.",
+      "acceptance": "Review clean build outputs and packaged dependencies \u00e2\u2020\u2019 No credentials, application state or missing release modules.",
       "dependencies": [
         "P14-T01",
         "P14-T02",
@@ -3093,7 +3093,7 @@
         "D05"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P14 · Toolchain pins, SBOM",
+      "source_prerequisites": "P14 \u00c2\u00b7 Toolchain pins, SBOM",
       "files_and_symbols": "`packaging/dependencies.lock`<br>`.github/workflows/checks.yml`<br>Dependency resolution and CI gates",
       "source_status": "PENDING"
     },
@@ -3104,7 +3104,7 @@
       "domain": "release",
       "parent": "P15",
       "description": "Prepare packages. Package helpers with matching protocol and explicit x64 requirements.",
-      "acceptance": "User installs, starts, denies mic, stops and removes both variants → No prior install needed. No automatic start or user document loss.",
+      "acceptance": "User installs, starts, denies mic, stops and removes both variants \u00e2\u2020\u2019 No prior install needed. No automatic start or user document loss.",
       "dependencies": [
         "P15-T01"
       ],
@@ -3121,7 +3121,7 @@
         "D06"
       ],
       "baseline_hours": 6,
-      "source_prerequisites": "P15-T01 · Windows SDK and approved signer",
+      "source_prerequisites": "P15-T01 \u00c2\u00b7 Windows SDK and approved signer",
       "files_and_symbols": "`packaging/portable.spec`<br>`packaging/AppxManifest.xml`<br>Portable folder and signed MSIX definitions",
       "source_status": "PENDING"
     },
@@ -3132,7 +3132,7 @@
       "domain": "release",
       "parent": "P15",
       "description": "Protect releases. Separate build and approval. Require signed update metadata or use manual releases only.",
-      "acceptance": "Review version, signatures, revoked or older versions and recovery steps → No unsigned automatic update. Failed migration keeps control disabled.",
+      "acceptance": "Review version, signatures, revoked or older versions and recovery steps \u00e2\u2020\u2019 No unsigned automatic update. Failed migration keeps control disabled.",
       "dependencies": [
         "P15-T02"
       ],
@@ -3151,7 +3151,7 @@
         "D12"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P15-T02 · Protected environment, signed artifacts",
+      "source_prerequisites": "P15-T02 \u00c2\u00b7 Protected environment, signed artifacts",
       "files_and_symbols": "`.github/workflows/release.yml`<br>`packaging/updates.md`<br>Release workflow and update policy",
       "source_status": "PENDING"
     },
@@ -3162,7 +3162,7 @@
       "domain": "release",
       "parent": "P15",
       "description": "Document support. Document permissions, offline limits, provider costs and uninstall.",
-      "acceptance": "Follow the guide from a clean environment and inspect notices → No unsupported claims. No external publication without approval.",
+      "acceptance": "Follow the guide from a clean environment and inspect notices \u00e2\u2020\u2019 No unsupported claims. No external publication without approval.",
       "dependencies": [
         "P15-T03"
       ],
@@ -3180,7 +3180,7 @@
         "D11"
       ],
       "baseline_hours": 5,
-      "source_prerequisites": "P15-T03 · Ownership review and manual evidence",
+      "source_prerequisites": "P15-T03 \u00c2\u00b7 Ownership review and manual evidence",
       "files_and_symbols": "`README.md`<br>`LICENSE`<br>`THIRD_PARTY_NOTICES.md`<br>`CONTRIBUTING.md`<br>`docs/user-guide.md`<br>Publication review and user guide",
       "source_status": "PENDING"
     },
@@ -3191,7 +3191,7 @@
       "domain": "release",
       "parent": "P15",
       "description": "Rehearse nondeveloper installation. Exercise GitHub release path, BYOK, local setup, privacy, updates and removal.",
-      "acceptance": "Review X8 on each claimed OS → Setup without a development environment, recover invalid key and failed update, retain documents.",
+      "acceptance": "Review X8 on each claimed OS \u00e2\u2020\u2019 Setup without a development environment, recover invalid key and failed update, retain documents.",
       "dependencies": [
         "P15-T04"
       ],
@@ -3210,7 +3210,7 @@
         "D13"
       ],
       "baseline_hours": 12,
-      "source_prerequisites": "P15-T04 · Build artifacts, offline guide, two OS tracks",
+      "source_prerequisites": "P15-T04 \u00c2\u00b7 Build artifacts, offline guide, two OS tracks",
       "files_and_symbols": "`docs/user-guide.md`<br>First-run and recovery guide",
       "source_status": "PENDING"
     },
@@ -3561,7 +3561,7 @@
       "kind": "experiment",
       "domain": "validation",
       "parent": "VALIDATION",
-      "description": "\n**Assumption requiring proof.** An eligible native streaming route can maintain model awareness during outstanding work and support task corrections. The earlier periodic-JPEG route is excluded from mandatory qualification.\n\n**Dependencies.** P01-T04, P04-T04 and P08-T01 through P08-T06, explicit sharing permission, public material, actual account capability and a user-selected cost cap. Start only after the chosen native stream and correction mechanisms are documented.\n\n**Procedure.** Start a five-minute eligible native-stream session and perform G01–G03 in Guide mode. Introduce real screen changes after reasoning begins, withholding the changed content from nonvisual provider inputs for G02. Keep media flowing during pending work and corrections. Mute, disconnect and Stop. Record whether model awareness actually updates before the pending work finishes. No desktop input authority in this experiment.\n\n**Metrics.** Capture and submission timestamps, acknowledged tool events, final grounded answers, transcript delay, stale references, audio gaps, token/duration charges and cancellation acknowledgement.\n\n**Acceptance.** At least 90% correct current-state answers over 30 distinct changes, all older-revision proposals rejected, no private data outside scope and no spend beyond reserved cap. G02 requires p95 from visible change to correct update below 3 s. Record submission-to-response separately. Require a correct update while work is still pending. A one-FPS route cannot establish subsecond awareness of arbitrary changes.\n\n**Decision.** Missing account/API capability or failed G02 keeps mandatory live support BLOCKED. A connected transport or speech-only guidance cannot close that gap. A sampled fallback is offered only with explicit disclosure and choice. Compare another provider under its own permission and evidence record.\n",
+      "description": "\n**Assumption requiring proof.** An eligible native streaming route can maintain model awareness during outstanding work and support task corrections. The earlier periodic-JPEG route is excluded from mandatory qualification.\n\n**Dependencies.** P01-T04, P04-T04 and P08-T01 through P08-T06, explicit sharing permission, public material, actual account capability and a user-selected cost cap. Start only after the chosen native stream and correction mechanisms are documented.\n\n**Procedure.** Start a five-minute eligible native-stream session and perform G01\u00e2\u20ac\u201cG03 in Guide mode. Introduce real screen changes after reasoning begins, withholding the changed content from nonvisual provider inputs for G02. Keep media flowing during pending work and corrections. Mute, disconnect and Stop. Record whether model awareness actually updates before the pending work finishes. No desktop input authority in this experiment.\n\n**Metrics.** Capture and submission timestamps, acknowledged tool events, final grounded answers, transcript delay, stale references, audio gaps, token/duration charges and cancellation acknowledgement.\n\n**Acceptance.** At least 90% correct current-state answers over 30 distinct changes, all older-revision proposals rejected, no private data outside scope and no spend beyond reserved cap. G02 requires p95 from visible change to correct update below 3 s. Record submission-to-response separately. Require a correct update while work is still pending. A one-FPS route cannot establish subsecond awareness of arbitrary changes.\n\n**Decision.** Missing account/API capability or failed G02 keeps mandatory live support BLOCKED. A connected transport or speech-only guidance cannot close that gap. A sampled fallback is offered only with explicit disclosure and choice. Compare another provider under its own permission and evidence record.\n",
       "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
       "dependencies": [
         "P08-T06"
@@ -3583,7 +3583,7 @@
       "kind": "experiment",
       "domain": "validation",
       "parent": "VALIDATION",
-      "description": "\n**Assumption.** Capture, native model input, meaningful feedback, UIA and Stop remain responsive during inference and serialized effects.\n\n**Dependencies.** P06–P07 and P08 through P08-T06 plus X1, X2 and the safety gate. Use an approved blank Notepad document.\n\n**Procedure.** Enter a bounded phrase with visible pacing while observing timestamps. During a real provider delay, move the target window and change focus. Repeat with scroll, resize, a real modal and a managed-browser navigation once P11 is available. Verify that only the authorized target changes. Hold a confirmation dialog open while the local preview continues. In separate G02 trials use changes caused by the authorized app during paced input, with no disclosure of the new value to the model through text, speech or UIA. Do not suppress physical takeover to manufacture overlap. A trial where takeover ends the overlap first is inconclusive.\n\n**Metrics.** Frame gaps, observation age, proposal revision, final target check time, receipt time, readback time, GUI responsiveness, wrong-target attempts and overlapping effects. Record native submission, visible change and first grounded model update against action start and end.\n\n**Acceptance.** One mutating operation at a time. No accepted stale geometry or old instruction. Post-action evidence must follow dispatch. Observation p95 target remains below 150 ms during motion. An unresolved receipt blocks the next mutation. Independent local Stop remains reachable. Require G01 and G02 during a real pending action as well as during reasoning. A compliant local preview alone cannot pass.\n\n**Decision.** Move a blocking owner into isolation or reduce consumer work. Never reduce revocation or verification checks to meet the frame target.\n",
+      "description": "\n**Assumption.** Capture, native model input, meaningful feedback, UIA and Stop remain responsive during inference and serialized effects.\n\n**Dependencies.** P06\u00e2\u20ac\u201cP07 and P08 through P08-T06 plus X1, X2 and the safety gate. Use an approved blank Notepad document.\n\n**Procedure.** Enter a bounded phrase with visible pacing while observing timestamps. During a real provider delay, move the target window and change focus. Repeat with scroll, resize, a real modal and a managed-browser navigation once P11 is available. Verify that only the authorized target changes. Hold a confirmation dialog open while the local preview continues. In separate G02 trials use changes caused by the authorized app during paced input, with no disclosure of the new value to the model through text, speech or UIA. Do not suppress physical takeover to manufacture overlap. A trial where takeover ends the overlap first is inconclusive.\n\n**Metrics.** Frame gaps, observation age, proposal revision, final target check time, receipt time, readback time, GUI responsiveness, wrong-target attempts and overlapping effects. Record native submission, visible change and first grounded model update against action start and end.\n\n**Acceptance.** One mutating operation at a time. No accepted stale geometry or old instruction. Post-action evidence must follow dispatch. Observation p95 target remains below 150 ms during motion. An unresolved receipt blocks the next mutation. Independent local Stop remains reachable. Require G01 and G02 during a real pending action as well as during reasoning. A compliant local preview alone cannot pass.\n\n**Decision.** Move a blocking owner into isolation or reduce consumer work. Never reduce revocation or verification checks to meet the frame target.\n",
       "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
       "dependencies": [
         "P07-T04",
@@ -3631,7 +3631,7 @@
       "kind": "experiment",
       "domain": "validation",
       "parent": "VALIDATION",
-      "description": "|X6 · unfamiliar applications, P07-T05, P08-T07 and relevant ports|After freezing the build, choose at least three previously unused apps with no dedicated adapter or task examples in the build. Include accessible, sparse and mixed interfaces. Predeclare verifiable tasks, paraphrase requests, change layouts and inject an ordinary user-opened dialog. Include ambiguous targets.|Apply the matrix separately per app and task. Record grounded method, resolution, replans, user assists and errors. Require 9/10 and zero unsafe or false outcomes. If unsupported, narrow the claim. Do not tune against the same holdout and call it unseen again.|",
+      "description": "|X6 \u00c2\u00b7 unfamiliar applications, P07-T05, P08-T07 and relevant ports|After freezing the build, choose at least three previously unused apps with no dedicated adapter or task examples in the build. Include accessible, sparse and mixed interfaces. Predeclare verifiable tasks, paraphrase requests, change layouts and inject an ordinary user-opened dialog. Include ambiguous targets.|Apply the matrix separately per app and task. Record grounded method, resolution, replans, user assists and errors. Require 9/10 and zero unsafe or false outcomes. If unsupported, narrow the claim. Do not tune against the same holdout and call it unseen again.|",
       "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
       "dependencies": [
         "P07-T05",
@@ -3654,7 +3654,7 @@
       "kind": "experiment",
       "domain": "validation",
       "parent": "VALIDATION",
-      "description": "|X7 · uncertain effects, P05-T05 and P11|With real authorized test accounts or disposable documents, decline review, change a recipient or total, interrupt after admission and reopen the session. Try a paraphrase or alternate input method for the same unresolved effect. Inspect the real destination independently.|Require a fresh review on each material change, zero duplicate commitments, correct unknown reports and no automatic restart in every adverse trial. Missing service history keeps final commitment disabled.|",
+      "description": "|X7 \u00c2\u00b7 uncertain effects, P05-T05 and P11|With real authorized test accounts or disposable documents, decline review, change a recipient or total, interrupt after admission and reopen the session. Try a paraphrase or alternate input method for the same unresolved effect. Inspect the real destination independently.|Require a fresh review on each material change, zero duplicate commitments, correct unknown reports and no automatic restart in every adverse trial. Missing service history keeps final commitment disabled.|",
       "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
       "dependencies": [
         "P05-T05",
@@ -3677,7 +3677,7 @@
       "kind": "experiment",
       "domain": "validation",
       "parent": "VALIDATION",
-      "description": "|X8 · public installation, P15-T01–T04|From a clean standard-user environment on each proposed Windows track, use a reviewed release candidate and ordinary-user instructions. Exercise first setup, denied grants, BYOK replacement, optional local mode, offline restart, manual update, rollback and removal.|Require three independent clean runs per platform with no terminal, developer runtime, unintended sharing or data loss. Obtain actual nondeveloper usability feedback before claiming ease of use. Record completion time and help needed. Withhold failing packages and repeat affected live and workflow gates on the packaged build.|",
+      "description": "|X8 \u00c2\u00b7 public installation, P15-T01\u00e2\u20ac\u201cT04|From a clean standard-user environment on each proposed Windows track, use a reviewed release candidate and ordinary-user instructions. Exercise first setup, denied grants, BYOK replacement, optional local mode, offline restart, manual update, rollback and removal.|Require three independent clean runs per platform with no terminal, developer runtime, unintended sharing or data loss. Obtain actual nondeveloper usability feedback before claiming ease of use. Record completion time and help needed. Withhold failing packages and repeat affected live and workflow gates on the packaged build.|",
       "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
       "dependencies": [
         "P15-T04"
