@@ -74,6 +74,8 @@ Key rules:
 
 ## Key Documentation
 
+The [two-person issue ownership and work sequence](docs/implementation/TWO_PERSON_WORKFLOW.md) assigns frontend and workflow work to AHMWX and the core Windows/backend work to the repository owner, with shared-file handoffs and technical labels.
+
 The [full implementation issue plan](docs/implementation/README.md) connects all research to phases, teammate domains, owner decisions and GitHub issues. Use the [complete issue specifications](docs/implementation/ISSUES.md) and [live GitHub publication status](docs/implementation/GITHUB_STATUS.md) to find and claim work.
 
 Open the [GitHub implementation board](https://github.com/users/karanbainade9356-png/projects/1), [main tracker](https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/10), or [phase milestones](https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestones) to coordinate work with teammates.
