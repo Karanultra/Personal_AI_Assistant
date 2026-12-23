@@ -1,0 +1,1433 @@
+{
+  "schema_version": 1,
+  "repository": "karanbainade9356-png/Personal_AI_Assistant",
+  "issues": {
+    "PLAN": {
+      "number": 10,
+      "id": 7209674401,
+      "node_id": "I_kwDOUC8gAM8AAAABrbrmoQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/10",
+      "managed_digest": "1d2be11364d2c3ce98ca678d63e7dc8d159e186f52866b0b79dacbe4b0bd3bcf",
+      "reused": false
+    },
+    "DECISIONS": {
+      "number": 11,
+      "id": 7209675097,
+      "node_id": "I_kwDOUC8gAM8AAAABrbrpWQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/11",
+      "managed_digest": "abf2685c12abbbe251974c8337374caf1d9fbfb59c809204f8d9f085b9f5c5ef",
+      "reused": false
+    },
+    "VALIDATION": {
+      "number": 12,
+      "id": 7209675917,
+      "node_id": "I_kwDOUC8gAM8AAAABrbrsjQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/12",
+      "managed_digest": "b74d8d4a81deca246c906efefe2f1c7fd7c099e53a19778d4f2d6e1ec2032fcb",
+      "reused": false
+    },
+    "RELEASE": {
+      "number": 13,
+      "id": 7209676661,
+      "node_id": "I_kwDOUC8gAM8AAAABrbrvdQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/13",
+      "managed_digest": "167f4122f4611db3a4bda45ffb4fe3979768502fbfbd799073d8672684e8742e",
+      "reused": false
+    },
+    "P01": {
+      "number": 14,
+      "id": 7209677440,
+      "node_id": "I_kwDOUC8gAM8AAAABrbrygA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/14",
+      "managed_digest": "18b60acc74b012625392bf27fad158ff7b42f5aed7c1deed5227f5a9655d83b2",
+      "reused": false
+    },
+    "P02": {
+      "number": 15,
+      "id": 7209678277,
+      "node_id": "I_kwDOUC8gAM8AAAABrbr1xQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/15",
+      "managed_digest": "629ae5d2c2c553302b3bdb6ea15a88960bff287e2f722174e1f224e84a5e9c1d",
+      "reused": false
+    },
+    "P03": {
+      "number": 16,
+      "id": 7209679045,
+      "node_id": "I_kwDOUC8gAM8AAAABrbr4xQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/16",
+      "managed_digest": "8cb5bfcb3a8f266e687d5a812ae52ccc6fc19e3688134bea865df8c10c90529b",
+      "reused": false
+    },
+    "P04": {
+      "number": 17,
+      "id": 7209679815,
+      "node_id": "I_kwDOUC8gAM8AAAABrbr7xw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/17",
+      "managed_digest": "ced2b33999e04b352a420a57c418568a6adb74d8ad48d759e43fc04220fd84ff",
+      "reused": false
+    },
+    "P05": {
+      "number": 18,
+      "id": 7209680624,
+      "node_id": "I_kwDOUC8gAM8AAAABrbr-8A",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/18",
+      "managed_digest": "a5743bc3e72ad87fe60a350d0205d7e4e6427c874c648868b2619f42f8dcaa53",
+      "reused": false
+    },
+    "P06": {
+      "number": 19,
+      "id": 7209681374,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsB3g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/19",
+      "managed_digest": "2d85bab645891a3fae80c18b6be85a02f29807e7d5e086959897e1b8eb71c5f5",
+      "reused": false
+    },
+    "P07": {
+      "number": 20,
+      "id": 7209682128,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsE0A",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/20",
+      "managed_digest": "7e399361a17b6fed4ff89ffa0b5bce21004afa6199502cee81e07446d672cf33",
+      "reused": false
+    },
+    "P08": {
+      "number": 21,
+      "id": 7209682926,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsH7g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/21",
+      "managed_digest": "2fd620743233483453d978343cb33bfab425abdcca2020982c3a1b7da81bd5af",
+      "reused": false
+    },
+    "P09": {
+      "number": 22,
+      "id": 7209683691,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsK6w",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/22",
+      "managed_digest": "9ed5317f0389485abda6ee76ebf7b099e67a2d475ffbc9b63f4e6d202683750e",
+      "reused": false
+    },
+    "P10": {
+      "number": 23,
+      "id": 7209684475,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsN-w",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/23",
+      "managed_digest": "aee51784ddc478b86fe0521bc46508e23dcc22e7f2e98fb49dac0b95e02bfe40",
+      "reused": false
+    },
+    "P11": {
+      "number": 24,
+      "id": 7209685277,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsRHQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/24",
+      "managed_digest": "d09f6e707f8a8413585f11ea49d2e0921bc379a2ef73fe00bf5e9c04d219a6c2",
+      "reused": false
+    },
+    "P12": {
+      "number": 25,
+      "id": 7209686019,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsUAw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/25",
+      "managed_digest": "6bd41f0d5a287b36e57572d4a7bb754fae09b253e8f70fa50ca2a677f08e5971",
+      "reused": false
+    },
+    "P13": {
+      "number": 26,
+      "id": 7209686766,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsW7g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/26",
+      "managed_digest": "6df52da65157d7270ea797686d7d3b321bb69eec8fb833904a90c9deccf7bfa0",
+      "reused": false
+    },
+    "P14": {
+      "number": 27,
+      "id": 7209687534,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsZ7g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/27",
+      "managed_digest": "2cc5d49fa4ed5ff987a0d8c0fcac509175d81d85889b9cfd3ff729aa0efbec77",
+      "reused": false
+    },
+    "P15": {
+      "number": 28,
+      "id": 7209688247,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsctw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/28",
+      "managed_digest": "9f56041ec5054fbce1a72d8da3110d7206173033d13ece44771b638cdfebb357",
+      "reused": false
+    },
+    "P01-T01": {
+      "number": 29,
+      "id": 7209688970,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsfig",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/29",
+      "managed_digest": "ec6df54bbd3252dce9e10df21ec52f0d6557821adb4f304e26e31ac580deab89",
+      "reused": false
+    },
+    "P01-T02": {
+      "number": 30,
+      "id": 7209689919,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsjPw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/30",
+      "managed_digest": "34809a19dba15edf0de9a1413788aa2508bc1611ee08c43d6f322d368ab35080",
+      "reused": false
+    },
+    "P01-T03": {
+      "number": 31,
+      "id": 7209690991,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsnbw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/31",
+      "managed_digest": "7d5c832eaf305c03d0d6ee7dff0e25b74ba876c9191e6203bf9ac183b123ee86",
+      "reused": false
+    },
+    "P01-T04": {
+      "number": 32,
+      "id": 7209691785,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsqiQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/32",
+      "managed_digest": "df5fbaecb36d5f5b11fc209b03255d16c471cac7d04149544bf7c764d4cf18d8",
+      "reused": false
+    },
+    "P02-T01": {
+      "number": 33,
+      "id": 7209692616,
+      "node_id": "I_kwDOUC8gAM8AAAABrbstyA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/33",
+      "managed_digest": "0cf64575ff15e2279d821904424c3249e1d1f48589597a701263938b7cdb7cbb",
+      "reused": false
+    },
+    "P02-T02": {
+      "number": 34,
+      "id": 7209693473,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsxIQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/34",
+      "managed_digest": "77190515d3fc209fcecee3d7ea58b24dd23d7851bb39c4def39dfb66342fa96a",
+      "reused": false
+    },
+    "P02-T03": {
+      "number": 35,
+      "id": 7209694190,
+      "node_id": "I_kwDOUC8gAM8AAAABrbsz7g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/35",
+      "managed_digest": "598ec5d333a00d5f7c9d8226e75cf3005f00660b58385092620482cccc0408e0",
+      "reused": false
+    },
+    "P02-T04": {
+      "number": 36,
+      "id": 7209694901,
+      "node_id": "I_kwDOUC8gAM8AAAABrbs2tQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/36",
+      "managed_digest": "18e06e21623526ed844c789773dba4de63c9059a2190dfee020866a23ebc6944",
+      "reused": false
+    },
+    "P02-T05": {
+      "number": 37,
+      "id": 7209695712,
+      "node_id": "I_kwDOUC8gAM8AAAABrbs54A",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/37",
+      "managed_digest": "8250fe7076bf9e5eb7726142057c16c93a906282827f59cf55f8d60e0a31f92a",
+      "reused": false
+    },
+    "P03-T01": {
+      "number": 38,
+      "id": 7209696530,
+      "node_id": "I_kwDOUC8gAM8AAAABrbs9Eg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/38",
+      "managed_digest": "9df50bdf9971386c3606bb5ff5081430c154ae677ddbcfe532a30d87d094b4fd",
+      "reused": false
+    },
+    "P03-T02": {
+      "number": 39,
+      "id": 7209697221,
+      "node_id": "I_kwDOUC8gAM8AAAABrbs_xQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/39",
+      "managed_digest": "e3acad449acdabb2a02c6011e3ad90dcd56104098898be9f62b715af73d1b532",
+      "reused": false
+    },
+    "P03-T03": {
+      "number": 40,
+      "id": 7209697966,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtCrg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/40",
+      "managed_digest": "050b8d0e37de8bf518352069145cc4d17360bd7a9fb381521fb8e31759913cb6",
+      "reused": false
+    },
+    "P03-T04": {
+      "number": 41,
+      "id": 7209698744,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtFuA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/41",
+      "managed_digest": "5a27bc0f9ee6664cd5489a41aac834cd034b07fe99536233136a2c95eb1bc21c",
+      "reused": false
+    },
+    "P03-T05": {
+      "number": 42,
+      "id": 7209699471,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtIjw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/42",
+      "managed_digest": "ae4dc59a57dddc9a46222a6cd9f26cb203c4ccb18e1d8999148710e62a5528eb",
+      "reused": false
+    },
+    "P04-T01": {
+      "number": 43,
+      "id": 7209700248,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtLmA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/43",
+      "managed_digest": "372dc01424a840ec3239beb0835e5dbbc79f3f3e2e444864494228f05cabf772",
+      "reused": false
+    },
+    "P04-T02": {
+      "number": 44,
+      "id": 7209700994,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtOgg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/44",
+      "managed_digest": "7b01eb38ceac7d9dfc495f7fd1a1fdb25364bf7e41afe4ffd897ac4a38a77015",
+      "reused": false
+    },
+    "P04-T03": {
+      "number": 45,
+      "id": 7209701732,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtRZA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/45",
+      "managed_digest": "c9aa3b7bd0717911880667289eed22c98be865db547193bcc89ca23e12df92df",
+      "reused": false
+    },
+    "P04-T04": {
+      "number": 46,
+      "id": 7209702430,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtUHg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/46",
+      "managed_digest": "08b66f31888656d6b2d9ff9a0b22ab26fb7f1a88a676ffee9f03f225b275eaa0",
+      "reused": false
+    },
+    "P04-T05": {
+      "number": 47,
+      "id": 7209703129,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtW2Q",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/47",
+      "managed_digest": "f090efc4d111d8ea6bdba7565426f09d8a3d4bf45851d47e07a687596267bda7",
+      "reused": false
+    },
+    "P05-T01": {
+      "number": 48,
+      "id": 7209703886,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtZzg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/48",
+      "managed_digest": "bcdcad6e27635129fc70a63c517b5043b98399b4678826a676e6f7602ac65061",
+      "reused": false
+    },
+    "P05-T02": {
+      "number": 49,
+      "id": 7209704665,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtc2Q",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/49",
+      "managed_digest": "23161d6b250cd16f70b3239670a0eebd5a76c91fd182b481815d33a5c233e02a",
+      "reused": false
+    },
+    "P05-T03": {
+      "number": 50,
+      "id": 7209705430,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtf1g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/50",
+      "managed_digest": "2859a7c7dda43ef9eed67f3b2bcb6bb40b9ac452f6d5fadcf54cde6ae9fd8a7e",
+      "reused": false
+    },
+    "P05-T04": {
+      "number": 51,
+      "id": 7209706151,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtipw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/51",
+      "managed_digest": "edbca911b9c5a8ca36d4ce1060a3b9c11d3d4f7dd1549ef727246282359d30ff",
+      "reused": false
+    },
+    "P05-T05": {
+      "number": 52,
+      "id": 7209706871,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtldw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/52",
+      "managed_digest": "5b7166583df930ed48b46370cf87d31d7c5ccff66a722749396e4bee7b885ec1",
+      "reused": false
+    },
+    "P06-T01": {
+      "number": 53,
+      "id": 7209707587,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtoQw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/53",
+      "managed_digest": "96cb27e4631a9ad3cfaec14fdc4d70fc0b0cfd98e4f1970f2d290ebffdf7b8a0",
+      "reused": false
+    },
+    "P06-T02": {
+      "number": 54,
+      "id": 7209708447,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtrnw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/54",
+      "managed_digest": "6f3e4230b8f2894653bb3d74085848f8c0a71aeda56a9d63560e6a6d01387cf1",
+      "reused": false
+    },
+    "P06-T03": {
+      "number": 55,
+      "id": 7209709256,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtuyA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/55",
+      "managed_digest": "7db8e773191f87c0e224b8a8844e4aa51c4e62dd37ae44f74ba359b7f948f345",
+      "reused": false
+    },
+    "P06-T04": {
+      "number": 56,
+      "id": 7209710030,
+      "node_id": "I_kwDOUC8gAM8AAAABrbtxzg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/56",
+      "managed_digest": "cf40056b801dfc95ac0e7b267d7140324e20346aeb66968679b6ceb4def008c3",
+      "reused": false
+    },
+    "P06-T05": {
+      "number": 57,
+      "id": 7209711160,
+      "node_id": "I_kwDOUC8gAM8AAAABrbt2OA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/57",
+      "managed_digest": "0345bb8022e244a08ec95366219590c742bd1c4f8456743f57486a2c8bf28cd0",
+      "reused": false
+    },
+    "P07-T01": {
+      "number": 58,
+      "id": 7209711940,
+      "node_id": "I_kwDOUC8gAM8AAAABrbt5RA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/58",
+      "managed_digest": "0ed2200fb5e7c1674ed3894f2316292cd1c41dfc95947b7c5b85337ffdb63ec3",
+      "reused": false
+    },
+    "P07-T02": {
+      "number": 59,
+      "id": 7209712728,
+      "node_id": "I_kwDOUC8gAM8AAAABrbt8WA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/59",
+      "managed_digest": "64decd96985c4fa4f5ce0bb9d9f8d4453d905617b022bebe522fa119eab2884c",
+      "reused": false
+    },
+    "P07-T03": {
+      "number": 60,
+      "id": 7209713533,
+      "node_id": "I_kwDOUC8gAM8AAAABrbt_fQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/60",
+      "managed_digest": "4cf95f89fe9dd3a23b8a9aad840ddbf686119e49d90bb6e0faf42980bb6cd8dc",
+      "reused": false
+    },
+    "P07-T04": {
+      "number": 61,
+      "id": 7209714287,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuCbw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/61",
+      "managed_digest": "2af940e8c7cbfcbf2bb998f1a23e210e166e784844bbe4920061f050b2866017",
+      "reused": false
+    },
+    "P07-T05": {
+      "number": 62,
+      "id": 7209715039,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuFXw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/62",
+      "managed_digest": "395ae4d694377e552b0c2d84f3ceb44dd20b5564915fd7d2e6b8e7a281709ba0",
+      "reused": false
+    },
+    "P07-T06": {
+      "number": 63,
+      "id": 7209715809,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuIYQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/63",
+      "managed_digest": "6fec05c799cf5657cd1529eb7faefad44f3591dcb7ff5610b989dfa4616b05c4",
+      "reused": false
+    },
+    "P08-T01": {
+      "number": 64,
+      "id": 7209716597,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuLdQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/64",
+      "managed_digest": "21e2570f5b055dba28086f1bc5bdc3ae6689c96fda5f075c8aa55fa82a1bbc30",
+      "reused": false
+    },
+    "P08-T02": {
+      "number": 65,
+      "id": 7209717332,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuOVA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/65",
+      "managed_digest": "92c44aa7f9720a631adbb539c979c35a312dfaebd8b1c6ec6e897375696c4e3f",
+      "reused": false
+    },
+    "P08-T03": {
+      "number": 66,
+      "id": 7209718049,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuRIQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/66",
+      "managed_digest": "f60dd9b9efcbf1bbe33f66a1119d1770f049835146a6e1d3277f85605ccfdccd",
+      "reused": false
+    },
+    "P08-T04": {
+      "number": 67,
+      "id": 7209718783,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuT_w",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/67",
+      "managed_digest": "741fc23a0cebbfde4d227f07d453b334102c98692811df7e190060f30e7bd36d",
+      "reused": false
+    },
+    "P08-T05": {
+      "number": 68,
+      "id": 7209719546,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuW-g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/68",
+      "managed_digest": "4730719e88dd9c42a97e0075f3471de254831757414c87eb75a0240d5ff8ac03",
+      "reused": false
+    },
+    "P08-T06": {
+      "number": 69,
+      "id": 7209720273,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuZ0Q",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/69",
+      "managed_digest": "5da42b6aa53905290376bf19c2b4503ba10a9573353f346cf62de7dd6cf71211",
+      "reused": false
+    },
+    "P08-T07": {
+      "number": 70,
+      "id": 7209721055,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuc3w",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/70",
+      "managed_digest": "a803014be7e00d95962feb8418fa96c2736d3b694c992232aac388484af59bd4",
+      "reused": false
+    },
+    "P09-T01": {
+      "number": 71,
+      "id": 7209721810,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuf0g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/71",
+      "managed_digest": "874f42bf79765fdf4c363b7c6cf75e671f0a80a272cbc2fbc35764d6c56636fb",
+      "reused": false
+    },
+    "P09-T02": {
+      "number": 72,
+      "id": 7209722585,
+      "node_id": "I_kwDOUC8gAM8AAAABrbui2Q",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/72",
+      "managed_digest": "8bf56ecc88610f0f1b2b1921fc444a2047861d7d8cbe34f9d6c84934cfca08f0",
+      "reused": false
+    },
+    "P09-T03": {
+      "number": 73,
+      "id": 7209723377,
+      "node_id": "I_kwDOUC8gAM8AAAABrbul8Q",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/73",
+      "managed_digest": "826654807e79f0590ed9c07da7eaf4df5934e4f4b169763ba9e4d6027bc9f1c6",
+      "reused": false
+    },
+    "P09-T04": {
+      "number": 74,
+      "id": 7209724179,
+      "node_id": "I_kwDOUC8gAM8AAAABrbupEw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/74",
+      "managed_digest": "901a1d86aa3a6bf969b0ccbb7f3b5a884ff74da2bdba6eb71bb9c64235b68e7d",
+      "reused": false
+    },
+    "P09-T05": {
+      "number": 75,
+      "id": 7209725005,
+      "node_id": "I_kwDOUC8gAM8AAAABrbusTQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/75",
+      "managed_digest": "a5e838064da9e3d44d4e0f0e0b4afbe7cbb20cce5001274dd9368a7b4ba7f845",
+      "reused": false
+    },
+    "P10-T01": {
+      "number": 76,
+      "id": 7209725770,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuvSg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/76",
+      "managed_digest": "3350f4e125957b932223753846896ed60c8f5982ceb59513ba59f6553ef1905a",
+      "reused": false
+    },
+    "P10-T02": {
+      "number": 77,
+      "id": 7209726514,
+      "node_id": "I_kwDOUC8gAM8AAAABrbuyMg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/77",
+      "managed_digest": "47765ffa0c7b2fc49149491605061637c7f4672859adfd28258f373c9cfbf17f",
+      "reused": false
+    },
+    "P10-T03": {
+      "number": 78,
+      "id": 7209727242,
+      "node_id": "I_kwDOUC8gAM8AAAABrbu1Cg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/78",
+      "managed_digest": "6d3e82e7966b2d4d3d5b5b2f01392662b0847d0512f46c608ca003b142c33eaa",
+      "reused": false
+    },
+    "P10-T04": {
+      "number": 79,
+      "id": 7209728002,
+      "node_id": "I_kwDOUC8gAM8AAAABrbu4Ag",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/79",
+      "managed_digest": "64fe2b6da089d5c83351d93cf4a9288b62765cdbbbae09289b7888826bec1a6e",
+      "reused": false
+    },
+    "P10-T05": {
+      "number": 80,
+      "id": 7209728714,
+      "node_id": "I_kwDOUC8gAM8AAAABrbu6yg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/80",
+      "managed_digest": "59271a2606694fd597444c711c7ebd444921f8e75f8c15e779d9997c97fb53f4",
+      "reused": false
+    },
+    "P10-T06": {
+      "number": 81,
+      "id": 7209729403,
+      "node_id": "I_kwDOUC8gAM8AAAABrbu9ew",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/81",
+      "managed_digest": "6d4558ab95a00780fae8ff95956d3282a1448e111e4c6a599dc1e0883b460905",
+      "reused": false
+    },
+    "P10-T07": {
+      "number": 82,
+      "id": 7209730112,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvAQA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/82",
+      "managed_digest": "6f708fbc3e683a3bbaa384aa6afbf8745b6c77868a591c9c3cc7d1c710bdf64a",
+      "reused": false
+    },
+    "P11-T01": {
+      "number": 83,
+      "id": 7209730883,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvDQw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/83",
+      "managed_digest": "5e3ca5fdc257c0c15d39839ba834bbcbefd4b9e1541f1c4cbb5471e27952f056",
+      "reused": false
+    },
+    "P11-T02": {
+      "number": 84,
+      "id": 7209731621,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvGJQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/84",
+      "managed_digest": "f104602d03617fb99bd675ea8ce438458edb17a04966d03e44c6b3a97765621d",
+      "reused": false
+    },
+    "P11-T03": {
+      "number": 85,
+      "id": 7209732409,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvJOQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/85",
+      "managed_digest": "4f48b8c6ff7fea04ee5b211b757984f0eca14a8a8cc8861c8e83b17388862383",
+      "reused": false
+    },
+    "P11-T04": {
+      "number": 86,
+      "id": 7209733211,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvMWw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/86",
+      "managed_digest": "ee7a48a2449e36a6605b021ad5f114ec095cc423f5c99a0b4190fe75cbfcd0bc",
+      "reused": false
+    },
+    "P11-T05": {
+      "number": 87,
+      "id": 7209734007,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvPdw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/87",
+      "managed_digest": "c4107d150a7b397fa9806f48e7e4134f4fbd3b1d98491bba0e907e23d9d82e2f",
+      "reused": false
+    },
+    "P11-T06": {
+      "number": 88,
+      "id": 7209734708,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvSNA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/88",
+      "managed_digest": "bb01e8a5a435dc822c79c9d017d8c8a234d31426512b6fad059355220a0671da",
+      "reused": false
+    },
+    "P11-T07": {
+      "number": 89,
+      "id": 7209735465,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvVKQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/89",
+      "managed_digest": "1f1c03436617387bee687cb04400c4e51acf65ed4bd8c4720d8877b2ab7fb74f",
+      "reused": false
+    },
+    "P11-T08": {
+      "number": 90,
+      "id": 7209736241,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvYMQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/90",
+      "managed_digest": "5227950c14ca453e17a41002e6a1d583c55415bfcd4118c6955b029ae5e2a125",
+      "reused": false
+    },
+    "P11-T09": {
+      "number": 91,
+      "id": 7209736990,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvbHg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/91",
+      "managed_digest": "106ad0b717d897cad323cd9bc55dfe5fefbd0e36ecadd9ac97d6e303f1618d7d",
+      "reused": false
+    },
+    "P11-T10": {
+      "number": 92,
+      "id": 7209737820,
+      "node_id": "I_kwDOUC8gAM8AAAABrbveXA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/92",
+      "managed_digest": "f07a3f4e688a6aa110941c5cd66a437e88510cd4ebb33126a4974574930a4b5a",
+      "reused": false
+    },
+    "P11-T11": {
+      "number": 93,
+      "id": 7209738628,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvhhA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/93",
+      "managed_digest": "c252682aaaf9427387ef0c26abe8b4676673067857a0ea8d60f936a5d387f762",
+      "reused": false
+    },
+    "P11-T12": {
+      "number": 94,
+      "id": 7209739401,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvkiQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/94",
+      "managed_digest": "345639c2ecc321942486ea7bc0730b327176210b17d00bb1f81ba0bc4206b671",
+      "reused": false
+    },
+    "P11-T13": {
+      "number": 95,
+      "id": 7209740084,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvnNA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/95",
+      "managed_digest": "d4ab7aa6a56176156e6fcb55495e351394e82744b53ca481e9e4f0ef092198d0",
+      "reused": false
+    },
+    "P12-T01": {
+      "number": 96,
+      "id": 7209740891,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvqWw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/96",
+      "managed_digest": "14290a7b530e04b0566b99a0f6d559ecb1484703a4f6dbad051df4f6ffa250d3",
+      "reused": false
+    },
+    "P12-T02": {
+      "number": 97,
+      "id": 7209741599,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvtHw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/97",
+      "managed_digest": "1191b7c130c053902b5ab9cae88c1e4e5260fafe16478b109de748e05c203c7a",
+      "reused": false
+    },
+    "P12-T03": {
+      "number": 98,
+      "id": 7209742380,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvwLA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/98",
+      "managed_digest": "6bedf0f60680fce76b09ed6587c5e2156a48163f893311d967613bc8885a4d7e",
+      "reused": false
+    },
+    "P12-T04": {
+      "number": 99,
+      "id": 7209743100,
+      "node_id": "I_kwDOUC8gAM8AAAABrbvy_A",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/99",
+      "managed_digest": "ee51f33ba70eda9dcdc987c87205d9160ed19aaa9794d4efa0dc660dae5f4e1c",
+      "reused": false
+    },
+    "P12-T05": {
+      "number": 100,
+      "id": 7209743844,
+      "node_id": "I_kwDOUC8gAM8AAAABrbv15A",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/100",
+      "managed_digest": "422baa241b83eb02456c50aa92d4ba50770be01cead3047de6174f4617161a3d",
+      "reused": false
+    },
+    "P12-T06": {
+      "number": 101,
+      "id": 7209744667,
+      "node_id": "I_kwDOUC8gAM8AAAABrbv5Gw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/101",
+      "managed_digest": "08d9f7430d8d5232626d17f78074b890c1eda5bd9ae3aa0283c96e0cda6a6d89",
+      "reused": false
+    },
+    "P12-T07": {
+      "number": 102,
+      "id": 7209745506,
+      "node_id": "I_kwDOUC8gAM8AAAABrbv8Yg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/102",
+      "managed_digest": "ca59427313629356c033300af4c4a0aebc487e4e1af8a6efaa4f172f74850184",
+      "reused": false
+    },
+    "P12-T08": {
+      "number": 103,
+      "id": 7209746304,
+      "node_id": "I_kwDOUC8gAM8AAAABrbv_gA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/103",
+      "managed_digest": "e2dba2f8d9e8d6fa87f4375f7a3ca17c42a780aa12895f670dbd55ff125bce90",
+      "reused": false
+    },
+    "P13-T01": {
+      "number": 104,
+      "id": 7209747052,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwCbA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/104",
+      "managed_digest": "37c263491255f5beb1b0f866911aa31fa9402308fd6c95ea78b9184054526a14",
+      "reused": false
+    },
+    "P13-T02": {
+      "number": 105,
+      "id": 7209747793,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwFUQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/105",
+      "managed_digest": "ab2e0966f44fdcf720f8a65f7c7c4eeaa97888b6981620bdb655eed4bdc9e67d",
+      "reused": false
+    },
+    "P13-T03": {
+      "number": 106,
+      "id": 7209748534,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwINg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/106",
+      "managed_digest": "424e56903a984869fa9b756cb60b5c97aee65e1ab17b56e6cd27962d2f0e234d",
+      "reused": false
+    },
+    "P14-T01": {
+      "number": 107,
+      "id": 7209749297,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwLMQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/107",
+      "managed_digest": "385241a7f8dfdc24ec9c8b623f32f791e742d44705d4575c1272313ae91554b3",
+      "reused": false
+    },
+    "P14-T02": {
+      "number": 108,
+      "id": 7209750123,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwOaw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/108",
+      "managed_digest": "81f86b44db8e93f2fc10ab888f0e668a88278da9b8242d6508b766aab1dec52e",
+      "reused": false
+    },
+    "P14-T03": {
+      "number": 109,
+      "id": 7209750863,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwRTw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/109",
+      "managed_digest": "a769c5fac44dced7eb5c7f8ffd728dd7c4cd77cb3b177c28c7c6773834b52c18",
+      "reused": false
+    },
+    "P14-T04": {
+      "number": 110,
+      "id": 7209751582,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwUHg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/110",
+      "managed_digest": "2ff9d153c4a1cdcc2edd3136578119bc0c5d7c3ec1a49f5b2a283eb69e3de1ee",
+      "reused": false
+    },
+    "P14-T05": {
+      "number": 111,
+      "id": 7209752376,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwXOA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/111",
+      "managed_digest": "97d7bbcd23e953aa9c55e154147285016f4a821d935ea158e9f532be16e31cb2",
+      "reused": false
+    },
+    "P14-T06": {
+      "number": 112,
+      "id": 7209753111,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwaFw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/112",
+      "managed_digest": "67ddf47c445e093b4ff29d471732a0608fbf46571d8d3b91d2979265a7e7ba59",
+      "reused": false
+    },
+    "P14-T07": {
+      "number": 113,
+      "id": 7209753955,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwdYw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/113",
+      "managed_digest": "695d4960762d6f1d8e0c9eb2c4f3fc426b4608bcde38b96f05edfc20730af8ae",
+      "reused": false
+    },
+    "P15-T01": {
+      "number": 114,
+      "id": 7209754751,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwgfw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/114",
+      "managed_digest": "37b56f20af6a587b4afc88ea5fd9ddbc7c60e9e705231ccc050645bdeba9d18c",
+      "reused": false
+    },
+    "P15-T02": {
+      "number": 115,
+      "id": 7209755502,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwjbg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/115",
+      "managed_digest": "5ef95e469074feaa89fd65c203944a35c2e611cbf5e4b24560d61bfcab7b5f36",
+      "reused": false
+    },
+    "P15-T03": {
+      "number": 116,
+      "id": 7209756245,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwmVQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/116",
+      "managed_digest": "d22e77481401bdd0d689a3e0eb39f4921b195e83470372660815c4d7ae6d6c8e",
+      "reused": false
+    },
+    "P15-T04": {
+      "number": 117,
+      "id": 7209756951,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwpFw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/117",
+      "managed_digest": "f4c0243187acd040b7faef375fb7417d60c5ba39bf4257a9ef3c729d22eaea13",
+      "reused": false
+    },
+    "P15-T05": {
+      "number": 118,
+      "id": 7209757731,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwsIw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/118",
+      "managed_digest": "adee4ae5a8d9692258848325849713083407b99eab7f541d5933ab78a37251f2",
+      "reused": false
+    },
+    "D01": {
+      "number": 119,
+      "id": 7209758432,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwu4A",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/119",
+      "managed_digest": "88802a62153fbf7aeabcb60bbe77ec2de10ac0ea6ac71a89b6ed2a5585bdd64e",
+      "reused": false
+    },
+    "D02": {
+      "number": 120,
+      "id": 7209759214,
+      "node_id": "I_kwDOUC8gAM8AAAABrbwx7g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/120",
+      "managed_digest": "063d1973576e67df59914ad70ee18cbfaf33684817172e014c6503852fe58621",
+      "reused": false
+    },
+    "D03": {
+      "number": 121,
+      "id": 7209759890,
+      "node_id": "I_kwDOUC8gAM8AAAABrbw0kg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/121",
+      "managed_digest": "46fbb0ce412aa65e27d59c28907148334f398bf96a212d685d3d39888dfb75b1",
+      "reused": false
+    },
+    "D04": {
+      "number": 122,
+      "id": 7209760629,
+      "node_id": "I_kwDOUC8gAM8AAAABrbw3dQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/122",
+      "managed_digest": "e4b367dd63614e9eb3b8e3daf0716052e60181d61f2c9609773440d32de46efa",
+      "reused": false
+    },
+    "D05": {
+      "number": 6,
+      "id": 7150447988,
+      "node_id": "I_kwDOUC8gAM8AAAABqjMtdA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/6",
+      "reused": true
+    },
+    "D06": {
+      "number": 123,
+      "id": 7209761424,
+      "node_id": "I_kwDOUC8gAM8AAAABrbw6kA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/123",
+      "managed_digest": "f150984a8ede677e3fba2d51073827a92dcaffc2ece495abbbb538e5fed71c5c",
+      "reused": false
+    },
+    "D07": {
+      "number": 124,
+      "id": 7209762193,
+      "node_id": "I_kwDOUC8gAM8AAAABrbw9kQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/124",
+      "managed_digest": "65ae3a6c61986575be230b430016543bd94e8f0d932f53152e735db54bc29a6f",
+      "reused": false
+    },
+    "D08": {
+      "number": 125,
+      "id": 7209762938,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxAeg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/125",
+      "managed_digest": "dd6c24103ca39cba0c7789881477d4dd65c7a110b4af5f3786c51ee6632bfcf1",
+      "reused": false
+    },
+    "D09": {
+      "number": 126,
+      "id": 7209763719,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxDhw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/126",
+      "managed_digest": "0a4091e7a6f673089a77d6f01e6df18b33e57fee61d012f1bc29d5f5580ef009",
+      "reused": false
+    },
+    "D10": {
+      "number": 127,
+      "id": 7209764477,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxGfQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/127",
+      "managed_digest": "8d880b8ab9a8e18864cba93381aed953443a4b04481d5e54a6530854b088048d",
+      "reused": false
+    },
+    "D11": {
+      "number": 128,
+      "id": 7209765197,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxJTQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/128",
+      "managed_digest": "3af6e353958a37f72645484857ea996f547436abea1e7d80db4293b0cf1c62cf",
+      "reused": false
+    },
+    "D12": {
+      "number": 129,
+      "id": 7209765976,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxMWA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/129",
+      "managed_digest": "e888226697de1f881a69baa52ea0e6b055552ab2412ce609d88b663fe7beaccf",
+      "reused": false
+    },
+    "D13": {
+      "number": 130,
+      "id": 7209766714,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxPOg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/130",
+      "managed_digest": "6b9dae1c9cb036a7be218b8eba36f174148f23d7a3f7cb6acba8c691b9a74888",
+      "reused": false
+    },
+    "X1": {
+      "number": 7,
+      "id": 7150448565,
+      "node_id": "I_kwDOUC8gAM8AAAABqjMvtQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/7",
+      "reused": true
+    },
+    "X2": {
+      "number": 131,
+      "id": 7209767525,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxSZQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/131",
+      "managed_digest": "1dee66fad71c2efaa96b5ed34997c15744cf657e0042d6cd107423446c26e370",
+      "reused": false
+    },
+    "X3": {
+      "number": 132,
+      "id": 7209768350,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxVng",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/132",
+      "managed_digest": "564b731b3dffcf0a6bfd2c3e7059f3a2bb2a40023696a96a9cba2163be32bb67",
+      "reused": false
+    },
+    "X4": {
+      "number": 133,
+      "id": 7209769065,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxYaQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/133",
+      "managed_digest": "bd71df96f03b529f6f1a36213d25f86887a2a397ccb973a138df287e250c85a1",
+      "reused": false
+    },
+    "X5": {
+      "number": 134,
+      "id": 7209769801,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxbSQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/134",
+      "managed_digest": "70a23ef82a18cda8ecfd4c1a868c36dad05d84b8523f344849a4a9f5143a05f2",
+      "reused": false
+    },
+    "X6": {
+      "number": 135,
+      "id": 7209770535,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxeJw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/135",
+      "managed_digest": "cfba8ebcb27ecf519181386e6a0f280395e6b7a19d977ea76d255e58bb6a9352",
+      "reused": false
+    },
+    "X7": {
+      "number": 136,
+      "id": 7209771463,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxhxw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/136",
+      "managed_digest": "199db23773e334fb144520ebdf1581e64721b4d06209838a7339522a76b6c239",
+      "reused": false
+    },
+    "X8": {
+      "number": 137,
+      "id": 7209772230,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxkxg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/137",
+      "managed_digest": "3c3656a2dad0b9c7953418f7acdfbe275ab3b8f0084dd7d6ec049d7e1b942e25",
+      "reused": false
+    },
+    "G01": {
+      "number": 138,
+      "id": 7209772950,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxnlg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/138",
+      "managed_digest": "55139872ad54eed6950cdf5beb48315be4f6fa59719420de2be0ed6cb7c243c1",
+      "reused": false
+    },
+    "G02": {
+      "number": 139,
+      "id": 7209773702,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxqhg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/139",
+      "managed_digest": "a15851081bb55ce40a82dcef527492b8e933c5265f3ef562ee9a6dceaae7706e",
+      "reused": false
+    },
+    "G03": {
+      "number": 140,
+      "id": 7209774471,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxthw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/140",
+      "managed_digest": "2f274ded9e46eccae0c362714c20fce7facbb86bdf853c98fe6867ecdc3d737f",
+      "reused": false
+    },
+    "G04": {
+      "number": 141,
+      "id": 7209775219,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxwcw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/141",
+      "managed_digest": "b096679817a0ea79eb348899821c288fd7893cca30c15dfdfdb1fa557bddf0f7",
+      "reused": false
+    },
+    "G05": {
+      "number": 142,
+      "id": 7209775939,
+      "node_id": "I_kwDOUC8gAM8AAAABrbxzQw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/142",
+      "managed_digest": "40b8052eac1fefefe705ec362485937cc947e241979d8208f51d947fe5a18735",
+      "reused": false
+    },
+    "G06": {
+      "number": 143,
+      "id": 7209776702,
+      "node_id": "I_kwDOUC8gAM8AAAABrbx2Pg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/143",
+      "managed_digest": "186171b2242a0fb3e24d4d914a82e6ac6d418b331a0143af5172380d55966110",
+      "reused": false
+    },
+    "G07": {
+      "number": 144,
+      "id": 7209777448,
+      "node_id": "I_kwDOUC8gAM8AAAABrbx5KA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/144",
+      "managed_digest": "2e5a719ca761e7999abae5cd0330008740688cde14160d65675361a6b10cb708",
+      "reused": false
+    },
+    "R01": {
+      "number": 4,
+      "id": 7150446902,
+      "node_id": "I_kwDOUC8gAM8AAAABqjMpNg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/4",
+      "reused": true
+    },
+    "R02": {
+      "number": 145,
+      "id": 7209778319,
+      "node_id": "I_kwDOUC8gAM8AAAABrbx8jw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/145",
+      "managed_digest": "db519e1e87858c8dc5c70b15585436d807f652b3f6d134f96c1627a67c8baa6a",
+      "reused": false
+    },
+    "R03": {
+      "number": 146,
+      "id": 7209779241,
+      "node_id": "I_kwDOUC8gAM8AAAABrbyAKQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/146",
+      "managed_digest": "e4753347eaa5f6769e9a13b9781a7529c84e9ab366a94454b3255ac0cd69b61a",
+      "reused": false
+    },
+    "R04": {
+      "number": 147,
+      "id": 7209780055,
+      "node_id": "I_kwDOUC8gAM8AAAABrbyDVw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/147",
+      "managed_digest": "645a4b6d442b7ff321460922d51c53fefbc07aea402d2bf141a56336abddfe1f",
+      "reused": false
+    },
+    "R05": {
+      "number": 148,
+      "id": 7209780817,
+      "node_id": "I_kwDOUC8gAM8AAAABrbyGUQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/148",
+      "managed_digest": "222341107513fc37bb0e97fda9a8a14a09839c19164cfea8e3708c69e42f3e9d",
+      "reused": false
+    },
+    "R06": {
+      "number": 149,
+      "id": 7209781605,
+      "node_id": "I_kwDOUC8gAM8AAAABrbyJZQ",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/149",
+      "managed_digest": "d855e62ed1d7d264b37fe8c93f591c89734838cf673ff9d492da20e2858b5db4",
+      "reused": false
+    },
+    "R07": {
+      "number": 150,
+      "id": 7209782304,
+      "node_id": "I_kwDOUC8gAM8AAAABrbyMIA",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/150",
+      "managed_digest": "6c76528fc49e71c5e6c7e50187233c6d86259ee7d1590c58a650a9b84f9e1e62",
+      "reused": false
+    },
+    "R08": {
+      "number": 151,
+      "id": 7209783050,
+      "node_id": "I_kwDOUC8gAM8AAAABrbyPCg",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/151",
+      "managed_digest": "9abb642a2f1a6197b638facef55341cdf513689dacfc04e68c285f3941fd0b83",
+      "reused": false
+    },
+    "R09": {
+      "number": 152,
+      "id": 7209783794,
+      "node_id": "I_kwDOUC8gAM8AAAABrbyR8g",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/152",
+      "managed_digest": "8f675c047d2cfa452403fdf2e1abedfd27f2ec286cae3f173e9ecf27a0fdc158",
+      "reused": false
+    },
+    "R10": {
+      "number": 5,
+      "id": 7150447419,
+      "node_id": "I_kwDOUC8gAM8AAAABqjMrOw",
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/issues/5",
+      "reused": true
+    }
+  },
+  "milestones": {
+    "P01": {
+      "number": 1,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/1",
+      "title": "P01 \u2014 Baseline and isolation"
+    },
+    "P02": {
+      "number": 2,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/2",
+      "title": "P02 \u2014 Live Windows capture"
+    },
+    "P03": {
+      "number": 3,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/3",
+      "title": "P03 \u2014 Screen semantics"
+    },
+    "P04": {
+      "number": 4,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/4",
+      "title": "P04 \u2014 Read-only model guidance"
+    },
+    "P05": {
+      "number": 5,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/5",
+      "title": "P05 \u2014 Safety and cancellation"
+    },
+    "P06": {
+      "number": 6,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/6",
+      "title": "P06 \u2014 Verified input"
+    },
+    "P07": {
+      "number": 7,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/7",
+      "title": "P07 \u2014 Supervised autonomous loop"
+    },
+    "P08": {
+      "number": 8,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/8",
+      "title": "P08 \u2014 Live speech and video"
+    },
+    "P09": {
+      "number": 9,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/9",
+      "title": "P09 \u2014 Floating interface"
+    },
+    "P10": {
+      "number": 10,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/10",
+      "title": "P10 \u2014 Cross-application work"
+    },
+    "P11": {
+      "number": 11,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/11",
+      "title": "P11 \u2014 Browser and documents"
+    },
+    "P12": {
+      "number": 12,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/12",
+      "title": "P12 \u2014 Memory and replanning"
+    },
+    "P13": {
+      "number": 13,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/13",
+      "title": "P13 \u2014 Performance"
+    },
+    "P14": {
+      "number": 14,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/14",
+      "title": "P14 \u2014 Security and reliability"
+    },
+    "P15": {
+      "number": 15,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/15",
+      "title": "P15 \u2014 Distribution"
+    },
+    "CROSS": {
+      "number": 16,
+      "url": "https://github.com/karanbainade9356-png/Personal_AI_Assistant/milestone/16",
+      "title": "CROSS \u2014 Owner decisions and release evidence"
+    }
+  },
+  "hierarchy": {
+    "DECISIONS": "PLAN",
+    "VALIDATION": "PLAN",
+    "RELEASE": "PLAN",
+    "P01": "PLAN",
+    "P02": "PLAN",
+    "P03": "PLAN",
+    "P04": "PLAN",
+    "P05": "PLAN",
+    "P06": "PLAN",
+    "P07": "PLAN",
+    "P08": "PLAN",
+    "P09": "PLAN",
+    "P10": "PLAN",
+    "P11": "PLAN",
+    "P12": "PLAN",
+    "P13": "PLAN",
+    "P14": "PLAN",
+    "P15": "PLAN",
+    "D01": "DECISIONS",
+    "D02": "DECISIONS",
+    "D03": "DECISIONS",
+    "D04": "DECISIONS",
+    "D05": "DECISIONS",
+    "D06": "DECISIONS",
+    "D07": "DECISIONS",
+    "D08": "DECISIONS",
+    "D09": "DECISIONS",
+    "D10": "DECISIONS",
+    "D11": "DECISIONS",
+    "D12": "DECISIONS",
+    "D13": "DECISIONS",
+    "X1": "VALIDATION",
+    "X2": "VALIDATION",
+    "X3": "VALIDATION",
+    "X4": "VALIDATION",
+    "X5": "VALIDATION",
+    "X6": "VALIDATION",
+    "X7": "VALIDATION",
+    "X8": "VALIDATION",
+    "G01": "VALIDATION",
+    "G02": "VALIDATION",
+    "G03": "VALIDATION",
+    "G04": "VALIDATION",
+    "G05": "VALIDATION",
+    "G06": "VALIDATION",
+    "G07": "VALIDATION",
+    "R01": "RELEASE",
+    "R02": "RELEASE",
+    "R03": "RELEASE",
+    "R04": "RELEASE",
+    "R05": "RELEASE",
+    "R06": "RELEASE",
+    "R07": "RELEASE",
+    "R08": "RELEASE",
+    "R09": "RELEASE",
+    "R10": "RELEASE",
+    "P01-T01": "P01",
+    "P01-T02": "P01",
+    "P01-T03": "P01",
+    "P01-T04": "P01",
+    "P02-T01": "P02",
+    "P02-T02": "P02",
+    "P02-T03": "P02",
+    "P02-T04": "P02",
+    "P02-T05": "P02",
+    "P03-T01": "P03",
+    "P03-T02": "P03",
+    "P03-T03": "P03",
+    "P03-T04": "P03",
+    "P03-T05": "P03",
+    "P04-T01": "P04",
+    "P04-T02": "P04",
+    "P04-T03": "P04",
+    "P04-T04": "P04",
+    "P04-T05": "P04",
+    "P05-T01": "P05",
+    "P05-T02": "P05",
+    "P05-T03": "P05",
+    "P05-T04": "P05",
+    "P05-T05": "P05",
+    "P06-T01": "P06",
+    "P06-T02": "P06",
+    "P06-T03": "P06",
+    "P06-T04": "P06",
+    "P06-T05": "P06",
+    "P07-T01": "P07",
+    "P07-T02": "P07",
+    "P07-T03": "P07",
+    "P07-T04": "P07",
+    "P07-T05": "P07",
+    "P07-T06": "P07",
+    "P08-T01": "P08",
+    "P08-T02": "P08",
+    "P08-T03": "P08",
+    "P08-T04": "P08",
+    "P08-T05": "P08",
+    "P08-T06": "P08",
+    "P08-T07": "P08",
+    "P09-T01": "P09",
+    "P09-T02": "P09",
+    "P09-T03": "P09",
+    "P09-T04": "P09",
+    "P09-T05": "P09",
+    "P10-T01": "P10",
+    "P10-T02": "P10",
+    "P10-T03": "P10",
+    "P10-T04": "P10",
+    "P10-T05": "P10",
+    "P10-T06": "P10",
+    "P10-T07": "P10",
+    "P11-T01": "P11",
+    "P11-T02": "P11",
+    "P11-T03": "P11",
+    "P11-T04": "P11",
+    "P11-T05": "P11",
+    "P11-T06": "P11",
+    "P11-T07": "P11",
+    "P11-T08": "P11",
+    "P11-T09": "P11",
+    "P11-T10": "P11",
+    "P11-T11": "P11",
+    "P11-T12": "P11",
+    "P11-T13": "P11",
+    "P12-T01": "P12",
+    "P12-T02": "P12",
+    "P12-T03": "P12",
+    "P12-T04": "P12",
+    "P12-T05": "P12",
+    "P12-T06": "P12",
+    "P12-T07": "P12",
+    "P12-T08": "P12",
+    "P13-T01": "P13",
+    "P13-T02": "P13",
+    "P13-T03": "P13",
+    "P14-T01": "P14",
+    "P14-T02": "P14",
+    "P14-T03": "P14",
+    "P14-T04": "P14",
+    "P14-T05": "P14",
+    "P14-T06": "P14",
+    "P14-T07": "P14",
+    "P15-T01": "P15",
+    "P15-T02": "P15",
+    "P15-T03": "P15",
+    "P15-T04": "P15",
+    "P15-T05": "P15"
+  },
+  "project": {
+    "state": "created and verified through signed-in browser",
+    "url": "https://github.com/users/karanbainade9356-png/projects/1",
+    "title": "Project_3 ? full Windows agent implementation",
+    "observed_item_count": 147,
+    "observed_status": "Todo",
+    "views": [
+      "Full release board",
+      "View 2 (table)"
+    ],
+    "api_access": "INSUFFICIENT_SCOPES remains for the API credential",
+    "view_configuration_limit": "Table view was created; attempted rename encountered repeated accessibility-state capture failures, so browser automation stopped."
+  },
+  "errors": [],
+  "publication": "issues and hierarchy published",
+  "remote_verification": {
+    "issue_entries": 147,
+    "new_issues": 143,
+    "reused_issues": 4,
+    "milestones": 16,
+    "native_parent_links": 146,
+    "all_open": true,
+    "all_unassigned": true,
+    "domain_labels_verified": true
+  }
+}
