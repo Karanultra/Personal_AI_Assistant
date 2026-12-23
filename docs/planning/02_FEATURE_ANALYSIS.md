@@ -1,4 +1,4 @@
-﻿# Feature-by-feature Windows plan
+# Feature-by-feature Windows plan
 
 ## Reading the comparison
 
