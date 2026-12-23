@@ -74,6 +74,8 @@ Key rules:
 
 ## Key Documentation
 
+The [full implementation issue plan](docs/implementation/README.md) connects all research to phases, teammate domains, owner decisions and GitHub issues. Use the [complete issue specifications](docs/implementation/ISSUES.md) and [live GitHub publication status](docs/implementation/GITHUB_STATUS.md) to find and claim work.
+
 Start with the [complete documentation guide](docs/DOCUMENTATION_GUIDE.md) for a summary of every project Markdown file and reading routes by topic.
 
 | Document | Purpose |

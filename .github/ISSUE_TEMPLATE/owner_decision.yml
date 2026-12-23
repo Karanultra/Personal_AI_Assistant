@@ -1,0 +1,31 @@
+name: Owner decision
+description: Present a concrete choice before dependent work
+title: "[DECISION-ID] "
+labels: ["kind:decision", "status:needs-owner-decision"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Choice and affected work
+      description: State what needs deciding and link the affected tasks.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Options and evidence
+      description: Compare options consistently, including costs, privacy, feasibility, support and unresolved limits.
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation and validation
+      description: Explain the preferred option, required experiment and safe blocked state while waiting.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Owner outcome
+      description: Owner records choice, rationale, date, affected scope and reopen conditions. Leave pending until an actual answer exists.

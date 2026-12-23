@@ -1,0 +1,52 @@
+name: Implementation task
+description: Scoped implementation or evidence work linked to the phase plan
+title: "[TASK-ID] "
+labels: ["kind:task", "status:planned"]
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Task and parent phase
+      description: Reuse an existing backlog ID before adding work.
+      placeholder: P03-T01 under P03
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source requirements and objective
+      description: Link research sections and state the observable behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and owner decisions
+      description: Link blocking tasks, approved phase scope and unresolved choices.
+    validations:
+      required: true
+  - type: textarea
+    id: ownership
+    attributes:
+      label: Domain and shared files
+      description: Identify the implementer, reviewer, reserved files and interface coordination.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance and actual evidence
+      description: Give the procedure, independent expected outcome, platform/build and raw error. Identify user-run checks. Leave unexecuted checks pending.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Working boundaries
+      options:
+        - label: I checked the existing backlog for duplicates.
+          required: true
+        - label: I will preserve source/build/runtime evidence distinctions and follow AGENTS.md.
+          required: true
+        - label: Any scope, privacy, spending or release decision is linked for owner approval.
+          required: true

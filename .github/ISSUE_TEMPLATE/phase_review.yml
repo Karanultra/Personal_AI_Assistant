@@ -1,0 +1,31 @@
+name: Phase review
+description: Request owner entry or exit approval for an existing phase
+title: "[PHASE-ID] "
+labels: ["kind:phase", "status:needs-owner-decision"]
+body:
+  - type: input
+    id: phase
+    attributes:
+      label: Existing phase and review point
+      placeholder: P03 entry or P02 exit
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Concrete scope and prerequisites
+      description: Link child issues, interface agreements and resolved or pending decisions.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and limitations
+      description: Separate source, build, actual acceptance, exact failures and unexecuted checks.
+    validations:
+      required: true
+  - type: textarea
+    id: approval
+    attributes:
+      label: Owner decision
+      description: Record explicit entry, exit or blocked outcome. Creating a review issue grants no authority.

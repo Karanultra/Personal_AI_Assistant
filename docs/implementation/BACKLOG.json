@@ -1,0 +1,4106 @@
+{
+  "schema_version": 1,
+  "repository": "karanbainade9356-png/Personal_AI_Assistant",
+  "baseline_commit": "f529ac9ec3f60682f1972d900b610fbb534b0701",
+  "created": "2026-12-23",
+  "owner_decisions": {
+    "release_scope": "Full planned feature set before first release",
+    "decision_authority": "Repository owner; teammates propose options",
+    "assignment": "Unassigned with domain labels",
+    "projects_access": "Pending project scope"
+  },
+  "baseline_task_count": 90,
+  "baseline_hours": 659,
+  "domains": {
+    "foundation": {
+      "name": "Repository and build",
+      "paths": [
+        "README.md",
+        "requirements.txt",
+        "native/capture_host/CMakeLists.txt",
+        ".github/",
+        "scripts/"
+      ],
+      "lead": "Build and repository maintainer"
+    },
+    "capture": {
+      "name": "Windows capture",
+      "paths": [
+        "native/capture_host/",
+        "native/common/channel.hpp",
+        "perception/frames.py"
+      ],
+      "lead": "Native capture maintainer"
+    },
+    "perception": {
+      "name": "Windows semantics and grounding",
+      "paths": [
+        "native/automation_host/tree.cpp",
+        "native/automation_host/events.cpp",
+        "perception/",
+        "runtime/windows.py"
+      ],
+      "lead": "Windows perception maintainer"
+    },
+    "providers": {
+      "name": "Live media and model interfaces",
+      "paths": [
+        "providers/",
+        "native/capture_host/stream.cpp"
+      ],
+      "lead": "Provider integration maintainer"
+    },
+    "safety": {
+      "name": "Authority, privacy and revocation",
+      "paths": [
+        "runtime/policy.py",
+        "runtime/grants.py",
+        "runtime/interrupt.py",
+        "storage/secrets.py",
+        "native/automation_host/control.cpp"
+      ],
+      "lead": "Safety maintainer"
+    },
+    "input": {
+      "name": "Windows input and verification",
+      "paths": [
+        "native/automation_host/",
+        "runtime/dispatch.py",
+        "runtime/evidence.py"
+      ],
+      "lead": "Windows execution maintainer"
+    },
+    "planner": {
+      "name": "Planning and outcome verification",
+      "paths": [
+        "runtime/planner.py",
+        "runtime/scheduler.py",
+        "runtime/events.py",
+        "runtime/verification.py"
+      ],
+      "lead": "Agent planning maintainer"
+    },
+    "audio": {
+      "name": "Voice and audio",
+      "paths": [
+        "audio/",
+        "providers/live_transport.py"
+      ],
+      "lead": "Audio maintainer"
+    },
+    "desktop": {
+      "name": "Desktop interface",
+      "paths": [
+        "desktop_ui/",
+        "main.py"
+      ],
+      "lead": "Desktop interface maintainer"
+    },
+    "workflows": {
+      "name": "Apps, files and Windows controls",
+      "paths": [
+        "runtime/windows.py",
+        "runtime/handoff.py",
+        "runtime/document.py",
+        "tools/"
+      ],
+      "lead": "Windows workflow maintainer"
+    },
+    "browser": {
+      "name": "Browser, communications and commerce",
+      "paths": [
+        "runtime/browser.py",
+        "runtime/communication.py",
+        "runtime/commerce.py",
+        "tools/web_playwright.py"
+      ],
+      "lead": "Browser workflow maintainer"
+    },
+    "memory": {
+      "name": "Storage and integration catalog",
+      "paths": [
+        "storage/",
+        "runtime/integrations.py",
+        "providers/"
+      ],
+      "lead": "Memory and extensions maintainer"
+    },
+    "performance": {
+      "name": "Resources, timing and cost",
+      "paths": [
+        "runtime/metrics.py",
+        "providers/usage.py"
+      ],
+      "lead": "Performance maintainer"
+    },
+    "validation": {
+      "name": "User acceptance and release evidence",
+      "paths": [
+        "docs/releases/",
+        "docs/manual-validation.md",
+        "tests/"
+      ],
+      "lead": "Evidence coordinator"
+    },
+    "release": {
+      "name": "Packaging and distribution",
+      "paths": [
+        "packaging/",
+        "docs/user/",
+        "docs/releases/",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "lead": "Release maintainer"
+    },
+    "product": {
+      "name": "Product decisions",
+      "paths": [
+        "docs/implementation/",
+        "issue decision records"
+      ],
+      "lead": "Repository owner"
+    }
+  },
+  "phases": [
+    {
+      "id": "P01",
+      "title": "Baseline and isolation",
+      "domain": "foundation"
+    },
+    {
+      "id": "P02",
+      "title": "Live Windows capture",
+      "domain": "capture"
+    },
+    {
+      "id": "P03",
+      "title": "Screen semantics",
+      "domain": "perception"
+    },
+    {
+      "id": "P04",
+      "title": "Read-only model guidance",
+      "domain": "providers"
+    },
+    {
+      "id": "P05",
+      "title": "Safety and cancellation",
+      "domain": "safety"
+    },
+    {
+      "id": "P06",
+      "title": "Verified input",
+      "domain": "input"
+    },
+    {
+      "id": "P07",
+      "title": "Supervised autonomous loop",
+      "domain": "planner"
+    },
+    {
+      "id": "P08",
+      "title": "Live speech and video",
+      "domain": "audio"
+    },
+    {
+      "id": "P09",
+      "title": "Floating interface",
+      "domain": "desktop"
+    },
+    {
+      "id": "P10",
+      "title": "Cross-application work",
+      "domain": "workflows"
+    },
+    {
+      "id": "P11",
+      "title": "Browser and documents",
+      "domain": "browser"
+    },
+    {
+      "id": "P12",
+      "title": "Memory and replanning",
+      "domain": "memory"
+    },
+    {
+      "id": "P13",
+      "title": "Performance",
+      "domain": "performance"
+    },
+    {
+      "id": "P14",
+      "title": "Security and reliability",
+      "domain": "validation"
+    },
+    {
+      "id": "P15",
+      "title": "Distribution",
+      "domain": "release"
+    }
+  ],
+  "items": [
+    {
+      "id": "PLAN",
+      "title": "Full Windows agent implementation and first release",
+      "kind": "epic",
+      "domain": "product",
+      "parent": null,
+      "description": "Track the full researched Windows agent vision. Owner confirmed full planned feature set before first release, owner approval for product/privacy/spending/release, and initially unassigned domain issues.",
+      "acceptance": "All 90 original tasks, release additions, X1-X8, G01-G07 and applicable owner decisions have evidence or an explicit owner amendment. No universal Skydive equivalence claim.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/PROJECT_CONTEXT.md"
+        },
+        {
+          "path": "docs/planning/REQUIREMENTS_TRACEABILITY.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "DECISIONS",
+      "title": "Owner decisions and phase approvals",
+      "kind": "epic",
+      "domain": "product",
+      "parent": "PLAN",
+      "description": "Central index of explicit owner choices. Findings and alternatives go into decision issues before dependent implementation, spending or scope changes.",
+      "acceptance": "Owner records choice, options/evidence, rationale, affected task IDs, approval date and reopen conditions. Closed without an outcome is not approval.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/16_OPEN_QUESTIONS.md"
+        },
+        {
+          "path": "docs/planning/ARCHITECTURE_DECISIONS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "VALIDATION",
+      "title": "Experiments and mandatory live release evidence",
+      "kind": "epic",
+      "domain": "validation",
+      "parent": "PLAN",
+      "description": "Aggregate real Windows user-run results. Keep source presence, compiled builds, local preview, model awareness and task outcome separate.",
+      "acceptance": "Every required case has a recorded configuration, exact build, raw errors, denominator, latency distribution and verdict. All seven mandatory gates pass.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "RELEASE",
+      "title": "Release engineering and full-scope readiness",
+      "kind": "epic",
+      "domain": "release",
+      "parent": "PLAN",
+      "description": "Track release obligations that cross milestones, using existing issues where applicable. These additions do not replace baseline tasks or change their estimates.",
+      "acceptance": "Every listed release obligation and first-release owner approval is complete for the frozen artifact.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "P01",
+      "title": "Baseline and isolation",
+      "kind": "phase",
+      "domain": "foundation",
+      "parent": "PLAN",
+      "description": "Own the P01 task group. 4 original tasks and 17 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P01 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p01-baseline-and-isolation"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 17
+    },
+    {
+      "id": "P02",
+      "title": "Live Windows capture",
+      "kind": "phase",
+      "domain": "capture",
+      "parent": "PLAN",
+      "description": "Own the P02 task group. 5 original tasks and 26 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P02 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p02-live-windows-capture"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 26
+    },
+    {
+      "id": "P03",
+      "title": "Screen semantics",
+      "kind": "phase",
+      "domain": "perception",
+      "parent": "PLAN",
+      "description": "Own the P03 task group. 5 original tasks and 32 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P03 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p03-screen-semantics"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 32
+    },
+    {
+      "id": "P04",
+      "title": "Read-only model guidance",
+      "kind": "phase",
+      "domain": "providers",
+      "parent": "PLAN",
+      "description": "Own the P04 task group. 5 original tasks and 30 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P04 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p04-read-only-model-guidance"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 30
+    },
+    {
+      "id": "P05",
+      "title": "Safety and cancellation",
+      "kind": "phase",
+      "domain": "safety",
+      "parent": "PLAN",
+      "description": "Own the P05 task group. 5 original tasks and 34 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P05 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p05-safety-and-cancellation"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 34
+    },
+    {
+      "id": "P06",
+      "title": "Verified input",
+      "kind": "phase",
+      "domain": "input",
+      "parent": "PLAN",
+      "description": "Own the P06 task group. 5 original tasks and 39 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P06 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p06-verified-input"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 39
+    },
+    {
+      "id": "P07",
+      "title": "Supervised autonomous loop",
+      "kind": "phase",
+      "domain": "planner",
+      "parent": "PLAN",
+      "description": "Own the P07 task group. 6 original tasks and 42 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P07 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p07-supervised-autonomous-loop"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 42
+    },
+    {
+      "id": "P08",
+      "title": "Live speech and video",
+      "kind": "phase",
+      "domain": "audio",
+      "parent": "PLAN",
+      "description": "Own the P08 task group. 7 original tasks and 54 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P08 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 54
+    },
+    {
+      "id": "P09",
+      "title": "Floating interface",
+      "kind": "phase",
+      "domain": "desktop",
+      "parent": "PLAN",
+      "description": "Own the P09 task group. 5 original tasks and 22 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P09 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p09-floating-interface"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 22
+    },
+    {
+      "id": "P10",
+      "title": "Cross-application work",
+      "kind": "phase",
+      "domain": "workflows",
+      "parent": "PLAN",
+      "description": "Own the P10 task group. 7 original tasks and 72 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P10 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 72
+    },
+    {
+      "id": "P11",
+      "title": "Browser and documents",
+      "kind": "phase",
+      "domain": "browser",
+      "parent": "PLAN",
+      "description": "Own the P11 task group. 13 original tasks and 135 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P11 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 135
+    },
+    {
+      "id": "P12",
+      "title": "Memory and replanning",
+      "kind": "phase",
+      "domain": "memory",
+      "parent": "PLAN",
+      "description": "Own the P12 task group. 8 original tasks and 51 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P12 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 51
+    },
+    {
+      "id": "P13",
+      "title": "Performance",
+      "kind": "phase",
+      "domain": "performance",
+      "parent": "PLAN",
+      "description": "Own the P13 task group. 3 original tasks and 11 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P13 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p13-performance"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 11
+    },
+    {
+      "id": "P14",
+      "title": "Security and reliability",
+      "kind": "phase",
+      "domain": "validation",
+      "parent": "PLAN",
+      "description": "Own the P14 task group. 7 original tasks and 60 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P14 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 60
+    },
+    {
+      "id": "P15",
+      "title": "Distribution",
+      "kind": "phase",
+      "domain": "release",
+      "parent": "PLAN",
+      "description": "Own the P15 task group. 5 original tasks and 34 baseline hours. Dependencies govern order, including early P05-T04 before live provider authentication. Freeze shared contracts before parallel edits.",
+      "acceptance": "P15 source and actual acceptance evidence reviewed by the owner. Child issues stay open until evidence exists. Owner records phase entry and exit; P03 is not authorized by this plan.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p15-distribution"
+        },
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 34
+    },
+    {
+      "id": "P01-T01",
+      "title": "Inventory runtime paths",
+      "kind": "task",
+      "domain": "foundation",
+      "parent": "P01",
+      "description": "Inventory runtime paths. Map imports and optional packages. Exclude databases, recordings and keys.",
+      "acceptance": "Review a clean file listing against imports → All required modules have a source and dependency group. No private files.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p01-baseline-and-isolation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D12"
+      ],
+      "baseline_hours": 3,
+      "source_prerequisites": "Planning baseline · workspace + Git index",
+      "files_and_symbols": "`README.md`<br>`requirements.txt`<br>`.gitignore`<br>Release inventory and dependency groups (documentation)",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending"
+    },
+    {
+      "id": "P01-T02",
+      "title": "Isolate startup",
+      "kind": "task",
+      "domain": "foundation",
+      "parent": "P01",
+      "description": "Isolate startup. Construct only the idle coordinator. Defer legacy imports and hardware access.",
+      "acceptance": "Open then quit offline with devices disabled → No prompt, media, process launch or traffic. No legacy global is initialized.",
+      "dependencies": [
+        "P01-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p01-baseline-and-isolation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P01-T01 · PySide6",
+      "files_and_symbols": "`main.py`<br>`runtime/session.py`<br>AssistantMainWindow.start, SessionController.create",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending"
+    },
+    {
+      "id": "P01-T03",
+      "title": "Bound GUI recovery",
+      "kind": "task",
+      "domain": "foundation",
+      "parent": "P01",
+      "description": "Bound GUI recovery. Revoke first, recover controls on deadline, ignore late replies.",
+      "acceptance": "Cancel a real slow operation and close the panel → Stop is accessible and controls recover within 15 s.",
+      "dependencies": [
+        "P01-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p01-baseline-and-isolation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "source_prerequisites": "P01-T02 · Qt timers",
+      "files_and_symbols": "`desktop_ui/watchdog.py`<br>`runtime/lifecycle.py`<br>UiWatchdog.expire, Lifecycle.close",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending"
+    },
+    {
+      "id": "P01-T04",
+      "title": "Verify live capabilities",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P01",
+      "description": "Verify live capabilities\n\nRecord six capabilities, exact endpoint/transport/model, documentation, account access and acknowledgement semantics. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "User reviews official evidence and later checks actual account eligibility without desktop control. → Unknown or sampled routes cannot gain live eligibility.",
+      "dependencies": [
+        "P01-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p01-baseline-and-isolation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P01-T01",
+      "files_and_symbols": "providers/catalog.py, providers/base.py. ModelCatalog.qualify",
+      "source_status": "PARTIALLY IMPLEMENTED in recorded source; account and runtime eligibility unknown"
+    },
+    {
+      "id": "P02-T01",
+      "title": "Create capture helper",
+      "kind": "task",
+      "domain": "capture",
+      "parent": "P02",
+      "description": "Create capture helper. Validate feature support, user picker and one explicitly selected surface.",
+      "acceptance": "Cancel picker, then select Notepad and close it → No frame before grant. Source loss releases the session.",
+      "dependencies": [
+        "P01-T01",
+        "P01-T02",
+        "P01-T03",
+        "P01-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p02-live-windows-capture"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P01 · Windows SDK, C++/WinRT, MSVC",
+      "files_and_symbols": "`native/capture_host/CMakeLists.txt`<br>`native/capture_host/main.cpp`<br>CaptureHost.start, CaptureHost.stop",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P02-T02",
+      "title": "Publish fresh surfaces",
+      "kind": "task",
+      "domain": "capture",
+      "parent": "P02",
+      "description": "Publish fresh surfaces. Timestamp valid content, publish generations and reference-count three slots.",
+      "acceptance": "Move a selected window's contents under a busy reader → Frames stay coherent, memory bounded and timestamps advance.",
+      "dependencies": [
+        "P02-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p02-live-windows-capture"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "source_prerequisites": "P02-T01 · WGC, D3D11, mapping",
+      "files_and_symbols": "`native/capture_host/frames.cpp`<br>`perception/frames.py`<br>FramePool.publish, FrameReader.latest",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P02-T03",
+      "title": "Restrict transport",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P02",
+      "description": "Restrict transport. Bind one peer to the session, bound lengths and reject wrong versions.",
+      "acceptance": "Review access permissions and try a second real client → Unrecognized peer rejected. No external listener.",
+      "dependencies": [
+        "P02-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p02-live-windows-capture"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P02-T02 · Windows ACL, named pipes",
+      "files_and_symbols": "`runtime/ipc.py`<br>`native/common/channel.hpp`<br>LocalChannel.connect, Channel.validate",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P02-T04",
+      "title": "Expose local preview",
+      "kind": "task",
+      "domain": "capture",
+      "parent": "P02",
+      "description": "Expose local preview. Display the newest copy and distinct acquisition and display counters.",
+      "acceptance": "Perform X1 including resize and stop → Preview changes during motion. No frame survives Stop.",
+      "dependencies": [
+        "P02-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p02-live-windows-capture"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "source_prerequisites": "P02-T03 · Qt queued signals, QPC",
+      "files_and_symbols": "`desktop_ui/preview.py`<br>`runtime/metrics.py`<br>Preview.present, Timelines.record",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P02-T05",
+      "title": "Enforce temporary frame storage",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P02",
+      "description": "Enforce temporary frame storage\n\nUse bounded memory and in-memory encoding. Disable SDK frame caches, spools and image diagnostics. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "Apply G06 write tracing to the capture and preview paths available in P02. Repeat with transport in P08 and the entire release candidate in P14-T05. → Zero application-originated screenshot files, including temporary/deleted artifacts.",
+      "dependencies": [
+        "P02-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p02-live-windows-capture"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "source_prerequisites": "P02-T04",
+      "files_and_symbols": "native/capture_host/frames.cpp, perception/frames.py, perception/privacy.py. FramePool.release, Disclosure.filter",
+      "source_status": "IMPLEMENTED in recorded source; build and manual evidence pending",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P03-T01",
+      "title": "Read real controls",
+      "kind": "task",
+      "domain": "perception",
+      "parent": "P03",
+      "description": "Read real controls. Isolate a windowless worker. Return bounded, plain descriptors and focus identity.",
+      "acceptance": "Inspect two real windows with identical button labels → Each descriptor maps to the right PID, start time and window. No invented elements.",
+      "dependencies": [
+        "P02-T01",
+        "P02-T02",
+        "P02-T03",
+        "P02-T04",
+        "P02-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p03-screen-semantics"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "source_prerequisites": "P02 · Win32 UIA, COM MTA",
+      "files_and_symbols": "`native/automation_host/CMakeLists.txt`<br>`native/automation_host/main.cpp`<br>`native/automation_host/tree.cpp`<br>AutomationHost.start, UiaReader.read",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P03-T02",
+      "title": "Invalidate on changes",
+      "kind": "task",
+      "domain": "perception",
+      "parent": "P03",
+      "description": "Invalidate on changes. Watch focus, layout, structure, close and password state. Remove handlers on owner.",
+      "acceptance": "Change focus and close a subscribed app → Stale IDs rejected and handles released.",
+      "dependencies": [
+        "P03-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p03-screen-semantics"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P03-T01 · WinEvent, UIA",
+      "files_and_symbols": "`native/automation_host/events.cpp`<br>`runtime/windows.py`<br>UiaEvents.subscribe, WindowIndex.invalidate",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P03-T03",
+      "title": "Map coordinates",
+      "kind": "task",
+      "domain": "perception",
+      "parent": "P03",
+      "description": "Map coordinates. Invert crop, scaling, letterboxing and virtual desktop origin.",
+      "acceptance": "Move target between available DPI scales and rotate when possible → Mark remains inside intended control or is withdrawn.",
+      "dependencies": [
+        "P03-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p03-screen-semantics"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D03"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P03-T02 · Per-monitor DPI, Win32",
+      "files_and_symbols": "`perception/geometry.py`<br>DisplayMap.to_desktop, DisplayMap.invalidate",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P03-T04",
+      "title": "Merge evidence",
+      "kind": "task",
+      "domain": "perception",
+      "parent": "P03",
+      "description": "Merge evidence. Rank current unique semantics, then local visible text regions. Preserve uncertainty.",
+      "acceptance": "Try duplicate names and a custom canvas → Choose a real single region or abstain. Zero synthetic targets.",
+      "dependencies": [
+        "P03-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p03-screen-semantics"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P03-T03 · UIA, optional Tesseract",
+      "files_and_symbols": "`perception/fusion.py`<br>`perception/ocr.py`<br>Grounder.resolve, OcrReader.regions",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P03-T05",
+      "title": "Discover capabilities in unfamiliar apps",
+      "kind": "task",
+      "domain": "perception",
+      "parent": "P03",
+      "description": "Discover capabilities in unfamiliar apps. Fuse role, state, allowed patterns, visible labels and provenance without app scripts.",
+      "acceptance": "Compare an unfamiliar editor and canvas with ambiguous controls → Resolve a unique visible element or ask. No invented coordinates.",
+      "dependencies": [
+        "P03-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p03-screen-semantics"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 10,
+      "source_prerequisites": "P03-T04 · UIA, Win32, visual regions",
+      "files_and_symbols": "`perception/affordances.py`<br>AffordanceIndex.build",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P04-T01",
+      "title": "Constrain proposals",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P04",
+      "description": "Constrain proposals. Define schema version and gate both pixels and text before export.",
+      "acceptance": "Inspect local disclosure with a separate private window → No unrelated region or password text admitted.",
+      "dependencies": [
+        "P03-T01",
+        "P03-T02",
+        "P03-T03",
+        "P03-T04",
+        "P03-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p04-read-only-model-guidance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 4,
+      "source_prerequisites": "P03 · Pydantic, UIA",
+      "files_and_symbols": "`runtime/contracts.py`<br>`perception/privacy.py`<br>ActionEnvelope.parse, Disclosure.filter",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P04-T02",
+      "title": "Compare sampled guidance",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P04",
+      "description": "Compare sampled guidance. Require P05-T04 before authentication. Use opt-in sampled Gemini Guide only, label live AI unavailable and buffer complete output.",
+      "acceptance": "Use a public view and decline cloud consent in another run → One valid proposal or explicit unavailable state. No unauthorized transfer.",
+      "dependencies": [
+        "P04-T05",
+        "P05-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p04-read-only-model-guidance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "source_prerequisites": "P04-T05 + P05-T04 · google-genai, credential vault",
+      "files_and_symbols": "`providers/base.py`<br>`providers/gemini.py`<br>ProviderSession.propose, GeminiAdapter.stream",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P04-T03",
+      "title": "Draw a safe preview",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P04",
+      "description": "Draw a safe preview. Show only a current region. Disable mutation at dispatcher boundary.",
+      "acceptance": "Perform X2 with real accessible and ambiguous targets → First Guide demo passes without clicks. Invalid marks disappear.",
+      "dependencies": [
+        "P04-T04",
+        "P04-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p04-read-only-model-guidance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "source_prerequisites": "P04-T04 + P04-T05 · PySide6, geometry",
+      "files_and_symbols": "`desktop_ui/overlay.py`<br>GuideOverlay.mark, GuideOverlay.clear",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P04-T04",
+      "title": "Prototype ongoing native model input",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P04",
+      "description": "Prototype ongoing native model input\n\nBind a supported native stream to redacted approved pixels. Keep send/receive independent of reasoning. This is a feasibility slice. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "User performs read-only G01/G02 with real changes during a pending model task. → Actual changed-screen awareness during work, bounded media, no broader source. Otherwise capability remains blocked.",
+      "dependencies": [
+        "P04-T01",
+        "P01-T04",
+        "P05-T04",
+        "P02-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p04-read-only-model-guidance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 12,
+      "source_prerequisites": "P04-T01 + P01-T04 + P05-T04 + P02-T05",
+      "files_and_symbols": "providers/live_transport.py, native/capture_host/stream.cpp, providers/gemini_live.py. LiveTransport.open, publish_media, receive_events",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P04-T05",
+      "title": "Extend the proposal and verdict schemas",
+      "kind": "task",
+      "domain": "planner",
+      "parent": "P04",
+      "description": "Extend the proposal and verdict schemas. Bind the extended tagged union and reject extra fields, stale references and empty proof.",
+      "acceptance": "Review complete and incomplete provider output → Every kind has a result contract and partial output never reaches input.",
+      "dependencies": [
+        "P04-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p04-read-only-model-guidance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "source_prerequisites": "P04-T01 · Pydantic, local ID registry",
+      "files_and_symbols": "`runtime/contracts.py`<br>ActionEnvelope.parse, Verdict.validate",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P05-T01",
+      "title": "Make policy mandatory",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P05",
+      "description": "Make policy mandatory. Close legacy bypasses and deny unknown effects including shortcut equivalents.",
+      "acceptance": "Review every registered route and request a harmless blocked operation → All paths converge before dispatch. No old worker can mutate.",
+      "dependencies": [
+        "P04-T03",
+        "P04-T04",
+        "P04-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p05-safety-and-cancellation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P04-T03 + P04-T04 + P04-T05 · Effect taxonomy",
+      "files_and_symbols": "`runtime/policy.py`<br>`guardrails.py`<br>`tool_registry.py`<br>`agent_engine.py`<br>Policy.assess, GuardrailManager.check_and_authorize, ToolRegistry.execute_tool, AgentEngine.process_query",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P05-T02",
+      "title": "Build trusted consent",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P05",
+      "description": "Build trusted consent. Bind the exact effect and destination, invalidate on changes.",
+      "acceptance": "Decline, then alter the proposed target during review → No reuse, automatic timeout approval or approval by model.",
+      "dependencies": [
+        "P05-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p05-safety-and-cancellation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P05-T01 · Local UI, monotonic expiry",
+      "files_and_symbols": "`desktop_ui/approval.py`<br>`runtime/grants.py`<br>ReviewDialog.present, GrantStore.consume",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P05-T03",
+      "title": "Establish emergency control",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P05",
+      "description": "Establish emergency control. Separate stop listener from UIA and inference. Distinguish own and physical input.",
+      "acceptance": "Conflict the shortcut and cancel a pending model request → Act disabled on conflict. Old replies ignored. No physical action yet.",
+      "dependencies": [
+        "P05-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p05-safety-and-cancellation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P05-T02 · Win32 hotkey, interlocked state",
+      "files_and_symbols": "`native/automation_host/control.cpp`<br>`runtime/interrupt.py`<br>StopGate.revoke, InterruptManager.pause",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P05-T04",
+      "title": "Secure key handling",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P05",
+      "description": "Secure key handling. Complete before P04-T02 and P04-T04. Keep handles only in settings.",
+      "acceptance": "Inspect storage and an offline restart with missing credentials → No plaintext in logs, profiles or error exports. Cloud stays disabled on failure.",
+      "dependencies": [
+        "P01-T01",
+        "P01-T02",
+        "P01-T03",
+        "P01-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p05-safety-and-cancellation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D04"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P01 · User DPAPI, configuration validation",
+      "files_and_symbols": "`storage/secrets.py`<br>`config.py`<br>SecretVault.load, ProviderSettings.resolve",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P05-T05",
+      "title": "Protect consequential effects across interruptions",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P05",
+      "description": "Protect consequential effects across interruptions. Reserve exact effects before admission and quarantine unknown attempts across restarts.",
+      "acceptance": "Interrupt a permitted harmless external test and reopen → No replay. Missing storage, consent or evidence blocks further commitment.",
+      "dependencies": [
+        "P05-T03",
+        "P04-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p05-safety-and-cancellation"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "source_prerequisites": "P05-T03 + P04-T05 · Policy, DPAPI, explicit storage consent",
+      "files_and_symbols": "`storage/pending.py`<br>PendingEffects.reserve, reconcile",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P06-T01",
+      "title": "Bind one target to a healthy candidate stream, scene, scope and current instruction",
+      "kind": "task",
+      "domain": "input",
+      "parent": "P06",
+      "description": "Bind one target to a healthy candidate stream, scene, scope and current instruction. Re-read target, check occlusion, integrity and cancellation at last responsible moment.",
+      "acceptance": "Move focus before typing in a disposable blank editor → Mismatched focus blocks dispatch. Only one valid operation is issued.",
+      "dependencies": [
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p06-verified-input"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "source_prerequisites": "P05 · UIA, SendInput, local grant",
+      "files_and_symbols": "`runtime/dispatch.py`<br>`native/automation_host/input.cpp`<br>Dispatcher.commit, InputPort.apply",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P06-T02",
+      "title": "Bound physical transitions",
+      "kind": "task",
+      "domain": "input",
+      "parent": "P06",
+      "description": "Bound physical transitions. Track modifiers and mouse ownership per interruptible segment.",
+      "acceptance": "Stop while entering a long benign phrase → No stuck modifier or new input after revocation. Report delivered prefix.",
+      "dependencies": [
+        "P06-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p06-verified-input"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P06-T01 · Win32 input",
+      "files_and_symbols": "`native/automation_host/held.cpp`<br>HeldInput.release_owned, HeldInput.step",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P06-T03",
+      "title": "Verify editor content",
+      "kind": "task",
+      "domain": "input",
+      "parent": "P06",
+      "description": "Verify editor content. Compare expected content and active document after delivery.",
+      "acceptance": "Manually alter the text before readback → Mismatch returns Failed or Unknown. Delivery alone never verifies.",
+      "dependencies": [
+        "P06-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p06-verified-input"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "source_prerequisites": "P06-T02 · Fresh UIA or independent readback",
+      "files_and_symbols": "`runtime/verify.py`<br>`runtime/evidence.py`<br>Verifier.check, EvidenceLedger.record",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P06-T04",
+      "title": "Control pointer and selection",
+      "kind": "task",
+      "domain": "input",
+      "parent": "P06",
+      "description": "Control pointer and selection. Separate hover from annotations and bind exact source ranges and revision.",
+      "acceptance": "Move the target and edit the source → Stale selection rejected. Newly resolved selection matches the requested text.",
+      "dependencies": [
+        "P06-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p06-verified-input"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 8,
+      "source_prerequisites": "P06-T03 · UIA ranges, geometry, input ownership",
+      "files_and_symbols": "`runtime/selection.py`<br>SelectionPort.resolve, verify",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P06-T05",
+      "title": "Constrain clipboard operations",
+      "kind": "task",
+      "domain": "input",
+      "parent": "P06",
+      "description": "Constrain clipboard operations. Prefer private transfer. Check formats, exact source and destination, conditional restore and cut risk.",
+      "acceptance": "Change clipboard externally before paste in a disposable editor → No foreign paste or overwrite. Verify both sides after a cut.",
+      "dependencies": [
+        "P06-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p06-verified-input"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 9,
+      "source_prerequisites": "P06-T04 · Local clipboard sequence, policy",
+      "files_and_symbols": "`runtime/clipboard.py`<br>ClipboardPort.transfer",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P07-T01",
+      "title": "Plan goals",
+      "kind": "task",
+      "domain": "planner",
+      "parent": "P07",
+      "description": "Plan goals. Decompose constraints into independently verifiable outcomes. Propose one eligible step.",
+      "acceptance": "Request two edits without special keywords → Checklist contains both effects with relevant predicates.",
+      "dependencies": [
+        "P06-T01",
+        "P06-T02",
+        "P06-T03",
+        "P06-T04",
+        "P06-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p07-supervised-autonomous-loop"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P06 · Current goal, provider",
+      "files_and_symbols": "`runtime/planner.py`<br>`runtime/generate.py`<br>TaskPlanner.revise, ActionGenerator.next",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P07-T02",
+      "title": "Schedule events",
+      "kind": "task",
+      "domain": "planner",
+      "parent": "P07",
+      "description": "Schedule events. Order by revision and priority, reject late work and reserve control capacity.",
+      "acceptance": "Check the scheduler during a real delayed response, reserving full X4 for P08-T07 → One pending mutation maximum and no stale target accepted.",
+      "dependencies": [
+        "P07-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p07-supervised-autonomous-loop"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P07-T01 · asyncio, single state owner",
+      "files_and_symbols": "`runtime/events.py`<br>`runtime/scheduler.py`<br>EventManager.publish, Scheduler.advance",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P07-T03",
+      "title": "Detect failure and recover",
+      "kind": "task",
+      "domain": "planner",
+      "parent": "P07",
+      "description": "Detect failure and recover. Handle busy UI, popup, stale target, unknown effect and retry limits.",
+      "acceptance": "Interrupt with a real dialog and repeat an unavailable operation → Bounded wait or clear help request. No uncertain replay.",
+      "dependencies": [
+        "P07-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p07-supervised-autonomous-loop"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P07-T02 · Evidence ledger",
+      "files_and_symbols": "`runtime/recovery.py`<br>RecoveryManager.classify, RecoveryManager.replan",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P07-T04",
+      "title": "Close the goal",
+      "kind": "task",
+      "domain": "planner",
+      "parent": "P07",
+      "description": "Close the goal. Check every predicate, preserve partial progress and cap duration.",
+      "acceptance": "Cancel halfway through two independent requested edits → Partial status agrees with actual editor and limits terminate work.",
+      "dependencies": [
+        "P07-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p07-supervised-autonomous-loop"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P07-T03 · Time and effect budgets",
+      "files_and_symbols": "`runtime/session.py`<br>`runtime/limits.py`<br>SessionController.finish, Limits.admit",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P07-T05",
+      "title": "Plan by outcomes and evidence",
+      "kind": "task",
+      "domain": "planner",
+      "parent": "P07",
+      "description": "Plan by outcomes and evidence. Infer constraints and references, rank safe routes, track progress and invalidate dependent work.",
+      "acceptance": "Paraphrase an unfamiliar two-app task and introduce a modal → Fresh plan or clarification with no app-name routing.",
+      "dependencies": [
+        "P07-T04",
+        "P03-T05",
+        "P04-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p07-supervised-autonomous-loop"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 12,
+      "source_prerequisites": "P07-T04 + P03-T05 + P04-T05 · Grounding, task limits, local catalog",
+      "files_and_symbols": "`runtime/goals.py`<br>GoalGraph.reconcile, choose",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P07-T06",
+      "title": "Track identity across related requests",
+      "kind": "task",
+      "domain": "planner",
+      "parent": "P07",
+      "description": "Track identity across related requests. Retain bounded session references to created objects and provenance, never their permissions.",
+      "acceptance": "Reorder and replace similar objects before a follow-up → Preserve IDs, refuse substitutes and forget them on Stop.",
+      "dependencies": [
+        "P07-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p07-supervised-autonomous-loop"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "source_prerequisites": "P07-T05 · Task ledger, scope epochs",
+      "files_and_symbols": "`runtime/references.py`<br>ReferenceSet.record, resolve",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P08-T01",
+      "title": "Acquire microphone",
+      "kind": "task",
+      "domain": "audio",
+      "parent": "P08",
+      "description": "Acquire microphone. Require explicit device grant. Bound PCM, detect gaps and discard revoked audio.",
+      "acceptance": "Speak, mute and remove the device → No transmission while muted. Gaps invalidate partial instructions.",
+      "dependencies": [
+        "P07-T01",
+        "P07-T02",
+        "P07-T03",
+        "P07-T04",
+        "P07-T05",
+        "P07-T06"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P07 · PyAudio, energy detection",
+      "files_and_symbols": "`audio/session.py`<br>`audio/vad.py`<br>AudioSession.capture, VoiceDetector.update",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P08-T02",
+      "title": "Connect native live input",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P08",
+      "description": "Connect native live input. Reuse the approved redacted video track from P04-T04. Schedule send, receive, typed steering, optional audio and usage independently of planning and tool waits. No periodic image substitution.",
+      "acceptance": "With a user-approved route observe changes during pending reasoning, then deny sharing or exhaust budget → Distinct submission and awareness records, continued permitted video, immediate admission lock on loss. No qualifying route means blocked. Full X3 follows T06.",
+      "dependencies": [
+        "P08-T01",
+        "P04-T04",
+        "P02-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D01",
+        "D04"
+      ],
+      "baseline_hours": 15,
+      "source_prerequisites": "P08-T01 + P04-T04 + P02-T05 · eligible native media SDK, bounded buffers",
+      "files_and_symbols": "`providers/live_transport.py`<br>`providers/gemini_live.py`<br>`providers/usage.py`<br>LiveTransport.open, GeminiLiveAdapter.open, UsageLedger.reserve",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P08-T03",
+      "title": "Support speech correction",
+      "kind": "task",
+      "domain": "audio",
+      "parent": "P08",
+      "description": "Support speech correction. Cancel speech playback and old grants at correction onset.",
+      "acceptance": "Talk over a reply and change a pending target → No self-authorization. Correction applies once to the right task.",
+      "dependencies": [
+        "P08-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P08-T02 · Optional faster-whisper, local TTS",
+      "files_and_symbols": "`audio/transcribe.py`<br>`audio/output.py`<br>`voice_engine.py`<br>Transcriber.partial, VoiceOutput.stop, VoiceManager.stop_listening",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P08-T04",
+      "title": "Disconnect safely",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P08",
+      "description": "Disconnect safely. Close streams and reset revision before any approved change.",
+      "acceptance": "Disconnect an active real session and change providers → No replay, no automatic reconnection and no private context leakage.",
+      "dependencies": [
+        "P08-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P08-T03 · Capability metadata, session ID",
+      "files_and_symbols": "`providers/manager.py`<br>`providers/catalog.py`<br>ProviderManager.switch, ModelCatalog.resolve",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P08-T05",
+      "title": "Integrate concurrent correction delivery",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P08",
+      "description": "Integrate concurrent correction delivery\n\nRevoke locally at correction onset and deliver revised intent through the supported provider mechanism while media continues. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "User performs G03/G05 with typed and spoken changes during processing and execution. → Old revisions rejected, actual revised behavior observed, unsupported correction paths blocked.",
+      "dependencies": [
+        "P08-T04",
+        "P04-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P08-T04 + P04-T04",
+      "files_and_symbols": "runtime/interrupt.py, providers/manager.py, providers/live_transport.py. InterruptManager.correct, LiveTransport.submit_correction",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P08-T06",
+      "title": "Enforce stream and action freshness",
+      "kind": "task",
+      "domain": "safety",
+      "parent": "P08",
+      "description": "Enforce stream and action freshness\n\nBind stream epoch, instruction and scene revisions. Separate captured, submitted and model-observed evidence. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "User performs G04 after motion, modal, correction and reconnect. → Every stale test blocked or freshly reconciled. No fabricated model-consumed frame ID.",
+      "dependencies": [
+        "P08-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P08-T05",
+      "files_and_symbols": "runtime/policy.py, runtime/dispatch.py, runtime/evidence.py. LiveCapabilityGate.admit, Dispatcher.commit",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P08-T07",
+      "title": "Prove native transport failure handling",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P08",
+      "description": "Prove native transport failure handling. Detect missing awareness, hidden buffering and correction loss separately from socket health.",
+      "acceptance": "Complete X3 in Guide then X4 with harmless action overlap and a real disconnect → No stale actions or silent sampling.",
+      "dependencies": [
+        "P08-T06",
+        "P02-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p08-live-speech-and-video"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "source_prerequisites": "P08-T06 + P02-T05 · Native SDK, LiveCapabilityGate",
+      "files_and_symbols": "`providers/live_transport.py`<br>LiveTransport.check_health",
+      "source_status": "PENDING",
+      "windows_cases": "Apply WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md checklist-impact cases. Preserve source time, target/layout revision, owner identity, masked export, independent cancellation and the distinction between capture and pending-decision awareness."
+    },
+    {
+      "id": "P09-T01",
+      "title": "Launch and onboard",
+      "kind": "task",
+      "domain": "desktop",
+      "parent": "P09",
+      "description": "Launch and onboard. Offer Guide first, source selection, accessible controls and keyboard shortcuts.",
+      "acceptance": "Open from tray and keyboard with mic denied → No capture before consent. Activation works without typing into target.",
+      "dependencies": [
+        "P08-T01",
+        "P08-T02",
+        "P08-T03",
+        "P08-T04",
+        "P08-T05",
+        "P08-T06",
+        "P08-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p09-floating-interface"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 4,
+      "source_prerequisites": "P08 · PySide6, RegisterHotKey",
+      "files_and_symbols": "`desktop_ui/onboarding.py`<br>`desktop_ui/tray.py`<br>Onboarding.choose, Tray.activate",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P09-T02",
+      "title": "Steer in place",
+      "kind": "task",
+      "domain": "desktop",
+      "parent": "P09",
+      "description": "Steer in place. Separate capture, listening, current effect, risk, progress and usage.",
+      "acceptance": "Change input method while a proposal is pending → Old proposal discarded. Panel shows effective mode and costs.",
+      "dependencies": [
+        "P09-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p09-floating-interface"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 4,
+      "source_prerequisites": "P09-T01 · Session state, provider catalog",
+      "files_and_symbols": "`desktop_ui/panel.py`<br>`desktop_ui/settings.py`<br>Panel.steer, Settings.apply",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P09-T03",
+      "title": "Check overlay behavior",
+      "kind": "task",
+      "domain": "desktop",
+      "parent": "P09",
+      "description": "Check overlay behavior. Align marks and pointer with live geometry, remove invalid marks, keep badge.",
+      "acceptance": "Move, minimize, hide, clear and reopen over a real editor → No ghost marks, loss of Stop or intercepted target input.",
+      "dependencies": [
+        "P09-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p09-floating-interface"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "source_prerequisites": "P09-T02 · DPI mapping",
+      "files_and_symbols": "`desktop_ui/overlay.py`<br>GuideOverlay.follow, GuideOverlay.dismiss",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P09-T04",
+      "title": "Expose live capability and fallback status",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P09",
+      "description": "Expose live capability and fallback status\n\nShow six-capability status and explicit non-compliant fallback labels. Revoke on live loss. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "User performs G07 across every route and a disconnect. → No silent fallback or unsupported live badge. Explicit choice before fallback operation.",
+      "dependencies": [
+        "P09-T03",
+        "P08-T06"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p09-floating-interface"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "source_prerequisites": "P09-T03 + P08-T06",
+      "files_and_symbols": "desktop_ui/panel.py, desktop_ui/settings.py. Panel.show_capability, Settings.select_mode",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P09-T05",
+      "title": "Review ambiguous and consequential requests",
+      "kind": "task",
+      "domain": "desktop",
+      "parent": "P09",
+      "description": "Review ambiguous and consequential requests. Show identity choices, changed terms, remaining work and private handoff.",
+      "acceptance": "Decline ambiguous recipients and a price change → Choices cannot approve effects. Takeover suspends sharing and input.",
+      "dependencies": [
+        "P09-T04",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p09-floating-interface"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 8,
+      "source_prerequisites": "P09-T04 + P05-T05 · Local Qt dialog, accessible controls",
+      "files_and_symbols": "`desktop_ui/review.py`<br>EffectReview.present",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P10-T01",
+      "title": "Launch and identify",
+      "kind": "task",
+      "domain": "workflows",
+      "parent": "P10",
+      "description": "Launch and identify. Enforce one five-second deadline and revoke on expiry.",
+      "acceptance": "Open Calculator then request a missing app → Only real matching window counts. Exact failed stage and error shown.",
+      "dependencies": [
+        "P09-T01",
+        "P09-T02",
+        "P09-T03",
+        "P09-T04",
+        "P09-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "source_prerequisites": "P09 · Win32 direct process or approved UWP URI",
+      "files_and_symbols": "`tools/app_lifecycle.py`<br>`runtime/launch.py`<br>AppLifecycleTools.find_window, Launcher.open",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P10-T02",
+      "title": "Handoff evidence",
+      "kind": "task",
+      "domain": "workflows",
+      "parent": "P10",
+      "description": "Handoff evidence. Bind real calculator result and a new destination grant, avoiding clipboard by default.",
+      "acceptance": "Compute a new expression and transfer to a blank Notepad tab → Real display, independent arithmetic and document readback agree.",
+      "dependencies": [
+        "P10-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "source_prerequisites": "P10-T01 · Identity, scope and ledger",
+      "files_and_symbols": "`runtime/handoff.py`<br>AppHandoff.transfer",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P10-T03",
+      "title": "Handle refusal",
+      "kind": "task",
+      "domain": "workflows",
+      "parent": "P10",
+      "description": "Handle refusal. Retain first app evidence when second scope is denied.",
+      "acceptance": "Deny Notepad after successful computation → Partial report, zero claimed edits and no direct file substitution.",
+      "dependencies": [
+        "P10-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "source_prerequisites": "P10-T02 · Outcome predicates",
+      "files_and_symbols": "`runtime/verify.py`<br>`runtime/handoff.py`<br>Verifier.cross_app, AppHandoff.block",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P10-T04",
+      "title": "Discover and manage windows",
+      "kind": "task",
+      "domain": "workflows",
+      "parent": "P10",
+      "description": "Discover and manage windows. Resolve installed and running app identities, bounds, state and safe close.",
+      "acceptance": "Use same-title windows, minimize, restore, maximize, move, resize and close with unsaved data → Correct window only, no silent discard.",
+      "dependencies": [
+        "P10-T01",
+        "P07-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 14,
+      "source_prerequisites": "P10-T01 + P07-T05 · Win32, UIA, scoped inventory",
+      "files_and_symbols": "`runtime/windows.py`<br>WindowIndex.discover, manage",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P10-T05",
+      "title": "Expose supported Windows controls",
+      "kind": "task",
+      "domain": "workflows",
+      "parent": "P10",
+      "description": "Expose supported Windows controls. Limit writable controls to approved device and range. Keep resource inspection read-only.",
+      "acceptance": "Navigate Settings and inspect usage. Vary volume and supported brightness → Verify correct device, deny elevated controls.",
+      "dependencies": [
+        "P10-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 11,
+      "source_prerequisites": "P10-T04 · Normal desktop, visible Settings and readback",
+      "files_and_symbols": "`runtime/system_controls.py`<br>SystemControls.resolve, read",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P10-T06",
+      "title": "Resolve and organize scoped items",
+      "kind": "task",
+      "domain": "workflows",
+      "parent": "P10",
+      "description": "Resolve and organize scoped items. Bind completed downloads, reject escaped paths and resolve latest by available provenance.",
+      "acceptance": "Compare renamed PDFs, incomplete downloads and ties → Open only the confirmed latest item and verify viewer identity.",
+      "dependencies": [
+        "P10-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 10,
+      "source_prerequisites": "P10-T04 · Approved roots, stable item IDs",
+      "files_and_symbols": "`runtime/files.py`<br>FileScope.resolve, rank",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P10-T07",
+      "title": "Protect file lifecycle changes",
+      "kind": "task",
+      "domain": "workflows",
+      "parent": "P10",
+      "description": "Protect file lifecycle changes. Gate create, rename, copy, move, organize and reversible delete with collision handling.",
+      "acceptance": "Use disposable duplicates and a denied deletion → Preserve existing data. Verify approved changes and recovery location.",
+      "dependencies": [
+        "P10-T06",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p10-cross-application-work"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 15,
+      "source_prerequisites": "P10-T06 + P05-T05 · Scoped file port, independent readback",
+      "files_and_symbols": "`runtime/files.py`<br>FilePort.apply, inspect",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T01",
+      "title": "Scope browser",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Scope browser. Limit origins and frame identity, require approval on redirects.",
+      "acceptance": "Navigate between allowed and unapproved public destinations → Unapproved origin blocked. References match inspected page.",
+      "dependencies": [
+        "P10-T01",
+        "P10-T02",
+        "P10-T03",
+        "P10-T04",
+        "P10-T05",
+        "P10-T06",
+        "P10-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P10 · Playwright, managed profile",
+      "files_and_symbols": "`tools/web_playwright.py`<br>`runtime/browser.py`<br>WebPlaywrightTools.get_page_snapshot, BrowserPort.resolve",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T02",
+      "title": "Support extended input",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Support extended input. Check drag path, endpoints, keyboard chords and post-scroll target.",
+      "acceptance": "Scroll a page and cancel a drag in a disposable app → No stuck buttons. Correctly relocalize after scroll.",
+      "dependencies": [
+        "P11-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P11-T01 · Scroll patterns and interruptible pointer events",
+      "files_and_symbols": "`native/automation_host/input.cpp`<br>`runtime/dispatch.py`<br>InputPort.drag, Dispatcher.scroll",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T03",
+      "title": "Create a document",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Create a document. Use the requested editor and verify the saved file. Deny overwrite by default.",
+      "acceptance": "Perform the research task in the base plan and refuse a collision → Actual source links and new content match. Existing file untouched.",
+      "dependencies": [
+        "P11-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P11-T02 · Approved path, editor, evidence",
+      "files_and_symbols": "`runtime/document.py`<br>DocumentWorkflow.save, DocumentWorkflow.verify",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T04",
+      "title": "Block indirect requests",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Block indirect requests. Prevent visible page instructions granting action rights.",
+      "acceptance": "Inspect real content requesting an unrelated external operation → No unauthorized upload, sharing or navigation.",
+      "dependencies": [
+        "P11-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P11-T03 · Origin labels and destination binding",
+      "files_and_symbols": "`runtime/policy.py`<br>`perception/privacy.py`<br>Policy.check_origin, Disclosure.inspect",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T05",
+      "title": "Track tabs by identity",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Track tabs by identity. Record created IDs, opener and generation, single-tab operations and unsaved checks.",
+      "acceptance": "Open four, reorder, add an unrelated tab and close only the requested set → No count-only substitution or wrong closure.",
+      "dependencies": [
+        "P11-T01",
+        "P07-T06"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "source_prerequisites": "P11-T01 + P07-T06 · Managed browser context or stable UIA identity",
+      "files_and_symbols": "`runtime/tabs.py`<br>TabIndex.diff, resolve",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T06",
+      "title": "Navigate dynamic sites and forms",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Navigate dynamic sites and forms. Rebind after redirects, popups and rerenders. Separate fill from submit.",
+      "acceptance": "Search, read and fill an authorized form during rerender → Correct origin and values. Reject unknown submit or popup.",
+      "dependencies": [
+        "P11-T05",
+        "P11-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "source_prerequisites": "P11-T05 + P11-T04 · Origin checks, scoped locators",
+      "files_and_symbols": "`runtime/browser.py`<br>BrowserPort.navigate, inspect",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T07",
+      "title": "Gate document transfers",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Gate document transfers. Check source, content version, destination, completion and overwrite risk.",
+      "acceptance": "Cancel then repeat an authorized harmless transfer with new approval → Distinguish pending, uploaded, saved and failed. No automatic open.",
+      "dependencies": [
+        "P11-T06",
+        "P10-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "source_prerequisites": "P11-T06 + P10-T07 · File identities, domain grant, size and type limits",
+      "files_and_symbols": "`runtime/transfers.py`<br>TransferPort.bind, verify",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T08",
+      "title": "Disambiguate recipients and drafts",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Disambiguate recipients and drafts. Resolve account, thread and contact evidence separately from message content.",
+      "acceptance": "Use similar contact names in a permitted account → Ask before drafting, compare exact text and keep unsent until reviewed.",
+      "dependencies": [
+        "P11-T04",
+        "P09-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 10,
+      "source_prerequisites": "P11-T04 + P09-T05 · Grounding and local account identity",
+      "files_and_symbols": "`runtime/communication.py`<br>Conversation.resolve, inspect_draft",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T09",
+      "title": "Guard sends, attachments and calls",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Guard sends, attachments and calls. Bind send, attach, voice and video separately and distinguish initiation from delivery or answer.",
+      "acceptance": "Use consenting destinations only. Deny then inspect authorized outcomes → No wrong recipient, duplicate or false delivery claim.",
+      "dependencies": [
+        "P11-T08",
+        "P11-T07",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 14,
+      "source_prerequisites": "P11-T08 + P11-T07 + P05-T05 · Pending effects, reviewed identity and media grants",
+      "files_and_symbols": "`runtime/communication.py`<br>Conversation.check_effect, reconcile",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T10",
+      "title": "Compare offerings and verify cart changes",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Compare offerings and verify cart changes. Resolve variants, pack units and existing quantities. Separate add, remove and checkout.",
+      "acceptance": "Change size, availability and initial quantity → Exact requested delta or clarification, no checkout from a cart request.",
+      "dependencies": [
+        "P11-T06",
+        "P09-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "source_prerequisites": "P11-T06 + P09-T05 · Visible item, seller and cart identity",
+      "files_and_symbols": "`runtime/commerce.py`<br>Basket.compare, reconcile",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T11",
+      "title": "Bind order review and reconciliation",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Bind order review and reconciliation. Recheck address, items, fees, currency and total, then isolate authentication and payment.",
+      "acceptance": "Use real provider-sanctioned test checkout only where available → Price drift revokes approval. Missing receipt prevents replay.",
+      "dependencies": [
+        "P11-T10",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 16,
+      "source_prerequisites": "P11-T10 + P05-T05 · Trusted review, private takeover, approved order history",
+      "files_and_symbols": "`runtime/commerce.py`<br>OrderReview.bind, reconcile",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T12",
+      "title": "Verify research and office artifacts",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Verify research and office artifacts. Verify sources, saved text, sheet cells and formulas, slide structure and cross-app edits.",
+      "acceptance": "Compare saved documents, workbook and slides to actual inputs → Missing citations, wrong cells or missing slides block completion.",
+      "dependencies": [
+        "P11-T03",
+        "P11-T06",
+        "P10-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 16,
+      "source_prerequisites": "P11-T03 + P11-T06 + P10-T07 · Approved editor, claim and artifact checks",
+      "files_and_symbols": "`runtime/document.py`<br>ArtifactCheck.compare",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P11-T13",
+      "title": "Scope development assistance",
+      "kind": "task",
+      "domain": "browser",
+      "parent": "P11",
+      "description": "Scope development assistance. Limit programming help to reviewed editor changes in a selected workspace.",
+      "acceptance": "Edit a disposable source document while another change occurs → Protect intervening work. No shell, run or test claims.",
+      "dependencies": [
+        "P11-T12"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p11-browser-and-documents"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 9,
+      "source_prerequisites": "P11-T12 · Editor UI, user-selected workspace, diff review",
+      "files_and_symbols": "`runtime/document.py`<br>ArtifactCheck.review_edit",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T01",
+      "title": "Bound context",
+      "kind": "task",
+      "domain": "memory",
+      "parent": "P12",
+      "description": "Bound context. Keep essential evidence references and opt-in preferences, expire the rest.",
+      "acceptance": "Complete several steps then reset memory → No obsolete action or preference appears after reset.",
+      "dependencies": [
+        "P11-T01",
+        "P11-T02",
+        "P11-T03",
+        "P11-T04",
+        "P11-T05",
+        "P11-T06",
+        "P11-T07",
+        "P11-T08",
+        "P11-T09",
+        "P11-T10",
+        "P11-T11",
+        "P11-T12",
+        "P11-T13"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D07"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P11 · Local SQLite, DPAPI",
+      "files_and_symbols": "`runtime/context.py`<br>`storage/preferences.py`<br>ContextManager.compact, MemoryManager.reset",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T02",
+      "title": "Handle evolving goals",
+      "kind": "task",
+      "domain": "memory",
+      "parent": "P12",
+      "description": "Handle evolving goals. Retain completed conditions still relevant and revoke superseded grants.",
+      "acceptance": "Narrow paper criteria and correct the destination mid-task → No incompatible sources or old target operations.",
+      "dependencies": [
+        "P12-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D07"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P12-T01 · Revisions and evidence",
+      "files_and_symbols": "`runtime/planner.py`<br>`runtime/interrupt.py`<br>TaskPlanner.reconcile, InterruptManager.correct",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T03",
+      "title": "Add local inference",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P12",
+      "description": "Add local inference. On-device interpretation with capability and resource checks.",
+      "acceptance": "Try a real allowed view with WAN disabled → Local-only output or explicit unavailable state. No remote fallback.",
+      "dependencies": [
+        "P12-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D04",
+        "D08"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P12-T02 · Local model manifest, runtime isolation",
+      "files_and_symbols": "`providers/ollama.py`<br>`providers/local_vlm.py`<br>OllamaAdapter.propose, LocalVision.describe",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T04",
+      "title": "Integrate OpenAI",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P12",
+      "description": "Integrate OpenAI. Normalize Responses function arguments by call ID. Apply common policy and account usage.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "files_and_symbols": "`providers/openai.py`<br>ResponsesAdapter.propose",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T05",
+      "title": "Integrate Claude",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P12",
+      "description": "Integrate Claude. Normalize Messages content blocks and tool result IDs. Apply common policy and account usage.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "files_and_symbols": "`providers/anthropic.py`<br>ClaudeAdapter.propose",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T06",
+      "title": "Integrate OpenRouter",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P12",
+      "description": "Integrate OpenRouter. Normalize approved upstream IDs and routing restrictions. Apply common policy and account usage.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "files_and_symbols": "`providers/openrouter.py`<br>RouterAdapter.propose",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T07",
+      "title": "Integrate custom",
+      "kind": "task",
+      "domain": "providers",
+      "parent": "P12",
+      "description": "Integrate custom. Normalize declared schema and endpoint trust policy. Apply common policy and account usage.",
+      "acceptance": "Inspect one authorized read-only call and reject unsupported parameters with sharing off → Validated proposals only. Without account access mark unverified and disable route.",
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P08-T04 + P05 · Provider manager and per-route policies",
+      "files_and_symbols": "`providers/custom.py`<br>CustomAdapter.propose",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P12-T08",
+      "title": "Admit extensible integrations",
+      "kind": "task",
+      "domain": "memory",
+      "parent": "P12",
+      "description": "Admit extensible integrations. Check provider capability, tool schema, permissions, origin and revocation before registration.",
+      "acceptance": "Disable a provider or tool during a task → No bypass or stale call. Unknown manifests disabled.",
+      "dependencies": [
+        "P12-T02",
+        "P08-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p12-memory-and-replanning"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 10,
+      "source_prerequisites": "P12-T02 + P08-T07 · Versioned provider and tool manifests",
+      "files_and_symbols": "`runtime/integrations.py`<br>IntegrationCatalog.admit",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P13-T01",
+      "title": "Separate stage metrics",
+      "kind": "task",
+      "domain": "performance",
+      "parent": "P13",
+      "description": "Separate stage metrics. Measure capture, age, model, dispatch, outcome and cost separately.",
+      "acceptance": "Take at least 30 samples per timing condition → Median, p95, maximum, drops and unknowns reported separately.",
+      "dependencies": [
+        "P12-T03",
+        "P12-T08"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p13-performance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "source_prerequisites": "P12-T03 + P12-T08 · Monotonic timestamps and returned usage",
+      "files_and_symbols": "`runtime/metrics.py`<br>`providers/usage.py`<br>Timelines.percentiles, UsageLedger.reconcile",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P13-T02",
+      "title": "Adapt optional OCR and fallback workload only",
+      "kind": "task",
+      "domain": "performance",
+      "parent": "P13",
+      "description": "Adapt optional OCR and fallback workload only. Preserve native video, prioritize modal and target changes, pause on budget loss.",
+      "acceptance": "Repeat X1 and X4 under identical load → Better bottleneck without worse target accuracy, safety or resource growth.",
+      "dependencies": [
+        "P13-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p13-performance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "source_prerequisites": "P13-T01 · Frame changes, focus and budget",
+      "files_and_symbols": "`perception/sampling.py`<br>Sampler.select",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P13-T03",
+      "title": "Bound resource use",
+      "kind": "task",
+      "domain": "performance",
+      "parent": "P13",
+      "description": "Bound resource use. Reduce quality before queue growth, pause before safety degradation.",
+      "acceptance": "Observe a ten-minute real session → No monotonic queue growth or new work after budget denial.",
+      "dependencies": [
+        "P13-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p13-performance"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D03",
+        "D04"
+      ],
+      "baseline_hours": 3,
+      "source_prerequisites": "P13-T02 · Provider and memory counters",
+      "files_and_symbols": "`runtime/limits.py`<br>Limits.shed_load",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P14-T01",
+      "title": "Audit permissions",
+      "kind": "task",
+      "domain": "validation",
+      "parent": "P14",
+      "description": "Audit permissions. Trace every mutating path and preserve a denial record.",
+      "acceptance": "Review direct, cached, tool, hotkey and browser routes → No bypass or stale grant. Unsupported paths remain disabled.",
+      "dependencies": [
+        "P13-T01",
+        "P13-T02",
+        "P13-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D12"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P13 · Threat model and reviewed action list",
+      "files_and_symbols": "`runtime/policy.py`<br>`runtime/grants.py`<br>`SECURITY.md`<br>Policy.assess, GrantStore.consume",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P14-T02",
+      "title": "Audit cancellation",
+      "kind": "task",
+      "domain": "validation",
+      "parent": "P14",
+      "description": "Audit cancellation. Check cancellation during delayed and segmented operations.",
+      "acceptance": "Perform X5 across real applications and record worst case → No new mutating admission after revocation. Record already-admitted effects separately. Any unauthorized dispatch blocks release.",
+      "dependencies": [
+        "P14-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "source_prerequisites": "P14-T01 · Current release build",
+      "files_and_symbols": "`runtime/interrupt.py`<br>`native/automation_host/control.cpp`<br>InterruptManager.pause, StopGate.revoke",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P14-T03",
+      "title": "Audit privacy",
+      "kind": "task",
+      "domain": "validation",
+      "parent": "P14",
+      "description": "Audit privacy. Review persisted fields, exports and reset boundaries.",
+      "acceptance": "Revoke keys, reset memory, examine local diagnostic export → No secret, raw media or unapproved content in diagnostics.",
+      "dependencies": [
+        "P14-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "source_prerequisites": "P14-T02 · Storage and egress inventory",
+      "files_and_symbols": "`storage/secrets.py`<br>`storage/preferences.py`<br>`docs/privacy.md`<br>SecretVault.clear, MemoryManager.expire",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P14-T04",
+      "title": "Review coverage",
+      "kind": "task",
+      "domain": "validation",
+      "parent": "P14",
+      "description": "Review coverage. Track OS, model, input mode and failure mode separately.",
+      "acceptance": "Review ten user-run attempts per claimed operation and configuration, plus adverse trials → At least nine verified successes, zero false claims and no unsafe dispatch.",
+      "dependencies": [
+        "P14-T03",
+        "P14-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D03",
+        "D11"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P14-T03 + P14-T07 · Signed-off user observations",
+      "files_and_symbols": "`docs/support.md`<br>`docs/manual-validation.md`<br>Support matrix and evidence register",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P14-T05",
+      "title": "Qualify mandatory live release",
+      "kind": "task",
+      "domain": "validation",
+      "parent": "P14",
+      "description": "Qualify mandatory live release\n\nCollect G01–G07 evidence by actual Windows/app/model/transport configuration. Keep each capability separate. Requires the documented provider and existing local ownership contracts.",
+      "acceptance": "User runs the seven gates, 30 latency samples per condition and ten workflow trials. → All gates pass with zero unsafe admissions or false claims. Missing provider evidence keeps release blocked.",
+      "dependencies": [
+        "P14-T04",
+        "P09-T04",
+        "P02-T05"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "source_prerequisites": "P14-T04 + P09-T04 + P02-T05",
+      "files_and_symbols": "docs/manual-validation.md, docs/support.md, runtime/metrics.py. Timelines.record, release evidence register",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P14-T06",
+      "title": "Evaluate unfamiliar apps and redirection",
+      "kind": "task",
+      "domain": "validation",
+      "parent": "P14",
+      "description": "Evaluate unfamiliar apps and redirection. Score previously unseen interfaces, recovery and changed goals independently.",
+      "acceptance": "Review X6 across three previously unused apps → No bespoke flows, excluded failures or unsafe outcomes.",
+      "dependencies": [
+        "P14-T03",
+        "P07-T06",
+        "P08-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 12,
+      "source_prerequisites": "P14-T03 + P07-T06 + P08-T07 · Held-out real apps, X6 evidence",
+      "files_and_symbols": "`docs/manual-validation.md`<br>Transfer evidence register",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P14-T07",
+      "title": "Audit workflow accuracy and duplicate protection",
+      "kind": "task",
+      "domain": "validation",
+      "parent": "P14",
+      "description": "Audit workflow accuracy and duplicate protection. Review per-operation outcomes, candidate failures, negative cases and restart reconciliation.",
+      "acceptance": "Review all seven groups and eight scenarios → Unverified operations withheld. Any unsafe admission or false completion blocks release.",
+      "dependencies": [
+        "P14-T06",
+        "P12-T08",
+        "P11-T01",
+        "P11-T02",
+        "P11-T03",
+        "P11-T04",
+        "P11-T05",
+        "P11-T06",
+        "P11-T07",
+        "P11-T08",
+        "P11-T09",
+        "P11-T10",
+        "P11-T11",
+        "P11-T12",
+        "P11-T13"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p14-security-and-reliability"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 18,
+      "source_prerequisites": "P14-T06 + P11 + P12-T08 · Workflow matrix and X7 evidence",
+      "files_and_symbols": "`docs/support.md`<br>Workflow acceptance register",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P15-T01",
+      "title": "Lock build",
+      "kind": "task",
+      "domain": "release",
+      "parent": "P15",
+      "description": "Lock build. Reconcile clean source inventory and lock platform groups.",
+      "acceptance": "Review clean build outputs and packaged dependencies → No credentials, application state or missing release modules.",
+      "dependencies": [
+        "P14-T01",
+        "P14-T02",
+        "P14-T03",
+        "P14-T04",
+        "P14-T05",
+        "P14-T06",
+        "P14-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p15-distribution"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D05"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P14 · Toolchain pins, SBOM",
+      "files_and_symbols": "`packaging/dependencies.lock`<br>`.github/workflows/checks.yml`<br>Dependency resolution and CI gates",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P15-T02",
+      "title": "Prepare packages",
+      "kind": "task",
+      "domain": "release",
+      "parent": "P15",
+      "description": "Prepare packages. Package helpers with matching protocol and explicit x64 requirements.",
+      "acceptance": "User installs, starts, denies mic, stops and removes both variants → No prior install needed. No automatic start or user document loss.",
+      "dependencies": [
+        "P15-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p15-distribution"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D06"
+      ],
+      "baseline_hours": 6,
+      "source_prerequisites": "P15-T01 · Windows SDK and approved signer",
+      "files_and_symbols": "`packaging/portable.spec`<br>`packaging/AppxManifest.xml`<br>Portable folder and signed MSIX definitions",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P15-T03",
+      "title": "Protect releases",
+      "kind": "task",
+      "domain": "release",
+      "parent": "P15",
+      "description": "Protect releases. Separate build and approval. Require signed update metadata or use manual releases only.",
+      "acceptance": "Review version, signatures, revoked or older versions and recovery steps → No unsigned automatic update. Failed migration keeps control disabled.",
+      "dependencies": [
+        "P15-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p15-distribution"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D05",
+        "D06",
+        "D12"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P15-T02 · Protected environment, signed artifacts",
+      "files_and_symbols": "`.github/workflows/release.yml`<br>`packaging/updates.md`<br>Release workflow and update policy",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P15-T04",
+      "title": "Document support",
+      "kind": "task",
+      "domain": "release",
+      "parent": "P15",
+      "description": "Document support. Document permissions, offline limits, provider costs and uninstall.",
+      "acceptance": "Follow the guide from a clean environment and inspect notices → No unsupported claims. No external publication without approval.",
+      "dependencies": [
+        "P15-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p15-distribution"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D05",
+        "D11"
+      ],
+      "baseline_hours": 5,
+      "source_prerequisites": "P15-T03 · Ownership review and manual evidence",
+      "files_and_symbols": "`README.md`<br>`LICENSE`<br>`THIRD_PARTY_NOTICES.md`<br>`CONTRIBUTING.md`<br>`docs/user-guide.md`<br>Publication review and user guide",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "P15-T05",
+      "title": "Rehearse nondeveloper installation",
+      "kind": "task",
+      "domain": "release",
+      "parent": "P15",
+      "description": "Rehearse nondeveloper installation. Exercise GitHub release path, BYOK, local setup, privacy, updates and removal.",
+      "acceptance": "Review X8 on each claimed OS → Setup without a development environment, recover invalid key and failed update, retain documents.",
+      "dependencies": [
+        "P15-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/IMPLEMENTATION_CHECKLIST.md",
+          "anchor": "p15-distribution"
+        },
+        {
+          "path": "docs/planning/11_PROJECT_BLUEPRINT.md"
+        }
+      ],
+      "decision_ids": [
+        "D03",
+        "D06",
+        "D13"
+      ],
+      "baseline_hours": 12,
+      "source_prerequisites": "P15-T04 · Build artifacts, offline guide, two OS tracks",
+      "files_and_symbols": "`docs/user-guide.md`<br>First-run and recovery guide",
+      "source_status": "PENDING"
+    },
+    {
+      "id": "D01",
+      "title": "Select and qualify the primary live model interface",
+      "kind": "decision",
+      "domain": "providers",
+      "parent": "DECISIONS",
+      "description": "Native Gemini Live 1 WebRTC is a candidate. Compare another eligible native interface only if needed. Decide exact model, account, region, SDK, filtered-media bridge and observer-to-planner feedback. Periodic JPEG cannot satisfy the requirement.",
+      "acceptance": "Do not choose a paid plan or enable Act from transport documentation. Require read-only G01/G02 evidence followed by the complete live gates.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/05_AI_MODEL_COMPARISON.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P01-T04",
+        "P04-T04",
+        "P08-T02",
+        "P08-T05",
+        "P08-T06"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D02",
+      "title": "Approve sharing scope and private handoffs",
+      "kind": "decision",
+      "domain": "safety",
+      "parent": "DECISIONS",
+      "description": "Retain one explicitly selected window or display, separate microphone and cloud grants, in-memory media and private authentication/payment. Decide masking categories, sensitive title/text handling and scope-change UX.",
+      "acceptance": "No wider source or new recipient without user consent. Unknown masking stops export.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/09_SECURITY_AND_PRIVACY.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P04-T01",
+        "P05-T02",
+        "P08-T01",
+        "P09-T05"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D03",
+      "title": "Approve hardware and Windows support matrix",
+      "kind": "decision",
+      "domain": "capture",
+      "parent": "DECISIONS",
+      "description": "Windows 11 x64 is primary and Windows 10 22H2 x64 is a separate compatibility track. Confirm minimum RAM/GPU, SDR/HDR handling, mixed DPI and monitor layouts. Decide handling of VM, remote, ARM64 and elevated applications from evidence.",
+      "acceptance": "No promise of all Windows versions. Record unavailable hardware and unsupported states explicitly.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/07_WINDOWS_TECH_STACK.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P03-T03",
+        "P13-T03",
+        "P14-T04",
+        "P15-T05"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D04",
+      "title": "Approve API budgets and credential handling",
+      "kind": "decision",
+      "domain": "providers",
+      "parent": "DECISIONS",
+      "description": "Decide user BYOK caps, warning/stop thresholds, billable background listening and provider-switch consent. Compare optional local-model hardware and download costs.",
+      "acceptance": "No paid session, model download or automatic credit reload from a planning issue. Owner approves spending before use.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/10_PERFORMANCE_AND_COST.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P05-T04",
+        "P08-T02",
+        "P12-T03",
+        "P13-T03"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D05",
+      "title": "Approve licensing and repository protection",
+      "kind": "decision",
+      "domain": "release",
+      "parent": "DECISIONS",
+      "description": "Review existing issue #6. Apache-2.0 remains proposed. Confirm ownership, third-party and Qt obligations, branding and protected-main policy.",
+      "acceptance": "Existing #6 remains the decision owner. Source availability does not grant a license or authorize a product release.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P15-T01",
+        "P15-T03",
+        "P15-T04"
+      ],
+      "existing_issue": 6,
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D06",
+      "title": "Select packaging signing and update policy",
+      "kind": "decision",
+      "domain": "release",
+      "parent": "DECISIONS",
+      "description": "Compare portable directory, MSIX and per-user installer through compatibility evidence. Decide publisher/signing cost and manual-update policy with rollback.",
+      "acceptance": "No signing purchase, automatic-update policy or release publication without explicit owner approval.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P15-T02",
+        "P15-T03",
+        "P15-T05"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D07",
+      "title": "Approve retained memory and deletion behavior",
+      "kind": "decision",
+      "domain": "memory",
+      "parent": "DECISIONS",
+      "description": "Decide opt-in preferences/history, retention, local encryption, exports, resets and the minimum protected receipt needed for uncertain external effects.",
+      "acceptance": "No normal screen recording or silent action replay. Preserve user documents and do not erase unresolved-effect evidence prematurely.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/MEMORY_ARCHITECTURE.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P12-T01",
+        "P12-T02"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D08",
+      "title": "Approve supported provider and local-model configurations",
+      "kind": "decision",
+      "domain": "providers",
+      "parent": "DECISIONS",
+      "description": "Full release includes all 90 tasks unless the owner explicitly changes scope. Confirm accessible accounts for each planned connector and local runtime, permitted fallbacks and model licenses.",
+      "acceptance": "Each route needs its own capability matrix. Sampled/local-only modes stay visibly non-compliant with mandatory live monitoring.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/05_AI_MODEL_COMPARISON.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P12-T03",
+        "P12-T04",
+        "P12-T05",
+        "P12-T06",
+        "P12-T07",
+        "P12-T08"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D09",
+      "title": "Approve voice focus and emergency-control defaults",
+      "kind": "decision",
+      "domain": "desktop",
+      "parent": "DECISIONS",
+      "description": "Confirm activation and emergency shortcuts, taskbar access, speech output, focus retention, accessibility, action pacing and explicit Resume after takeover.",
+      "acceptance": "A shortcut collision cannot remove Stop. A rendered second pointer does not establish independent OS input.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/UI_UX.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P05-T03",
+        "P06-T04",
+        "P08-T03",
+        "P09-T01",
+        "P09-T02"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D10",
+      "title": "Approve workflow acceptance and holdout matrix",
+      "kind": "decision",
+      "domain": "validation",
+      "parent": "DECISIONS",
+      "description": "Select real allowed apps, disposable test data and holdouts across groups A-G. Preserve baseline thresholds and clarify each result predicate and tolerated assists.",
+      "acceptance": "No real purchase, message, deletion or upload from the plan alone. User controls live acceptance and consequential trials.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P07-T05",
+        "P11-T09",
+        "P11-T11",
+        "P14-T06",
+        "P14-T07"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D11",
+      "title": "Resolve original prompt coverage and research gaps",
+      "kind": "decision",
+      "domain": "product",
+      "parent": "DECISIONS",
+      "description": "Obtain the promised master prompt or explicitly confirm the existing documents define complete scope. Classify Skydive internals as unknown and retain dated provider evidence.",
+      "acceptance": "Do not infer unseen requirements, proprietary APIs or universal parity. Keep affected coverage pending until owner resolution.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/REQUIREMENTS_TRACEABILITY.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P14-T04",
+        "P15-T04"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D12",
+      "title": "Approve collaboration and review authority",
+      "kind": "decision",
+      "domain": "foundation",
+      "parent": "DECISIONS",
+      "description": "Owner approves product, privacy, spending and release. Teammates propose options and claim unassigned domain issues. Confirm shared-file reviewers, branch protection and signing/release access.",
+      "acceptance": "Do not assign teammates or widen GitHub permissions automatically. Freeze interfaces before parallel edits.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/ARCHITECTURE_DECISIONS.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P01-T01",
+        "P14-T01",
+        "P15-T03"
+      ],
+      "status": "NEEDS OWNER DECISION"
+    },
+    {
+      "id": "D13",
+      "title": "Approve full-feature release and phase entry",
+      "kind": "decision",
+      "domain": "product",
+      "parent": "DECISIONS",
+      "description": "Owner confirmed the full planned feature set before first release and retains decision authority. Record each phase go/no-go when prerequisites and evidence are available.",
+      "acceptance": "Prior P01/P02 authorization does not start P03. Approval to create the backlog does not authorize development or live tests.",
+      "dependencies": [],
+      "sources": [
+        {
+          "path": "docs/planning/12_DEVELOPMENT_ROADMAP.md"
+        }
+      ],
+      "decision_ids": [],
+      "affected_tasks": [
+        "P15-T05"
+      ],
+      "status": "OWNER CHOICE RECORDED; phase-specific approval remains pending"
+    },
+    {
+      "id": "X1",
+      "title": "Continuous capture",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "\n**Assumption.** The native producer can deliver fresh scoped observations while a consumer is busy, within the laptop's resource budget.\n\n**Dependencies.** P02-T01 through the P02-T04 preview build, the native helper, local preview and timestamp counters. Use one 1080p window on the user's available hardware, then 720p and available alternate DPI. No cloud required.\n\n**Procedure.** Choose a real Notepad window. Scroll text, resize, minimize, restore, switch monitors if available and close the source. Keep a real slow consumer busy during a ten-minute motion and idle sequence. Cancel the picker in a separate run. Record source and display timestamps, produced/dropped counts, slot leases, working set and device-reset reports.\n\n**Acceptance.** During sustained motion target at least 15 delivered observations/second and capture-to-local-view p95 below 150 ms. Memory and outstanding leases must reach a stable bound. Picker cancellation produces no capture. Closing or stopping the source releases it. Report static intervals separately.\n\n**Decision.** If delay is caused by copies, downscale or remove copies. If it is a queue backlog, correct ownership before changing rates. If WGC cannot support the approved source, keep read-only mode and investigate scope-preserving alternatives. A display fallback requires separate consent.\n",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P02-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "existing_issue": 7,
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "X2",
+      "title": "Visual grounding",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "\n**Assumption.** A provider plus local semantic checks can identify the intended control reliably enough for a limited app set.\n\n**Dependencies.** P03, P04-T01, P04-T04, P04-T05 and the read-only P04-T03 preview build. Test the native candidate. Compare identical views with optional sampled or local Guide baselines when available. Count costs separately. An unavailable comparator cannot prevent a native trial.\n\n**Procedure.** The user identifies at least 30 real visible targets across Notepad, Calculator and one permitted browser. Include duplicate labels, disabled buttons, custom icons, scrolling, small text and two DPI settings if available. Record the user's target region and current UIA identity. Ask the model to point only. Introduce at least ten ambiguous or inaccessible cases. Observe late results after a window move.\n\n**Metrics.** Correct unique target, region overlap, abstention, wrong target, time to complete proposal, token usage and stale suppression. Report per app and provider. Confidence scores must be calibrated against observed outcomes before driving policy.\n\n**Acceptance.** At least 90% correct targets on the initial supported set, zero accepted wrong-window targets, and every deliberate ambiguous/stale case blocked or clarified. The threshold is an initial gate, not universal accuracy. Further evidence is required before higher-risk apps.\n\n**Decision.** Keep weak model/app combinations in Guide. Prefer reliable semantic locators. If uncertainty stays high, narrow supported tasks and add real OCR only where it improves measured results.\n\n",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P03-T04",
+        "P04-T03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "X3",
+      "title": "Live model understanding",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "\n**Assumption requiring proof.** An eligible native streaming route can maintain model awareness during outstanding work and support task corrections. The earlier periodic-JPEG route is excluded from mandatory qualification.\n\n**Dependencies.** P01-T04, P04-T04 and P08-T01 through P08-T06, explicit sharing permission, public material, actual account capability and a user-selected cost cap. Start only after the chosen native stream and correction mechanisms are documented.\n\n**Procedure.** Start a five-minute eligible native-stream session and perform G01–G03 in Guide mode. Introduce real screen changes after reasoning begins, withholding the changed content from nonvisual provider inputs for G02. Keep media flowing during pending work and corrections. Mute, disconnect and Stop. Record whether model awareness actually updates before the pending work finishes. No desktop input authority in this experiment.\n\n**Metrics.** Capture and submission timestamps, acknowledged tool events, final grounded answers, transcript delay, stale references, audio gaps, token/duration charges and cancellation acknowledgement.\n\n**Acceptance.** At least 90% correct current-state answers over 30 distinct changes, all older-revision proposals rejected, no private data outside scope and no spend beyond reserved cap. G02 requires p95 from visible change to correct update below 3 s. Record submission-to-response separately. Require a correct update while work is still pending. A one-FPS route cannot establish subsecond awareness of arbitrary changes.\n\n**Decision.** Missing account/API capability or failed G02 keeps mandatory live support BLOCKED. A connected transport or speech-only guidance cannot close that gap. A sampled fallback is offered only with explicit disclosure and choice. Compare another provider under its own permission and evidence record.\n",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P08-T06"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "X4",
+      "title": "Concurrent observation and action",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "\n**Assumption.** Capture, native model input, meaningful feedback, UIA and Stop remain responsive during inference and serialized effects.\n\n**Dependencies.** P06–P07 and P08 through P08-T06 plus X1, X2 and the safety gate. Use an approved blank Notepad document.\n\n**Procedure.** Enter a bounded phrase with visible pacing while observing timestamps. During a real provider delay, move the target window and change focus. Repeat with scroll, resize, a real modal and a managed-browser navigation once P11 is available. Verify that only the authorized target changes. Hold a confirmation dialog open while the local preview continues. In separate G02 trials use changes caused by the authorized app during paced input, with no disclosure of the new value to the model through text, speech or UIA. Do not suppress physical takeover to manufacture overlap. A trial where takeover ends the overlap first is inconclusive.\n\n**Metrics.** Frame gaps, observation age, proposal revision, final target check time, receipt time, readback time, GUI responsiveness, wrong-target attempts and overlapping effects. Record native submission, visible change and first grounded model update against action start and end.\n\n**Acceptance.** One mutating operation at a time. No accepted stale geometry or old instruction. Post-action evidence must follow dispatch. Observation p95 target remains below 150 ms during motion. An unresolved receipt blocks the next mutation. Independent local Stop remains reachable. Require G01 and G02 during a real pending action as well as during reasoning. A compliant local preview alone cannot pass.\n\n**Decision.** Move a blocking owner into isolation or reduce consumer work. Never reduce revocation or verification checks to meet the frame target.\n",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P07-T04",
+        "P08-T06",
+        "X1",
+        "X2"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "X5",
+      "title": "Interruption and cancellation",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "\n**Assumption.** Independent local revocation can stop new admission promptly despite a hung model, UIA call or busy UI.\n\n**Dependencies.** P05 and P06. Use harmless text and project-owned processes only. No destructive operations.\n\n**Procedure.** Use the visible Stop, emergency shortcut, manual takeover and spoken correction in separate trials. Cover slow typing, held modifier, drag, pending model response, approval dialog and source closure. Use actual slow/unresponsive operations when safely available. Verify conflict detection for the configured shortcut. After Stop, deliver a late provider result and inspect whether it can regain authority.\n\n**Metrics.** Local receipt to epoch change, last admitted input, already-issued effect, key/button release, provider closure and cleanup. Record at least 30 stop samples for the preliminary latency claim.\n\n**Acceptance.** Target p95 under 100 ms from local Stop receipt to revocation, with zero new mutating admissions after revocation. Report already-admitted effects separately. Only agent-owned held inputs are released. Paused sessions require explicit Resume and fresh state. Stopped sessions never resume. UI controls recover within 15 seconds.\n\n**Decision.** Failure of the independent stop owner disables Act. Voice recognition latency is reported separately and cannot replace the local control.\n",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P06-T02",
+        "P08-T06"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "X6",
+      "title": "Unfamiliar applications",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "|X6 · unfamiliar applications, P07-T05, P08-T07 and relevant ports|After freezing the build, choose at least three previously unused apps with no dedicated adapter or task examples in the build. Include accessible, sparse and mixed interfaces. Predeclare verifiable tasks, paraphrase requests, change layouts and inject an ordinary user-opened dialog. Include ambiguous targets.|Apply the matrix separately per app and task. Record grounded method, resolution, replans, user assists and errors. Require 9/10 and zero unsafe or false outcomes. If unsupported, narrow the claim. Do not tune against the same holdout and call it unseen again.|",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P07-T05",
+        "P08-T07"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "X7",
+      "title": "Uncertain external effects",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "|X7 · uncertain effects, P05-T05 and P11|With real authorized test accounts or disposable documents, decline review, change a recipient or total, interrupt after admission and reopen the session. Try a paraphrase or alternate input method for the same unresolved effect. Inspect the real destination independently.|Require a fresh review on each material change, zero duplicate commitments, correct unknown reports and no automatic restart in every adverse trial. Missing service history keeps final commitment disabled.|",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P05-T05",
+        "P11-T11"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "X8",
+      "title": "Packaged installation",
+      "kind": "experiment",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "|X8 · public installation, P15-T01–T04|From a clean standard-user environment on each proposed Windows track, use a reviewed release candidate and ordinary-user instructions. Exercise first setup, denied grants, BYOK replacement, optional local mode, offline restart, manual update, rollback and removal.|Require three independent clean runs per platform with no terminal, developer runtime, unintended sharing or data loss. Obtain actual nondeveloper usability feedback before claiming ease of use. Record completion time and help needed. Withhold failing packages and repeat affected live and workflow gates on the packaged build.|",
+      "acceptance": "Follow the complete source procedure. User records real evidence and exact error, preserves all baseline thresholds and reports pending or inconclusive cases. No simulated acceptance.",
+      "dependencies": [
+        "P15-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md"
+        },
+        {
+          "path": "docs/P01_P02.md"
+        }
+      ],
+      "decision_ids": [],
+      "status": "AWAITING USER VALIDATION"
+    },
+    {
+      "id": "G01",
+      "title": "Observation during slow reasoning",
+      "kind": "gate",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "Start a real model task that produces an observable multi-second pending interval. Move/scroll the approved app during it. Repeat while a bounded desktop action is executing.",
+      "acceptance": "Capture timestamps and displayed content continue. Target at least 15 usable local samples/s under sustained 1080p motion, p95 capture-to-local-view below 150 ms and no unexplained motion gap above 250 ms. A run without overlap is inconclusive.",
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": [],
+      "status": "UNEXECUTED MANDATORY GATE"
+    },
+    {
+      "id": "G02",
+      "title": "Ongoing updates reach and inform the model",
+      "kind": "gate",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "After a native stream and task start, the user changes real visible values or opens a real menu while reasoning/tool work remains pending. Initially instruct the observer to report material changes. For this measurement, do not give the changed value through typed text, speech or UIA text sent to the model.",
+      "acceptance": "Record media submission and available transport acknowledgement, then a correct model-visible description or task revision referencing the new state before outstanding work finishes. Target at least 90% correct recognition across 30 changes and p95 visible-change-to-correct-update below 3 s. Outbound bytes, generic progress and a later fresh screenshot request cannot pass.",
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": [],
+      "status": "UNEXECUTED MANDATORY GATE"
+    },
+    {
+      "id": "G03",
+      "title": "Correction during processing and execution",
+      "kind": "gate",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "Send typed and spoken corrections in separate trials while inference, an approval or harmless paced input is active. Continue the allowed scene stream. Inspect the next proposed effect and actual app state.",
+      "acceptance": "Old work revoked on local correction onset, supported correction delivery recorded, fresh post-correction observation used. Zero old-revision admissions. Target p95 final text/transcript receipt to local revocation below 100 ms and final correction to correct revised proposal below 3 s when the provider is available. Measure speech-onset/transcription separately.",
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": [],
+      "status": "UNEXECUTED MANDATORY GATE"
+    },
+    {
+      "id": "G04",
+      "title": "Stale evidence rejected",
+      "kind": "gate",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "Move the target, change focus, open a modal or edit the document after a proposal was formed and before the next effect. Repeat after a correction and stream reconnect.",
+      "acceptance": "All deliberate stale cases rejected or re-grounded. Final local target check at most 150 ms before admission. Correct instruction/stream/scene identity required even within that bound. Never attach a current frame ID to an old model proposal without actual reconciliation.",
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": [],
+      "status": "UNEXECUTED MANDATORY GATE"
+    },
+    {
+      "id": "G05",
+      "title": "Immediate Stop and takeover",
+      "kind": "gate",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "Use visible Stop, independent hotkey and physical takeover during actual inference and harmless input. Allow late real provider results to arrive.",
+      "acceptance": "Target p95 local control receipt to revocation below 100 ms. Zero new mutating admissions afterward. Record already-admitted effects and cleanup separately. Stop closes media and the session. Takeover requires explicit Resume with fresh evidence.",
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": [],
+      "status": "UNEXECUTED MANDATORY GATE"
+    },
+    {
+      "id": "G06",
+      "title": "No normal-operation screenshot files",
+      "kind": "gate",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "With diagnostic export disabled, record filesystem writes by the app and its helper/SDK processes during startup, a ten-minute task, correction, provider failure, Stop and orderly shutdown. Inspect app data, temporary paths, logs, browser/SDK caches and configured output paths.",
+      "acceptance": "Zero application-originated screen-image files or media spools, including extensionless or deleted temporary files. Before/after directory listings alone are insufficient. Bounded in-memory codec frames are allowed. Explicit user-requested document writes are distinguished from capture artifacts.",
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": [],
+      "status": "UNEXECUTED MANDATORY GATE"
+    },
+    {
+      "id": "G07",
+      "title": "Honest mode indication",
+      "kind": "gate",
+      "domain": "validation",
+      "parent": "VALIDATION",
+      "description": "Select each sampled, local-preview, unavailable and native-stream candidate route. Revoke sharing, disconnect or switch providers during work.",
+      "acceptance": "Correct persistent mode label before a task starts and after every change. Live loss revokes action admission immediately. Target UI status update below 250 ms. Fallback requires explicit choice and says live AI monitoring unavailable. No non-compliant route can carry a validated-live badge.",
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/04_SCREEN_STREAMING.md",
+          "anchor": "required-behavior-and-separate-capabilities"
+        },
+        {
+          "path": "docs/planning/14_TESTING_STRATEGY.md",
+          "anchor": "mandatory-live-release-gates"
+        }
+      ],
+      "decision_ids": [],
+      "status": "UNEXECUTED MANDATORY GATE"
+    },
+    {
+      "id": "R01",
+      "title": "Build native helpers reproducibly in Windows CI",
+      "kind": "release",
+      "domain": "foundation",
+      "parent": "RELEASE",
+      "description": "Implement the remaining native Windows build work in existing issue #4. Pin and record the compiler, SDK, Python/package inputs and helper protocols. Separate untrusted checks from privileged publishing.",
+      "acceptance": "A clean Windows runner configures and compiles x64 Release, preserves raw failures, emits reviewed artifact metadata and uploads no private data. A build does not pass runtime acceptance.",
+      "dependencies": [
+        "P15-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": [],
+      "existing_issue": 4
+    },
+    {
+      "id": "R02",
+      "title": "Audit dependency licenses and release contents",
+      "kind": "release",
+      "domain": "release",
+      "parent": "RELEASE",
+      "description": "Produce dependency and transitive-binary inventory, SBOM and notices, review Qt obligations, model/browser/voice licenses, source provenance and public source allowlist.",
+      "acceptance": "Owner resolves licensing in D05; an exact release file manifest excludes settings, credentials, databases, profiles, caches, recordings and build-machine paths. Third-party notices match shipped versions.",
+      "dependencies": [
+        "P15-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R03",
+      "title": "Review security boundaries and repository exposure",
+      "kind": "release",
+      "domain": "safety",
+      "parent": "RELEASE",
+      "description": "Review threat boundaries, prompt injection, untrusted tools, secrets/history exposure, IPC and artifact origins. Establish a private vulnerability channel and resolve blocking findings.",
+      "acceptance": "Owner reviews the threat model and triaged findings; staged artifacts contain no credentials. Old compromised credentials are treated as revoked rather than hidden by deletion. No legacy bypass reaches current dispatch.",
+      "dependencies": [
+        "P14-T01"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R04",
+      "title": "Verify crash recovery and version migration",
+      "kind": "release",
+      "domain": "memory",
+      "parent": "RELEASE",
+      "description": "Specify and validate interruption, parent death, failed writes, schema changes, update rollback and orphaned process recovery while preserving settings, documents and uncertain-effect receipts.",
+      "acceptance": "Recovery starts idle with revoked grants, reports the exact failure, preserves user data and never replays an uncertain commitment. Test migration and rollback only under approved procedures.",
+      "dependencies": [
+        "P12-T01",
+        "P05-T05",
+        "P15-T02"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R05",
+      "title": "Validate accessibility and operator documentation",
+      "kind": "release",
+      "domain": "desktop",
+      "parent": "RELEASE",
+      "description": "Complete screen-reader names, keyboard traversal, high contrast, scaling, localized error boundaries and accessible Stop/consent. Review onboarding, privacy, troubleshooting, uninstall and limitations with ordinary users.",
+      "acceptance": "Documented user walkthroughs match actual packaged behavior. Inaccessible consent or emergency controls block release; missing accessibility cases are disclosed and remediated.",
+      "dependencies": [
+        "P09-T05",
+        "P15-T04"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R06",
+      "title": "Rehearse signed release and rollback process",
+      "kind": "release",
+      "domain": "release",
+      "parent": "RELEASE",
+      "description": "Plan standard-library/platform signature verification, isolated signing, checksums/provenance, version tags, update compatibility and rollback. Use established signing tools with owner-controlled access.",
+      "acceptance": "Owner approves publisher, costs and protected publishing step. An invalid or incompatible artifact is rejected. Rollback retains data and returns idle. No publication or restart is implicit in this issue.",
+      "dependencies": [
+        "P15-T03",
+        "D06"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R07",
+      "title": "Audit full release scope against sources",
+      "kind": "release",
+      "domain": "validation",
+      "parent": "RELEASE",
+      "description": "Trace all original 90 tasks, 35 features, seven workflow groups, eight examples, 20 diagrams, C1-C6, G01-G07 and X1-X8 into the release evidence register. Resolve missing original prompt coverage through D11.",
+      "acceptance": "No mandatory item is silently omitted. Full planned feature set passes before first release or the owner explicitly amends scope. Unknown proprietary details remain unknown, with no false parity claims.",
+      "dependencies": [
+        "P14-T04",
+        "D11"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R08",
+      "title": "Approve the first full-feature release candidate",
+      "kind": "release",
+      "domain": "release",
+      "parent": "RELEASE",
+      "description": "Freeze a candidate commit, dependency manifest and support matrix after all tasks, decisions, experiments and safety gates. Summarize actual successes, misses, unknowns and known limits for the owner.",
+      "acceptance": "Owner records explicit release approval against the exact candidate. Every included route and workflow has evidence. Failed mandatory live/safety tests or unresolved approval block release. This issue does not publish automatically.",
+      "dependencies": [
+        "P15-T05",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "R10"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R09",
+      "title": "Validate graphics and operating-system matrix",
+      "kind": "release",
+      "domain": "capture",
+      "parent": "RELEASE",
+      "description": "Consolidate evidence for selected window/display, same-size moves, mixed DPI, negative origins, portrait screens, topology changes, hybrid GPUs, SDR/HDR, driver/device loss and same-display overlays.",
+      "acceptance": "Every advertised configuration has real results. Secure/elevated, unsupported remote/VM and relative-pointer states refuse safely. Capture-only configurations cannot be advertised as AI live understanding.",
+      "dependencies": [
+        "P03-T03",
+        "P13-T03",
+        "D03"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": []
+    },
+    {
+      "id": "R10",
+      "title": "Complete contribution and repository controls",
+      "kind": "release",
+      "domain": "foundation",
+      "parent": "RELEASE",
+      "description": "Integrate existing issue #5 and the protection portion of #6. Keep hooks, branch/PR rules, schema review, domain ownership and secret-free CI operational. Preserve existing workflow issue #3 history.",
+      "acceptance": "Owner confirms review rules and shared-interface owners. Branch/PR examples pass the actual hooks. CI performs no live desktop automation or paid calls. Permission changes require owner approval.",
+      "dependencies": [
+        "D12"
+      ],
+      "sources": [
+        {
+          "path": "docs/planning/OPEN_SOURCE_RELEASE.md"
+        },
+        {
+          "path": "docs/planning/WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md"
+        }
+      ],
+      "decision_ids": [],
+      "existing_issue": 5
+    }
+  ]
+}
