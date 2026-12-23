@@ -1,5 +1,7 @@
 # Windows agent planning index
 
+For summaries of every planning file and the rest of the repository documentation, see the [complete documentation guide](../DOCUMENTATION_GUIDE.md). This index retains the detailed planning reading order.
+
 ## Windows evidence and current decision
 
 21 December 2026 · Start with the [Windows product investigation](SKYDIVE_WINDOWS_ARCHITECTURE.md), [Freefall and local source comparison](WINDOWS_ARCHITECTURE_COMPARISON.md) and [remaining gaps](WINDOWS_ARCHITECTURE_GAP_ANALYSIS.md). [ADR-24 through ADR-26](ARCHITECTURE_DECISIONS.md#windows-evidence-refinements) refine existing tasks. No task or live gate has been accepted. The current [P01/P02 source and validation status](DEVELOPMENT_PROGRESS.md#current-implementation-status) supersedes earlier planning-only snapshots. P03 remains on hold.

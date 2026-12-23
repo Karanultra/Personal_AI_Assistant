@@ -74,6 +74,8 @@ Key rules:
 
 ## Key Documentation
 
+Start with the [complete documentation guide](docs/DOCUMENTATION_GUIDE.md) for a summary of every project Markdown file and reading routes by topic.
+
 | Document | Purpose |
 | --- | --- |
 | [docs/P01_P02.md](docs/P01_P02.md) | Detailed P01–P02 build guide, troubleshooting, and manual checks |
