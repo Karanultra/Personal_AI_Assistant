@@ -1,0 +1,3109 @@
+{
+  "repository": "Karanultra/Personal_AI_Assistant",
+  "owner": "Karanultra",
+  "frontend_owner": "ahmwx",
+  "allocation_scope": "147 existing implementation-plan issues",
+  "rules": {
+    "owner_approval": "Product, privacy, spending and release approval stays with Karanultra regardless of assignee",
+    "phase_scope": "Assignment is responsibility, not implementation authorization",
+    "dependencies": "Preserve all baseline prerequisites and decision gates"
+  },
+  "items": [
+    {
+      "id": "PLAN",
+      "issue_number": 10,
+      "title": "Full Windows agent implementation and first release",
+      "kind": "epic",
+      "domain": "product",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "DECISIONS",
+      "issue_number": 11,
+      "title": "Owner decisions and phase approvals",
+      "kind": "epic",
+      "domain": "product",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "VALIDATION",
+      "issue_number": 12,
+      "title": "Experiments and mandatory live release evidence",
+      "kind": "epic",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:testing"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "RELEASE",
+      "issue_number": 13,
+      "title": "Release engineering and full-scope readiness",
+      "kind": "epic",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "P01",
+      "issue_number": 14,
+      "title": "Baseline and isolation",
+      "kind": "phase",
+      "domain": "foundation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 17,
+      "files": ""
+    },
+    {
+      "id": "P02",
+      "issue_number": 15,
+      "title": "Live Windows capture",
+      "kind": "phase",
+      "domain": "capture",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 26,
+      "files": ""
+    },
+    {
+      "id": "P03",
+      "issue_number": 16,
+      "title": "Screen semantics",
+      "kind": "phase",
+      "domain": "perception",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 32,
+      "files": ""
+    },
+    {
+      "id": "P04",
+      "issue_number": 17,
+      "title": "Read-only model guidance",
+      "kind": "phase",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 30,
+      "files": ""
+    },
+    {
+      "id": "P05",
+      "issue_number": 18,
+      "title": "Safety and cancellation",
+      "kind": "phase",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 34,
+      "files": ""
+    },
+    {
+      "id": "P06",
+      "issue_number": 19,
+      "title": "Verified input",
+      "kind": "phase",
+      "domain": "input",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 39,
+      "files": ""
+    },
+    {
+      "id": "P07",
+      "issue_number": 20,
+      "title": "Supervised autonomous loop",
+      "kind": "phase",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 42,
+      "files": ""
+    },
+    {
+      "id": "P08",
+      "issue_number": 21,
+      "title": "Live speech and video",
+      "kind": "phase",
+      "domain": "audio",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:audio",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 54,
+      "files": ""
+    },
+    {
+      "id": "P09",
+      "issue_number": 22,
+      "title": "Floating interface",
+      "kind": "phase",
+      "domain": "desktop",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:accessibility",
+        "tech:architecture",
+        "tech:frontend"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 22,
+      "files": ""
+    },
+    {
+      "id": "P10",
+      "issue_number": 23,
+      "title": "Cross-application work",
+      "kind": "phase",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 72,
+      "files": ""
+    },
+    {
+      "id": "P11",
+      "issue_number": 24,
+      "title": "Browser and documents",
+      "kind": "phase",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 135,
+      "files": ""
+    },
+    {
+      "id": "P12",
+      "issue_number": 25,
+      "title": "Memory and replanning",
+      "kind": "phase",
+      "domain": "memory",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:storage"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 51,
+      "files": ""
+    },
+    {
+      "id": "P13",
+      "issue_number": 26,
+      "title": "Performance",
+      "kind": "phase",
+      "domain": "performance",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:performance"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 11,
+      "files": ""
+    },
+    {
+      "id": "P14",
+      "issue_number": 27,
+      "title": "Security and reliability",
+      "kind": "phase",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:testing"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 60,
+      "files": ""
+    },
+    {
+      "id": "P15",
+      "issue_number": 28,
+      "title": "Distribution",
+      "kind": "phase",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": 34,
+      "files": ""
+    },
+    {
+      "id": "P01-T01",
+      "issue_number": 29,
+      "title": "Inventory runtime paths",
+      "kind": "task",
+      "domain": "foundation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:documentation",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [
+        "D12"
+      ],
+      "baseline_hours": 3,
+      "files": "`README.md`<br>`requirements.txt`<br>`.gitignore`<br>Release inventory and dependency groups (documentation)"
+    },
+    {
+      "id": "P01-T02",
+      "issue_number": 30,
+      "title": "Isolate startup",
+      "kind": "task",
+      "domain": "foundation",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:frontend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P01-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`main.py`<br>`runtime/session.py`<br>AssistantMainWindow.start, SessionController.create"
+    },
+    {
+      "id": "P01-T03",
+      "issue_number": 31,
+      "title": "Bound GUI recovery",
+      "kind": "task",
+      "domain": "foundation",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:frontend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P01-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "files": "`desktop_ui/watchdog.py`<br>`runtime/lifecycle.py`<br>UiWatchdog.expire, Lifecycle.close"
+    },
+    {
+      "id": "P01-T04",
+      "issue_number": 32,
+      "title": "Verify live capabilities",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P01-T01"
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 6,
+      "files": "providers/catalog.py, providers/base.py. ModelCatalog.qualify"
+    },
+    {
+      "id": "P02-T01",
+      "issue_number": 33,
+      "title": "Create capture helper",
+      "kind": "task",
+      "domain": "capture",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P01-T01",
+        "P01-T02",
+        "P01-T03",
+        "P01-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`native/capture_host/CMakeLists.txt`<br>`native/capture_host/main.cpp`<br>CaptureHost.start, CaptureHost.stop"
+    },
+    {
+      "id": "P02-T02",
+      "issue_number": 34,
+      "title": "Publish fresh surfaces",
+      "kind": "task",
+      "domain": "capture",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P02-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "files": "`native/capture_host/frames.cpp`<br>`perception/frames.py`<br>FramePool.publish, FrameReader.latest"
+    },
+    {
+      "id": "P02-T03",
+      "issue_number": 35,
+      "title": "Restrict transport",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P02-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`runtime/ipc.py`<br>`native/common/channel.hpp`<br>LocalChannel.connect, Channel.validate"
+    },
+    {
+      "id": "P02-T04",
+      "issue_number": 36,
+      "title": "Expose local preview",
+      "kind": "task",
+      "domain": "capture",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:frontend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P02-T03"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "files": "`desktop_ui/preview.py`<br>`runtime/metrics.py`<br>Preview.present, Timelines.record"
+    },
+    {
+      "id": "P02-T05",
+      "issue_number": 37,
+      "title": "Enforce temporary frame storage",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P02-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "files": "native/capture_host/frames.cpp, perception/frames.py, perception/privacy.py. FramePool.release, Disclosure.filter"
+    },
+    {
+      "id": "P03-T01",
+      "issue_number": 38,
+      "title": "Read real controls",
+      "kind": "task",
+      "domain": "perception",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P02-T01",
+        "P02-T02",
+        "P02-T03",
+        "P02-T04",
+        "P02-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "files": "`native/automation_host/CMakeLists.txt`<br>`native/automation_host/main.cpp`<br>`native/automation_host/tree.cpp`<br>AutomationHost.start, UiaReader.read"
+    },
+    {
+      "id": "P03-T02",
+      "issue_number": 39,
+      "title": "Invalidate on changes",
+      "kind": "task",
+      "domain": "perception",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P03-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`native/automation_host/events.cpp`<br>`runtime/windows.py`<br>UiaEvents.subscribe, WindowIndex.invalidate"
+    },
+    {
+      "id": "P03-T03",
+      "issue_number": 40,
+      "title": "Map coordinates",
+      "kind": "task",
+      "domain": "perception",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P03-T02"
+      ],
+      "decision_ids": [
+        "D03"
+      ],
+      "baseline_hours": 5,
+      "files": "`perception/geometry.py`<br>DisplayMap.to_desktop, DisplayMap.invalidate"
+    },
+    {
+      "id": "P03-T04",
+      "issue_number": 41,
+      "title": "Merge evidence",
+      "kind": "task",
+      "domain": "perception",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P03-T03"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`perception/fusion.py`<br>`perception/ocr.py`<br>Grounder.resolve, OcrReader.regions"
+    },
+    {
+      "id": "P03-T05",
+      "issue_number": 42,
+      "title": "Discover capabilities in unfamiliar apps",
+      "kind": "task",
+      "domain": "perception",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P03-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 10,
+      "files": "`perception/affordances.py`<br>AffordanceIndex.build"
+    },
+    {
+      "id": "P04-T01",
+      "issue_number": 43,
+      "title": "Constrain proposals",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P03-T01",
+        "P03-T02",
+        "P03-T03",
+        "P03-T04",
+        "P03-T05"
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 4,
+      "files": "`runtime/contracts.py`<br>`perception/privacy.py`<br>ActionEnvelope.parse, Disclosure.filter"
+    },
+    {
+      "id": "P04-T02",
+      "issue_number": 44,
+      "title": "Compare sampled guidance",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P04-T05",
+        "P05-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "files": "`providers/base.py`<br>`providers/gemini.py`<br>ProviderSession.propose, GeminiAdapter.stream"
+    },
+    {
+      "id": "P04-T03",
+      "issue_number": 45,
+      "title": "Draw a safe preview",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:frontend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P04-T04",
+        "P04-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "files": "`desktop_ui/overlay.py`<br>GuideOverlay.mark, GuideOverlay.clear"
+    },
+    {
+      "id": "P04-T04",
+      "issue_number": 46,
+      "title": "Prototype ongoing native model input",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P04-T01",
+        "P01-T04",
+        "P05-T04",
+        "P02-T05"
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 12,
+      "files": "providers/live_transport.py, native/capture_host/stream.cpp, providers/gemini_live.py. LiveTransport.open, publish_media, receive_events"
+    },
+    {
+      "id": "P04-T05",
+      "issue_number": 47,
+      "title": "Extend the proposal and verdict schemas",
+      "kind": "task",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P04-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "files": "`runtime/contracts.py`<br>ActionEnvelope.parse, Verdict.validate"
+    },
+    {
+      "id": "P05-T01",
+      "issue_number": 48,
+      "title": "Make policy mandatory",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P04-T03",
+        "P04-T04",
+        "P04-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`runtime/policy.py`<br>`guardrails.py`<br>`tool_registry.py`<br>`agent_engine.py`<br>Policy.assess, GuardrailManager.check_and_authorize, ToolRegistry.execute_tool, AgentEngine.process_query"
+    },
+    {
+      "id": "P05-T02",
+      "issue_number": 49,
+      "title": "Build trusted consent",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P05-T01"
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 5,
+      "files": "`desktop_ui/approval.py`<br>`runtime/grants.py`<br>ReviewDialog.present, GrantStore.consume"
+    },
+    {
+      "id": "P05-T03",
+      "issue_number": 50,
+      "title": "Establish emergency control",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P05-T02"
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 6,
+      "files": "`native/automation_host/control.cpp`<br>`runtime/interrupt.py`<br>StopGate.revoke, InterruptManager.pause"
+    },
+    {
+      "id": "P05-T04",
+      "issue_number": 51,
+      "title": "Secure key handling",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security",
+        "tech:storage"
+      ],
+      "dependencies": [
+        "P01-T01",
+        "P01-T02",
+        "P01-T03",
+        "P01-T04"
+      ],
+      "decision_ids": [
+        "D04"
+      ],
+      "baseline_hours": 5,
+      "files": "`storage/secrets.py`<br>`config.py`<br>SecretVault.load, ProviderSettings.resolve"
+    },
+    {
+      "id": "P05-T05",
+      "issue_number": 52,
+      "title": "Protect consequential effects across interruptions",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P05-T03",
+        "P04-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "files": "`storage/pending.py`<br>PendingEffects.reserve, reconcile"
+    },
+    {
+      "id": "P06-T01",
+      "issue_number": 53,
+      "title": "Bind one target to a healthy candidate stream, scene, scope and current instruction",
+      "kind": "task",
+      "domain": "input",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "files": "`runtime/dispatch.py`<br>`native/automation_host/input.cpp`<br>Dispatcher.commit, InputPort.apply"
+    },
+    {
+      "id": "P06-T02",
+      "issue_number": 54,
+      "title": "Bound physical transitions",
+      "kind": "task",
+      "domain": "input",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P06-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`native/automation_host/held.cpp`<br>HeldInput.release_owned, HeldInput.step"
+    },
+    {
+      "id": "P06-T03",
+      "issue_number": 55,
+      "title": "Verify editor content",
+      "kind": "task",
+      "domain": "input",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P06-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "files": "`runtime/verify.py`<br>`runtime/evidence.py`<br>Verifier.check, EvidenceLedger.record"
+    },
+    {
+      "id": "P06-T04",
+      "issue_number": 56,
+      "title": "Control pointer and selection",
+      "kind": "task",
+      "domain": "input",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P06-T03"
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 8,
+      "files": "`runtime/selection.py`<br>SelectionPort.resolve, verify"
+    },
+    {
+      "id": "P06-T05",
+      "issue_number": 57,
+      "title": "Constrain clipboard operations",
+      "kind": "task",
+      "domain": "input",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P06-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 9,
+      "files": "`runtime/clipboard.py`<br>ClipboardPort.transfer"
+    },
+    {
+      "id": "P07-T01",
+      "issue_number": 58,
+      "title": "Plan goals",
+      "kind": "task",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P06-T01",
+        "P06-T02",
+        "P06-T03",
+        "P06-T04",
+        "P06-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`runtime/planner.py`<br>`runtime/generate.py`<br>TaskPlanner.revise, ActionGenerator.next"
+    },
+    {
+      "id": "P07-T02",
+      "issue_number": 59,
+      "title": "Schedule events",
+      "kind": "task",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P07-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`runtime/events.py`<br>`runtime/scheduler.py`<br>EventManager.publish, Scheduler.advance"
+    },
+    {
+      "id": "P07-T03",
+      "issue_number": 60,
+      "title": "Detect failure and recover",
+      "kind": "task",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P07-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`runtime/recovery.py`<br>RecoveryManager.classify, RecoveryManager.replan"
+    },
+    {
+      "id": "P07-T04",
+      "issue_number": 61,
+      "title": "Close the goal",
+      "kind": "task",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P07-T03"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`runtime/session.py`<br>`runtime/limits.py`<br>SessionController.finish, Limits.admit"
+    },
+    {
+      "id": "P07-T05",
+      "issue_number": 62,
+      "title": "Plan by outcomes and evidence",
+      "kind": "task",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P07-T04",
+        "P03-T05",
+        "P04-T05"
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 12,
+      "files": "`runtime/goals.py`<br>GoalGraph.reconcile, choose"
+    },
+    {
+      "id": "P07-T06",
+      "issue_number": 63,
+      "title": "Track identity across related requests",
+      "kind": "task",
+      "domain": "planner",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P07-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "files": "`runtime/references.py`<br>ReferenceSet.record, resolve"
+    },
+    {
+      "id": "P08-T01",
+      "issue_number": 64,
+      "title": "Acquire microphone",
+      "kind": "task",
+      "domain": "audio",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:audio",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P07-T01",
+        "P07-T02",
+        "P07-T03",
+        "P07-T04",
+        "P07-T05",
+        "P07-T06"
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 5,
+      "files": "`audio/session.py`<br>`audio/vad.py`<br>AudioSession.capture, VoiceDetector.update"
+    },
+    {
+      "id": "P08-T02",
+      "issue_number": 65,
+      "title": "Connect native live input",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P08-T01",
+        "P04-T04",
+        "P02-T05"
+      ],
+      "decision_ids": [
+        "D01",
+        "D04"
+      ],
+      "baseline_hours": 15,
+      "files": "`providers/live_transport.py`<br>`providers/gemini_live.py`<br>`providers/usage.py`<br>LiveTransport.open, GeminiLiveAdapter.open, UsageLedger.reserve"
+    },
+    {
+      "id": "P08-T03",
+      "issue_number": 66,
+      "title": "Support speech correction",
+      "kind": "task",
+      "domain": "audio",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:audio",
+        "tech:backend"
+      ],
+      "dependencies": [
+        "P08-T02"
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 5,
+      "files": "`audio/transcribe.py`<br>`audio/output.py`<br>`voice_engine.py`<br>Transcriber.partial, VoiceOutput.stop, VoiceManager.stop_listening"
+    },
+    {
+      "id": "P08-T04",
+      "issue_number": 67,
+      "title": "Disconnect safely",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P08-T03"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`providers/manager.py`<br>`providers/catalog.py`<br>ProviderManager.switch, ModelCatalog.resolve"
+    },
+    {
+      "id": "P08-T05",
+      "issue_number": 68,
+      "title": "Integrate concurrent correction delivery",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P08-T04",
+        "P04-T04"
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 6,
+      "files": "runtime/interrupt.py, providers/manager.py, providers/live_transport.py. InterruptManager.correct, LiveTransport.submit_correction"
+    },
+    {
+      "id": "P08-T06",
+      "issue_number": 69,
+      "title": "Enforce stream and action freshness",
+      "kind": "task",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P08-T05"
+      ],
+      "decision_ids": [
+        "D01"
+      ],
+      "baseline_hours": 6,
+      "files": "runtime/policy.py, runtime/dispatch.py, runtime/evidence.py. LiveCapabilityGate.admit, Dispatcher.commit"
+    },
+    {
+      "id": "P08-T07",
+      "issue_number": 70,
+      "title": "Prove native transport failure handling",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P02-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "files": "`providers/live_transport.py`<br>LiveTransport.check_health"
+    },
+    {
+      "id": "P09-T01",
+      "issue_number": 71,
+      "title": "Launch and onboard",
+      "kind": "task",
+      "domain": "desktop",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "dependencies": [
+        "P08-T01",
+        "P08-T02",
+        "P08-T03",
+        "P08-T04",
+        "P08-T05",
+        "P08-T06",
+        "P08-T07"
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 4,
+      "files": "`desktop_ui/onboarding.py`<br>`desktop_ui/tray.py`<br>Onboarding.choose, Tray.activate"
+    },
+    {
+      "id": "P09-T02",
+      "issue_number": 72,
+      "title": "Steer in place",
+      "kind": "task",
+      "domain": "desktop",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "dependencies": [
+        "P09-T01"
+      ],
+      "decision_ids": [
+        "D09"
+      ],
+      "baseline_hours": 4,
+      "files": "`desktop_ui/panel.py`<br>`desktop_ui/settings.py`<br>Panel.steer, Settings.apply"
+    },
+    {
+      "id": "P09-T03",
+      "issue_number": 73,
+      "title": "Check overlay behavior",
+      "kind": "task",
+      "domain": "desktop",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "dependencies": [
+        "P09-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "files": "`desktop_ui/overlay.py`<br>GuideOverlay.follow, GuideOverlay.dismiss"
+    },
+    {
+      "id": "P09-T04",
+      "issue_number": 74,
+      "title": "Expose live capability and fallback status",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:frontend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P09-T03",
+        "P08-T06"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 3,
+      "files": "desktop_ui/panel.py, desktop_ui/settings.py. Panel.show_capability, Settings.select_mode"
+    },
+    {
+      "id": "P09-T05",
+      "issue_number": 75,
+      "title": "Review ambiguous and consequential requests",
+      "kind": "task",
+      "domain": "desktop",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "dependencies": [
+        "P09-T04",
+        "P05-T05"
+      ],
+      "decision_ids": [
+        "D02"
+      ],
+      "baseline_hours": 8,
+      "files": "`desktop_ui/review.py`<br>EffectReview.present"
+    },
+    {
+      "id": "P10-T01",
+      "issue_number": 76,
+      "title": "Launch and identify",
+      "kind": "task",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P09-T01",
+        "P09-T02",
+        "P09-T03",
+        "P09-T04",
+        "P09-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "files": "`tools/app_lifecycle.py`<br>`runtime/launch.py`<br>AppLifecycleTools.find_window, Launcher.open"
+    },
+    {
+      "id": "P10-T02",
+      "issue_number": 77,
+      "title": "Handoff evidence",
+      "kind": "task",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P10-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "files": "`runtime/handoff.py`<br>AppHandoff.transfer"
+    },
+    {
+      "id": "P10-T03",
+      "issue_number": 78,
+      "title": "Handle refusal",
+      "kind": "task",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P10-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 7,
+      "files": "`runtime/verify.py`<br>`runtime/handoff.py`<br>Verifier.cross_app, AppHandoff.block"
+    },
+    {
+      "id": "P10-T04",
+      "issue_number": 79,
+      "title": "Discover and manage windows",
+      "kind": "task",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P10-T01",
+        "P07-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 14,
+      "files": "`runtime/windows.py`<br>WindowIndex.discover, manage"
+    },
+    {
+      "id": "P10-T05",
+      "issue_number": 80,
+      "title": "Expose supported Windows controls",
+      "kind": "task",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P10-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 11,
+      "files": "`runtime/system_controls.py`<br>SystemControls.resolve, read"
+    },
+    {
+      "id": "P10-T06",
+      "issue_number": 81,
+      "title": "Resolve and organize scoped items",
+      "kind": "task",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P10-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 10,
+      "files": "`runtime/files.py`<br>FileScope.resolve, rank"
+    },
+    {
+      "id": "P10-T07",
+      "issue_number": 82,
+      "title": "Protect file lifecycle changes",
+      "kind": "task",
+      "domain": "workflows",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P10-T06",
+        "P05-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 15,
+      "files": "`runtime/files.py`<br>FilePort.apply, inspect"
+    },
+    {
+      "id": "P11-T01",
+      "issue_number": 83,
+      "title": "Scope browser",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P10-T01",
+        "P10-T02",
+        "P10-T03",
+        "P10-T04",
+        "P10-T05",
+        "P10-T06",
+        "P10-T07"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`tools/web_playwright.py`<br>`runtime/browser.py`<br>WebPlaywrightTools.get_page_snapshot, BrowserPort.resolve"
+    },
+    {
+      "id": "P11-T02",
+      "issue_number": 84,
+      "title": "Support extended input",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`native/automation_host/input.cpp`<br>`runtime/dispatch.py`<br>InputPort.drag, Dispatcher.scroll"
+    },
+    {
+      "id": "P11-T03",
+      "issue_number": 85,
+      "title": "Create a document",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`runtime/document.py`<br>DocumentWorkflow.save, DocumentWorkflow.verify"
+    },
+    {
+      "id": "P11-T04",
+      "issue_number": 86,
+      "title": "Block indirect requests",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P11-T03"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`runtime/policy.py`<br>`perception/privacy.py`<br>Policy.check_origin, Disclosure.inspect"
+    },
+    {
+      "id": "P11-T05",
+      "issue_number": 87,
+      "title": "Track tabs by identity",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T01",
+        "P07-T06"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "files": "`runtime/tabs.py`<br>TabIndex.diff, resolve"
+    },
+    {
+      "id": "P11-T06",
+      "issue_number": 88,
+      "title": "Navigate dynamic sites and forms",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T05",
+        "P11-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "files": "`runtime/browser.py`<br>BrowserPort.navigate, inspect"
+    },
+    {
+      "id": "P11-T07",
+      "issue_number": 89,
+      "title": "Gate document transfers",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P11-T06",
+        "P10-T07"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "files": "`runtime/transfers.py`<br>TransferPort.bind, verify"
+    },
+    {
+      "id": "P11-T08",
+      "issue_number": 90,
+      "title": "Disambiguate recipients and drafts",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T04",
+        "P09-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 10,
+      "files": "`runtime/communication.py`<br>Conversation.resolve, inspect_draft"
+    },
+    {
+      "id": "P11-T09",
+      "issue_number": 91,
+      "title": "Guard sends, attachments and calls",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P11-T08",
+        "P11-T07",
+        "P05-T05"
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 14,
+      "files": "`runtime/communication.py`<br>Conversation.check_effect, reconcile"
+    },
+    {
+      "id": "P11-T10",
+      "issue_number": 92,
+      "title": "Compare offerings and verify cart changes",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T06",
+        "P09-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 12,
+      "files": "`runtime/commerce.py`<br>Basket.compare, reconcile"
+    },
+    {
+      "id": "P11-T11",
+      "issue_number": 93,
+      "title": "Bind order review and reconciliation",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P11-T10",
+        "P05-T05"
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 16,
+      "files": "`runtime/commerce.py`<br>OrderReview.bind, reconcile"
+    },
+    {
+      "id": "P11-T12",
+      "issue_number": 94,
+      "title": "Verify research and office artifacts",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T03",
+        "P11-T06",
+        "P10-T07"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 16,
+      "files": "`runtime/document.py`<br>ArtifactCheck.compare"
+    },
+    {
+      "id": "P11-T13",
+      "issue_number": 95,
+      "title": "Scope development assistance",
+      "kind": "task",
+      "domain": "browser",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "dependencies": [
+        "P11-T12"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 9,
+      "files": "`runtime/document.py`<br>ArtifactCheck.review_edit"
+    },
+    {
+      "id": "P12-T01",
+      "issue_number": 96,
+      "title": "Bound context",
+      "kind": "task",
+      "domain": "memory",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "dependencies": [
+        "P11-T01",
+        "P11-T02",
+        "P11-T03",
+        "P11-T04",
+        "P11-T05",
+        "P11-T06",
+        "P11-T07",
+        "P11-T08",
+        "P11-T09",
+        "P11-T10",
+        "P11-T11",
+        "P11-T12",
+        "P11-T13"
+      ],
+      "decision_ids": [
+        "D07"
+      ],
+      "baseline_hours": 6,
+      "files": "`runtime/context.py`<br>`storage/preferences.py`<br>ContextManager.compact, MemoryManager.reset"
+    },
+    {
+      "id": "P12-T02",
+      "issue_number": 97,
+      "title": "Handle evolving goals",
+      "kind": "task",
+      "domain": "memory",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "dependencies": [
+        "P12-T01"
+      ],
+      "decision_ids": [
+        "D07"
+      ],
+      "baseline_hours": 6,
+      "files": "`runtime/planner.py`<br>`runtime/interrupt.py`<br>TaskPlanner.reconcile, InterruptManager.correct"
+    },
+    {
+      "id": "P12-T03",
+      "issue_number": 98,
+      "title": "Add local inference",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P12-T02"
+      ],
+      "decision_ids": [
+        "D04",
+        "D08"
+      ],
+      "baseline_hours": 5,
+      "files": "`providers/ollama.py`<br>`providers/local_vlm.py`<br>OllamaAdapter.propose, LocalVision.describe"
+    },
+    {
+      "id": "P12-T04",
+      "issue_number": 99,
+      "title": "Integrate OpenAI",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "files": "`providers/openai.py`<br>ResponsesAdapter.propose"
+    },
+    {
+      "id": "P12-T05",
+      "issue_number": 100,
+      "title": "Integrate Claude",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "files": "`providers/anthropic.py`<br>ClaudeAdapter.propose"
+    },
+    {
+      "id": "P12-T06",
+      "issue_number": 101,
+      "title": "Integrate OpenRouter",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "files": "`providers/openrouter.py`<br>RouterAdapter.propose"
+    },
+    {
+      "id": "P12-T07",
+      "issue_number": 102,
+      "title": "Integrate custom",
+      "kind": "task",
+      "domain": "providers",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [
+        "P08-T04",
+        "P05-T01",
+        "P05-T02",
+        "P05-T03",
+        "P05-T04",
+        "P05-T05"
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 6,
+      "files": "`providers/custom.py`<br>CustomAdapter.propose"
+    },
+    {
+      "id": "P12-T08",
+      "issue_number": 103,
+      "title": "Admit extensible integrations",
+      "kind": "task",
+      "domain": "memory",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:security",
+        "tech:storage",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P12-T02",
+        "P08-T07"
+      ],
+      "decision_ids": [
+        "D08"
+      ],
+      "baseline_hours": 10,
+      "files": "`runtime/integrations.py`<br>IntegrationCatalog.admit"
+    },
+    {
+      "id": "P13-T01",
+      "issue_number": 104,
+      "title": "Separate stage metrics",
+      "kind": "task",
+      "domain": "performance",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:performance"
+      ],
+      "dependencies": [
+        "P12-T03",
+        "P12-T08"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "files": "`runtime/metrics.py`<br>`providers/usage.py`<br>Timelines.percentiles, UsageLedger.reconcile"
+    },
+    {
+      "id": "P13-T02",
+      "issue_number": 105,
+      "title": "Adapt optional OCR and fallback workload only",
+      "kind": "task",
+      "domain": "performance",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:performance"
+      ],
+      "dependencies": [
+        "P13-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 4,
+      "files": "`perception/sampling.py`<br>Sampler.select"
+    },
+    {
+      "id": "P13-T03",
+      "issue_number": 106,
+      "title": "Bound resource use",
+      "kind": "task",
+      "domain": "performance",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:performance"
+      ],
+      "dependencies": [
+        "P13-T02"
+      ],
+      "decision_ids": [
+        "D03",
+        "D04"
+      ],
+      "baseline_hours": 3,
+      "files": "`runtime/limits.py`<br>Limits.shed_load"
+    },
+    {
+      "id": "P14-T01",
+      "issue_number": 107,
+      "title": "Audit permissions",
+      "kind": "task",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P13-T01",
+        "P13-T02",
+        "P13-T03"
+      ],
+      "decision_ids": [
+        "D12"
+      ],
+      "baseline_hours": 6,
+      "files": "`runtime/policy.py`<br>`runtime/grants.py`<br>`SECURITY.md`<br>Policy.assess, GrantStore.consume"
+    },
+    {
+      "id": "P14-T02",
+      "issue_number": 108,
+      "title": "Audit cancellation",
+      "kind": "task",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P14-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 6,
+      "files": "`runtime/interrupt.py`<br>`native/automation_host/control.cpp`<br>InterruptManager.pause, StopGate.revoke"
+    },
+    {
+      "id": "P14-T03",
+      "issue_number": 109,
+      "title": "Audit privacy",
+      "kind": "task",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P14-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 5,
+      "files": "`storage/secrets.py`<br>`storage/preferences.py`<br>`docs/privacy.md`<br>SecretVault.clear, MemoryManager.expire"
+    },
+    {
+      "id": "P14-T04",
+      "issue_number": 110,
+      "title": "Review coverage",
+      "kind": "task",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P14-T03",
+        "P14-T07"
+      ],
+      "decision_ids": [
+        "D03",
+        "D11"
+      ],
+      "baseline_hours": 5,
+      "files": "`docs/support.md`<br>`docs/manual-validation.md`<br>Support matrix and evidence register"
+    },
+    {
+      "id": "P14-T05",
+      "issue_number": 111,
+      "title": "Qualify mandatory live release",
+      "kind": "task",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P14-T04",
+        "P09-T04",
+        "P02-T05"
+      ],
+      "decision_ids": [],
+      "baseline_hours": 8,
+      "files": "docs/manual-validation.md, docs/support.md, runtime/metrics.py. Timelines.record, release evidence register"
+    },
+    {
+      "id": "P14-T06",
+      "issue_number": 112,
+      "title": "Evaluate unfamiliar apps and redirection",
+      "kind": "task",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P14-T03",
+        "P07-T06",
+        "P08-T07"
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 12,
+      "files": "`docs/manual-validation.md`<br>Transfer evidence register"
+    },
+    {
+      "id": "P14-T07",
+      "issue_number": 113,
+      "title": "Audit workflow accuracy and duplicate protection",
+      "kind": "task",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P14-T06",
+        "P12-T08",
+        "P11-T01",
+        "P11-T02",
+        "P11-T03",
+        "P11-T04",
+        "P11-T05",
+        "P11-T06",
+        "P11-T07",
+        "P11-T08",
+        "P11-T09",
+        "P11-T10",
+        "P11-T11",
+        "P11-T12",
+        "P11-T13"
+      ],
+      "decision_ids": [
+        "D10"
+      ],
+      "baseline_hours": 18,
+      "files": "`docs/support.md`<br>Workflow acceptance register"
+    },
+    {
+      "id": "P15-T01",
+      "issue_number": 114,
+      "title": "Lock build",
+      "kind": "task",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [
+        "P14-T01",
+        "P14-T02",
+        "P14-T03",
+        "P14-T04",
+        "P14-T05",
+        "P14-T06",
+        "P14-T07"
+      ],
+      "decision_ids": [
+        "D05"
+      ],
+      "baseline_hours": 6,
+      "files": "`packaging/dependencies.lock`<br>`.github/workflows/checks.yml`<br>Dependency resolution and CI gates"
+    },
+    {
+      "id": "P15-T02",
+      "issue_number": 115,
+      "title": "Prepare packages",
+      "kind": "task",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [
+        "P15-T01"
+      ],
+      "decision_ids": [
+        "D06"
+      ],
+      "baseline_hours": 6,
+      "files": "`packaging/portable.spec`<br>`packaging/AppxManifest.xml`<br>Portable folder and signed MSIX definitions"
+    },
+    {
+      "id": "P15-T03",
+      "issue_number": 116,
+      "title": "Protect releases",
+      "kind": "task",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:devops",
+        "tech:release",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P15-T02"
+      ],
+      "decision_ids": [
+        "D05",
+        "D06",
+        "D12"
+      ],
+      "baseline_hours": 5,
+      "files": "`.github/workflows/release.yml`<br>`packaging/updates.md`<br>Release workflow and update policy"
+    },
+    {
+      "id": "P15-T04",
+      "issue_number": 117,
+      "title": "Document support",
+      "kind": "task",
+      "domain": "release",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:devops",
+        "tech:documentation",
+        "tech:release"
+      ],
+      "dependencies": [
+        "P15-T03"
+      ],
+      "decision_ids": [
+        "D05",
+        "D11"
+      ],
+      "baseline_hours": 5,
+      "files": "`README.md`<br>`LICENSE`<br>`THIRD_PARTY_NOTICES.md`<br>`CONTRIBUTING.md`<br>`docs/user-guide.md`<br>Publication review and user guide"
+    },
+    {
+      "id": "P15-T05",
+      "issue_number": 118,
+      "title": "Rehearse nondeveloper installation",
+      "kind": "task",
+      "domain": "release",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:devops",
+        "tech:documentation",
+        "tech:release"
+      ],
+      "dependencies": [
+        "P15-T04"
+      ],
+      "decision_ids": [
+        "D03",
+        "D06",
+        "D13"
+      ],
+      "baseline_hours": 12,
+      "files": "`docs/user-guide.md`<br>First-run and recovery guide"
+    },
+    {
+      "id": "D01",
+      "issue_number": 119,
+      "title": "Select and qualify the primary live model interface",
+      "kind": "decision",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D02",
+      "issue_number": 120,
+      "title": "Approve sharing scope and private handoffs",
+      "kind": "decision",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D03",
+      "issue_number": 121,
+      "title": "Approve hardware and Windows support matrix",
+      "kind": "decision",
+      "domain": "capture",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D04",
+      "issue_number": 122,
+      "title": "Approve API budgets and credential handling",
+      "kind": "decision",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D05",
+      "issue_number": 6,
+      "title": "Approve licensing and repository protection",
+      "kind": "decision",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D06",
+      "issue_number": 123,
+      "title": "Select packaging signing and update policy",
+      "kind": "decision",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D07",
+      "issue_number": 124,
+      "title": "Approve retained memory and deletion behavior",
+      "kind": "decision",
+      "domain": "memory",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D08",
+      "issue_number": 125,
+      "title": "Approve supported provider and local-model configurations",
+      "kind": "decision",
+      "domain": "providers",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D09",
+      "issue_number": 126,
+      "title": "Approve voice focus and emergency-control defaults",
+      "kind": "decision",
+      "domain": "desktop",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:accessibility",
+        "tech:architecture",
+        "tech:frontend",
+        "tech:security"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D10",
+      "issue_number": 127,
+      "title": "Approve workflow acceptance and holdout matrix",
+      "kind": "decision",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:testing"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D11",
+      "issue_number": 128,
+      "title": "Resolve original prompt coverage and research gaps",
+      "kind": "decision",
+      "domain": "product",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:documentation",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D12",
+      "issue_number": 129,
+      "title": "Approve collaboration and review authority",
+      "kind": "decision",
+      "domain": "foundation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "D13",
+      "issue_number": 130,
+      "title": "Approve full-feature release and phase entry",
+      "kind": "decision",
+      "domain": "product",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:architecture",
+        "tech:system-design"
+      ],
+      "dependencies": [],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X1",
+      "issue_number": 7,
+      "title": "Continuous capture",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P02-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X2",
+      "issue_number": 131,
+      "title": "Visual grounding",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P03-T04",
+        "P04-T03"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X3",
+      "issue_number": 132,
+      "title": "Live model understanding",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X4",
+      "issue_number": 133,
+      "title": "Concurrent observation and action",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P07-T04",
+        "P08-T06",
+        "X1",
+        "X2"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X5",
+      "issue_number": 134,
+      "title": "Interruption and cancellation",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P06-T02",
+        "P08-T06"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X6",
+      "issue_number": 135,
+      "title": "Unfamiliar applications",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P07-T05",
+        "P08-T07"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X7",
+      "issue_number": 136,
+      "title": "Uncertain external effects",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P05-T05",
+        "P11-T11"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "X8",
+      "issue_number": 137,
+      "title": "Packaged installation",
+      "kind": "experiment",
+      "domain": "validation",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P15-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "G01",
+      "issue_number": 138,
+      "title": "Observation during slow reasoning",
+      "kind": "gate",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "G02",
+      "issue_number": 139,
+      "title": "Ongoing updates reach and inform the model",
+      "kind": "gate",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "G03",
+      "issue_number": 140,
+      "title": "Correction during processing and execution",
+      "kind": "gate",
+      "domain": "validation",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "G04",
+      "issue_number": 141,
+      "title": "Stale evidence rejected",
+      "kind": "gate",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "G05",
+      "issue_number": 142,
+      "title": "Immediate Stop and takeover",
+      "kind": "gate",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "G06",
+      "issue_number": 143,
+      "title": "No normal-operation screenshot files",
+      "kind": "gate",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "G07",
+      "issue_number": 144,
+      "title": "Honest mode indication",
+      "kind": "gate",
+      "domain": "validation",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:frontend",
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P08-T06",
+        "P08-T07",
+        "P14-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R01",
+      "issue_number": 4,
+      "title": "Build native helpers reproducibly in Windows CI",
+      "kind": "release",
+      "domain": "foundation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "P15-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R02",
+      "issue_number": 145,
+      "title": "Audit dependency licenses and release contents",
+      "kind": "release",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [
+        "P15-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R03",
+      "issue_number": 146,
+      "title": "Review security boundaries and repository exposure",
+      "kind": "release",
+      "domain": "safety",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P14-T01"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R04",
+      "issue_number": 147,
+      "title": "Verify crash recovery and version migration",
+      "kind": "release",
+      "domain": "memory",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "dependencies": [
+        "P12-T01",
+        "P05-T05",
+        "P15-T02"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R05",
+      "issue_number": 148,
+      "title": "Validate accessibility and operator documentation",
+      "kind": "release",
+      "domain": "desktop",
+      "assignee": "ahmwx",
+      "reviewer": "Karanultra",
+      "labels": [
+        "tech:accessibility",
+        "tech:documentation",
+        "tech:frontend"
+      ],
+      "dependencies": [
+        "P09-T05",
+        "P15-T04"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R06",
+      "issue_number": 149,
+      "title": "Rehearse signed release and rollback process",
+      "kind": "release",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:devops",
+        "tech:release",
+        "tech:security"
+      ],
+      "dependencies": [
+        "P15-T03",
+        "D06"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R07",
+      "issue_number": 150,
+      "title": "Audit full release scope against sources",
+      "kind": "release",
+      "domain": "validation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:documentation",
+        "tech:testing"
+      ],
+      "dependencies": [
+        "P14-T04",
+        "D11"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R08",
+      "issue_number": 151,
+      "title": "Approve the first full-feature release candidate",
+      "kind": "release",
+      "domain": "release",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "dependencies": [
+        "P15-T05",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "R10"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R09",
+      "issue_number": 152,
+      "title": "Validate graphics and operating-system matrix",
+      "kind": "release",
+      "domain": "capture",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "dependencies": [
+        "P03-T03",
+        "P13-T03",
+        "D03"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    },
+    {
+      "id": "R10",
+      "issue_number": 5,
+      "title": "Complete contribution and repository controls",
+      "kind": "release",
+      "domain": "foundation",
+      "assignee": "Karanultra",
+      "reviewer": "ahmwx",
+      "labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "dependencies": [
+        "D12"
+      ],
+      "decision_ids": [],
+      "baseline_hours": null,
+      "files": ""
+    }
+  ]
+}

@@ -1,0 +1,1893 @@
+{
+  "repository": "Karanultra/Personal_AI_Assistant",
+  "owner": "Karanultra",
+  "frontend_owner": "ahmwx",
+  "results": [
+    {
+      "id": "PLAN",
+      "number": 10,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/10",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:09Z"
+    },
+    {
+      "id": "DECISIONS",
+      "number": 11,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/11",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:13Z"
+    },
+    {
+      "id": "VALIDATION",
+      "number": 12,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/12",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:17Z"
+    },
+    {
+      "id": "RELEASE",
+      "number": 13,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/13",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:21Z"
+    },
+    {
+      "id": "P01",
+      "number": 14,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/14",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:24Z"
+    },
+    {
+      "id": "P02",
+      "number": 15,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/15",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:28Z"
+    },
+    {
+      "id": "P03",
+      "number": 16,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/16",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:32Z"
+    },
+    {
+      "id": "P04",
+      "number": 17,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/17",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:36Z"
+    },
+    {
+      "id": "P05",
+      "number": 18,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/18",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:41Z"
+    },
+    {
+      "id": "P06",
+      "number": 19,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/19",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:45Z"
+    },
+    {
+      "id": "P07",
+      "number": 20,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/20",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:49Z"
+    },
+    {
+      "id": "P08",
+      "number": 21,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/21",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:audio",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:53Z"
+    },
+    {
+      "id": "P09",
+      "number": 22,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/22",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:accessibility",
+        "tech:architecture",
+        "tech:frontend"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:54:57Z"
+    },
+    {
+      "id": "P10",
+      "number": 23,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/23",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:01Z"
+    },
+    {
+      "id": "P11",
+      "number": 24,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/24",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:05Z"
+    },
+    {
+      "id": "P12",
+      "number": 25,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/25",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:storage"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:10Z"
+    },
+    {
+      "id": "P13",
+      "number": 26,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/26",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:performance"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:14Z"
+    },
+    {
+      "id": "P14",
+      "number": 27,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/27",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:18Z"
+    },
+    {
+      "id": "P15",
+      "number": 28,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/28",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:22Z"
+    },
+    {
+      "id": "P01-T01",
+      "number": 29,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/29",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:documentation",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:26Z"
+    },
+    {
+      "id": "P01-T02",
+      "number": 30,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/30",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:frontend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:30Z"
+    },
+    {
+      "id": "P01-T03",
+      "number": 31,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/31",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:frontend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:34Z"
+    },
+    {
+      "id": "P01-T04",
+      "number": 32,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/32",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:37Z"
+    },
+    {
+      "id": "P02-T01",
+      "number": 33,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/33",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:42Z"
+    },
+    {
+      "id": "P02-T02",
+      "number": 34,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/34",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:46Z"
+    },
+    {
+      "id": "P02-T03",
+      "number": 35,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/35",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:50Z"
+    },
+    {
+      "id": "P02-T04",
+      "number": 36,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/36",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:frontend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:55:56Z"
+    },
+    {
+      "id": "P02-T05",
+      "number": 37,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/37",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:01Z"
+    },
+    {
+      "id": "P03-T01",
+      "number": 38,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/38",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:04Z"
+    },
+    {
+      "id": "P03-T02",
+      "number": 39,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/39",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:08Z"
+    },
+    {
+      "id": "P03-T03",
+      "number": 40,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/40",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:12Z"
+    },
+    {
+      "id": "P03-T04",
+      "number": 41,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/41",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:16Z"
+    },
+    {
+      "id": "P03-T05",
+      "number": 42,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/42",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:system-design",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:20Z"
+    },
+    {
+      "id": "P04-T01",
+      "number": 43,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/43",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:23Z"
+    },
+    {
+      "id": "P04-T02",
+      "number": 44,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/44",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:27Z"
+    },
+    {
+      "id": "P04-T03",
+      "number": 45,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/45",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:frontend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:31Z"
+    },
+    {
+      "id": "P04-T04",
+      "number": 46,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/46",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:35Z"
+    },
+    {
+      "id": "P04-T05",
+      "number": 47,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/47",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:39Z"
+    },
+    {
+      "id": "P05-T01",
+      "number": 48,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/48",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:42Z"
+    },
+    {
+      "id": "P05-T02",
+      "number": 49,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/49",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:46Z"
+    },
+    {
+      "id": "P05-T03",
+      "number": 50,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/50",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:50Z"
+    },
+    {
+      "id": "P05-T04",
+      "number": 51,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/51",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security",
+        "tech:storage"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:54Z"
+    },
+    {
+      "id": "P05-T05",
+      "number": 52,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/52",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:56:58Z"
+    },
+    {
+      "id": "P06-T01",
+      "number": 53,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/53",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:02Z"
+    },
+    {
+      "id": "P06-T02",
+      "number": 54,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/54",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:05Z"
+    },
+    {
+      "id": "P06-T03",
+      "number": 55,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/55",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:10Z"
+    },
+    {
+      "id": "P06-T04",
+      "number": 56,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/56",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:13Z"
+    },
+    {
+      "id": "P06-T05",
+      "number": 57,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/57",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:18Z"
+    },
+    {
+      "id": "P07-T01",
+      "number": 58,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/58",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:21Z"
+    },
+    {
+      "id": "P07-T02",
+      "number": 59,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/59",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:26Z"
+    },
+    {
+      "id": "P07-T03",
+      "number": 60,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/60",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:30Z"
+    },
+    {
+      "id": "P07-T04",
+      "number": 61,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/61",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:35Z"
+    },
+    {
+      "id": "P07-T05",
+      "number": 62,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/62",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:39Z"
+    },
+    {
+      "id": "P07-T06",
+      "number": 63,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/63",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:43Z"
+    },
+    {
+      "id": "P08-T01",
+      "number": 64,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/64",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:audio",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:47Z"
+    },
+    {
+      "id": "P08-T02",
+      "number": 65,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/65",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:51Z"
+    },
+    {
+      "id": "P08-T03",
+      "number": 66,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/66",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:audio",
+        "tech:backend"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:55Z"
+    },
+    {
+      "id": "P08-T04",
+      "number": 67,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/67",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:57:59Z"
+    },
+    {
+      "id": "P08-T05",
+      "number": 68,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/68",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:03Z"
+    },
+    {
+      "id": "P08-T06",
+      "number": 69,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/69",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:07Z"
+    },
+    {
+      "id": "P08-T07",
+      "number": 70,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/70",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:11Z"
+    },
+    {
+      "id": "P09-T01",
+      "number": 71,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/71",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:14Z"
+    },
+    {
+      "id": "P09-T02",
+      "number": 72,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/72",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:17Z"
+    },
+    {
+      "id": "P09-T03",
+      "number": 73,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/73",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:21Z"
+    },
+    {
+      "id": "P09-T04",
+      "number": 74,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/74",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:frontend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:25Z"
+    },
+    {
+      "id": "P09-T05",
+      "number": 75,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/75",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:accessibility",
+        "tech:frontend"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:28Z"
+    },
+    {
+      "id": "P10-T01",
+      "number": 76,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/76",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:32Z"
+    },
+    {
+      "id": "P10-T02",
+      "number": 77,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/77",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:36Z"
+    },
+    {
+      "id": "P10-T03",
+      "number": 78,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/78",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:39Z"
+    },
+    {
+      "id": "P10-T04",
+      "number": 79,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/79",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:43Z"
+    },
+    {
+      "id": "P10-T05",
+      "number": 80,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/80",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:47Z"
+    },
+    {
+      "id": "P10-T06",
+      "number": 81,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/81",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:51Z"
+    },
+    {
+      "id": "P10-T07",
+      "number": 82,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/82",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:security",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:55Z"
+    },
+    {
+      "id": "P11-T01",
+      "number": 83,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/83",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:58:58Z"
+    },
+    {
+      "id": "P11-T02",
+      "number": 84,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/84",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:02Z"
+    },
+    {
+      "id": "P11-T03",
+      "number": 85,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/85",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:06Z"
+    },
+    {
+      "id": "P11-T04",
+      "number": 86,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/86",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:10Z"
+    },
+    {
+      "id": "P11-T05",
+      "number": 87,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/87",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:13Z"
+    },
+    {
+      "id": "P11-T06",
+      "number": 88,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/88",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:17Z"
+    },
+    {
+      "id": "P11-T07",
+      "number": 89,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/89",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:20Z"
+    },
+    {
+      "id": "P11-T08",
+      "number": 90,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/90",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:24Z"
+    },
+    {
+      "id": "P11-T09",
+      "number": 91,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/91",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:27Z"
+    },
+    {
+      "id": "P11-T10",
+      "number": 92,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/92",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:31Z"
+    },
+    {
+      "id": "P11-T11",
+      "number": 93,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/93",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:35Z"
+    },
+    {
+      "id": "P11-T12",
+      "number": 94,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/94",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:40Z"
+    },
+    {
+      "id": "P11-T13",
+      "number": 95,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/95",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:backend",
+        "tech:browser-automation"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:43Z"
+    },
+    {
+      "id": "P12-T01",
+      "number": 96,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/96",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:48Z"
+    },
+    {
+      "id": "P12-T02",
+      "number": 97,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/97",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:52Z"
+    },
+    {
+      "id": "P12-T03",
+      "number": 98,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/98",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T08:59:56Z"
+    },
+    {
+      "id": "P12-T04",
+      "number": 99,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/99",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:00Z"
+    },
+    {
+      "id": "P12-T05",
+      "number": 100,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/100",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:04Z"
+    },
+    {
+      "id": "P12-T06",
+      "number": 101,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/101",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:07Z"
+    },
+    {
+      "id": "P12-T07",
+      "number": 102,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/102",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:12Z"
+    },
+    {
+      "id": "P12-T08",
+      "number": 103,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/103",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:backend",
+        "tech:security",
+        "tech:storage",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:16Z"
+    },
+    {
+      "id": "P13-T01",
+      "number": 104,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/104",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:performance"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:19Z"
+    },
+    {
+      "id": "P13-T02",
+      "number": 105,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/105",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:performance"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:24Z"
+    },
+    {
+      "id": "P13-T03",
+      "number": 106,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/106",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:performance"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:28Z"
+    },
+    {
+      "id": "P14-T01",
+      "number": 107,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/107",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:31Z"
+    },
+    {
+      "id": "P14-T02",
+      "number": 108,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/108",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:35Z"
+    },
+    {
+      "id": "P14-T03",
+      "number": 109,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/109",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:39Z"
+    },
+    {
+      "id": "P14-T04",
+      "number": 110,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/110",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:42Z"
+    },
+    {
+      "id": "P14-T05",
+      "number": 111,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/111",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:46Z"
+    },
+    {
+      "id": "P14-T06",
+      "number": 112,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/112",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:50Z"
+    },
+    {
+      "id": "P14-T07",
+      "number": 113,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/113",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:53Z"
+    },
+    {
+      "id": "P15-T01",
+      "number": 114,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/114",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:00:57Z"
+    },
+    {
+      "id": "P15-T02",
+      "number": 115,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/115",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:01Z"
+    },
+    {
+      "id": "P15-T03",
+      "number": 116,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/116",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:devops",
+        "tech:release",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:05Z"
+    },
+    {
+      "id": "P15-T04",
+      "number": 117,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/117",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:devops",
+        "tech:documentation",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:09Z"
+    },
+    {
+      "id": "P15-T05",
+      "number": 118,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/118",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:devops",
+        "tech:documentation",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:12Z"
+    },
+    {
+      "id": "D01",
+      "number": 119,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/119",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:16Z"
+    },
+    {
+      "id": "D02",
+      "number": 120,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/120",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:20Z"
+    },
+    {
+      "id": "D03",
+      "number": 121,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/121",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:25Z"
+    },
+    {
+      "id": "D04",
+      "number": 122,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/122",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:29Z"
+    },
+    {
+      "id": "D05",
+      "number": 6,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/6",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:33Z"
+    },
+    {
+      "id": "D06",
+      "number": 123,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/123",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:38Z"
+    },
+    {
+      "id": "D07",
+      "number": 124,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/124",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:42Z"
+    },
+    {
+      "id": "D08",
+      "number": 125,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/125",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:ai-integration",
+        "tech:architecture",
+        "tech:backend",
+        "tech:streaming"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:46Z"
+    },
+    {
+      "id": "D09",
+      "number": 126,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/126",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:accessibility",
+        "tech:architecture",
+        "tech:frontend",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:51Z"
+    },
+    {
+      "id": "D10",
+      "number": 127,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/127",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:54Z"
+    },
+    {
+      "id": "D11",
+      "number": 128,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/128",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:documentation",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:01:58Z"
+    },
+    {
+      "id": "D12",
+      "number": 129,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/129",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:02Z"
+    },
+    {
+      "id": "D13",
+      "number": 130,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/130",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:architecture",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:06Z"
+    },
+    {
+      "id": "X1",
+      "number": 7,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/7",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:09Z"
+    },
+    {
+      "id": "X2",
+      "number": 131,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/131",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:13Z"
+    },
+    {
+      "id": "X3",
+      "number": 132,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/132",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:16Z"
+    },
+    {
+      "id": "X4",
+      "number": 133,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/133",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:20Z"
+    },
+    {
+      "id": "X5",
+      "number": 134,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/134",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:23Z"
+    },
+    {
+      "id": "X6",
+      "number": 135,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/135",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:27Z"
+    },
+    {
+      "id": "X7",
+      "number": 136,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/136",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:31Z"
+    },
+    {
+      "id": "X8",
+      "number": 137,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/137",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:34Z"
+    },
+    {
+      "id": "G01",
+      "number": 138,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/138",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:38Z"
+    },
+    {
+      "id": "G02",
+      "number": 139,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/139",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:42Z"
+    },
+    {
+      "id": "G03",
+      "number": 140,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/140",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:46Z"
+    },
+    {
+      "id": "G04",
+      "number": 141,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/141",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:50Z"
+    },
+    {
+      "id": "G05",
+      "number": 142,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/142",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:54Z"
+    },
+    {
+      "id": "G06",
+      "number": 143,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/143",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:02:58Z"
+    },
+    {
+      "id": "G07",
+      "number": 144,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/144",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:frontend",
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:02Z"
+    },
+    {
+      "id": "R01",
+      "number": 4,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/4",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:06Z"
+    },
+    {
+      "id": "R02",
+      "number": 145,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/145",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:09Z"
+    },
+    {
+      "id": "R03",
+      "number": 146,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/146",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:privacy",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:13Z"
+    },
+    {
+      "id": "R04",
+      "number": 147,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/147",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:caching",
+        "tech:database",
+        "tech:security",
+        "tech:storage"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:17Z"
+    },
+    {
+      "id": "R05",
+      "number": 148,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/148",
+      "assignee": "ahmwx",
+      "technical_labels": [
+        "tech:accessibility",
+        "tech:documentation",
+        "tech:frontend"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:21Z"
+    },
+    {
+      "id": "R06",
+      "number": 149,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/149",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:devops",
+        "tech:release",
+        "tech:security"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:25Z"
+    },
+    {
+      "id": "R07",
+      "number": 150,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/150",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:documentation",
+        "tech:testing"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:28Z"
+    },
+    {
+      "id": "R08",
+      "number": 151,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/151",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:devops",
+        "tech:release"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:32Z"
+    },
+    {
+      "id": "R09",
+      "number": 152,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/152",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:performance",
+        "tech:streaming",
+        "tech:windows-native"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:36Z"
+    },
+    {
+      "id": "R10",
+      "number": 5,
+      "url": "https://github.com/Karanultra/Personal_AI_Assistant/issues/5",
+      "assignee": "Karanultra",
+      "technical_labels": [
+        "tech:backend",
+        "tech:devops",
+        "tech:system-design"
+      ],
+      "state": "open",
+      "updated_at": "2026-12-23T09:03:40Z"
+    }
+  ],
+  "errors": [],
+  "verified_remote": true,
+  "counts": {
+    "Karanultra": 103,
+    "ahmwx": 44
+  }
+}
