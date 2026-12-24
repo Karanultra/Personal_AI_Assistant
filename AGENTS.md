@@ -38,18 +38,18 @@
   - Convert all extracted UI data into native Python data structures (`dataclasses`, `str`, `int`, `tuple`) before signal emission.
 - **Non-Blocking GUI Operations**:
   - Keep the PySide6 UI thread completely free of `time.sleep()`, synchronous `subprocess.run()`, or blocking COM calls.
-  - Maintain a maximum 15-second hard UI watchdog to ensure controls always re-enable.
+  - Maintain a maximum 15-second hard UI watchdog for automated operations so controls always re-enable. Interactive human source selection (e.g., the Windows capture picker) may use a separate, longer wait timeout as long as **Stop** remains enabled and cancels cleanly.
 
 ---
 
-## 5. Planning records and current phase
+## 5. Active Phase & Planning Records
 
-- The current work is implementation planning. Do not begin a development milestone, install dependencies or execute desktop automation until the user requests development.
-- Read [PROJECT_CONTEXT.md](docs/planning/PROJECT_CONTEXT.md), [the planning index](docs/planning/00_RESEARCH_INDEX.md) and [DEVELOPMENT_PROGRESS.md](docs/planning/DEVELOPMENT_PROGRESS.md) for the current state.
-- Preserve the original [Skydive research](docs/planning/SKYDIVE_ARCHITECTURE_ANALYSIS.md) and [Windows implementation plan](docs/planning/WINDOWS_AGENT_IMPLEMENTATION_PLAN.md). Record refinements in the linked planning documents and [architecture decisions](docs/planning/ARCHITECTURE_DECISIONS.md).
+- The project is in **active development** following [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) and the live issue map in [docs/implementation/TWO_PERSON_WORKFLOW.md](docs/implementation/TWO_PERSON_WORKFLOW.md). Still obtain scope confirmation before starting a new phase or adding desktop input authority.
+- Read [PROJECT_CONTEXT.md](docs/planning/PROJECT_CONTEXT.md), [the planning index](docs/planning/00_RESEARCH_INDEX.md), and [DEVELOPMENT_PROGRESS.md](docs/planning/DEVELOPMENT_PROGRESS.md) for historical background and current validation status.
+- Preserve the original [Skydive research](docs/planning/SKYDIVE_ARCHITECTURE_ANALYSIS.md) and [Windows implementation plan](docs/planning/WINDOWS_AGENT_IMPLEMENTATION_PLAN.md). Record refinements in [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) and [architecture decisions](docs/planning/ARCHITECTURE_DECISIONS.md).
 - [IMPLEMENTATION_CHECKLIST.md](docs/planning/IMPLEMENTATION_CHECKLIST.md) contains proposed tasks. Keep them unchecked until their stated acceptance evidence exists. A completed planning document does not establish an implemented feature.
 - Track unresolved original-prompt coverage in [REQUIREMENTS_TRACEABILITY.md](docs/planning/REQUIREMENTS_TRACEABILITY.md). The separately promised master prompt remains pending.
-- These navigation notes preserve all behavioral and manual-testing rules above. A later explicit user instruction to start development changes the planning phase without waiving those rules.
+- These navigation notes preserve all behavioral and manual-testing rules above.
 
 ---
 

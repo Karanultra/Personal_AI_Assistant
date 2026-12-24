@@ -16,6 +16,7 @@ DEFAULT_FILES = [
     "CHANGELOG.md",
     "SUPPORT.md",
     "docs/README.md",
+    "docs/MASTER_PLAN.md",
     "docs/P01_P02.md",
     "docs/planning/00_RESEARCH_INDEX.md",
     "tests/README.md",
