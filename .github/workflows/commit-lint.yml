@@ -11,6 +11,8 @@ permissions:
 jobs:
   lint-commits:
     name: Validate PR Title and Commits
+    # Dependabot generates fixed-format titles/commits that exceed the 50-char human cap.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
