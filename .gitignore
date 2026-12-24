@@ -53,6 +53,7 @@ Desktop.ini
 
 # Sensitive user configuration (contains API keys)
 settings.json
+settings.json.*
 
 # Local runtime SQLite databases (contains audit logs and private history)
 *.db
@@ -70,6 +71,14 @@ settings.json
 *.mp4
 *.webm
 *.avi
+*.mov
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
 *.bmp
 *.png
 *.jpg
@@ -80,6 +89,7 @@ settings.json
 *.sqlite3-wal
 *.sqlite3-shm
 .env.*
+*.env
 *.key
 *.pem
 *.pfx

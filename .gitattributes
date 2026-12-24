@@ -1,7 +1,9 @@
 # Git archive must not include diagnostics or machine-local artifacts, even if tracked.
 *_report.json export-ignore
 settings.json export-ignore
+settings.json.* export-ignore
 .env* export-ignore
+*.env export-ignore
 *.db* export-ignore
 *.sqlite* export-ignore
 *.log export-ignore
@@ -14,8 +16,18 @@ settings.json export-ignore
 *.jpg export-ignore
 *.jpeg export-ignore
 *.bmp export-ignore
+*.webp export-ignore
 *.mp4 export-ignore
 *.webm export-ignore
+*.avi export-ignore
+*.mov export-ignore
+*.wav export-ignore
+*.mp3 export-ignore
+*.m4a export-ignore
+*.aac export-ignore
+*.flac export-ignore
+*.ogg export-ignore
+*.opus export-ignore
 *.pyc export-ignore
 __pycache__ export-ignore
 .logs export-ignore
