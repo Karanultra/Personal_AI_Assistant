@@ -1,0 +1,18 @@
+# Default repository owners matching docs/implementation/TWO_PERSON_WORKFLOW.md
+* @Karanultra
+
+/native/ @Karanultra
+/runtime/ @Karanultra
+/perception/ @Karanultra
+/providers/ @Karanultra
+/.github/ @Karanultra
+/.githooks/ @Karanultra
+/requirements.txt @Karanultra
+/requirements-dev.txt @Karanultra
+
+/desktop_ui/ @ahmwx
+/main.py @ahmwx
+/audio/ @ahmwx
+/providers/anthropic.py @ahmwx
+/providers/openrouter.py @ahmwx
+/providers/custom.py @ahmwx
