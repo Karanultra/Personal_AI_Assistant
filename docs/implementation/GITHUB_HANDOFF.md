@@ -11,7 +11,7 @@ This is the single handoff checklist for finishing GitHub planning and board set
 - Current account's project list — [Projects](https://github.com/Karanultra?tab=projects).
 - Local plan — [README](README.md), [full issues](ISSUES.md), [owner decisions](DECISIONS.md), [team workflow](TEAM_WORKFLOW.md), [publication receipt](GITHUB_SYNC.json) and [source coverage](SOURCE_COVERAGE.md).
 
-The saved board address was https://github.com/users/karanbainade9356-png/projects/1. The repository now resolves under Karanultra. Confirm the existing board through the current account's project list before editing or updating that address. Do not create a replacement board.
+The saved board address was https://github.com/users/Karanultra/projects/1. The repository now resolves under Karanultra. Confirm the existing board through the current account's project list before editing or updating that address. Do not create a replacement board.
 
 ## Completed work
 
@@ -46,7 +46,7 @@ The board was created through the already signed-in browser. Further table custo
 
 - [ ] Confirm that Karanultra is the intended account and repository owner.
 - [ ] Locate the existing implementation board from the current account's project list and record its actual current URL.
-- [ ] Review saved references to karanbainade9356-png in the new implementation documents, publication script configuration, issue bodies and README. Update operational links in a focused PR after confirming redirects and destinations.
+- [ ] Review saved references to Karanultra in the new implementation documents, publication script configuration, issue bodies and README. Update operational links in a focused PR after confirming redirects and destinations.
 - [ ] Preserve original research as historical evidence. Propose any broader link repair separately instead of rewriting old findings.
 - [ ] Review repository and board visibility with the owner. The current repository API reports public; the board's current visibility was not rechecked during this handoff. Do not assume the older private-repository description still applies or change visibility automatically.
 

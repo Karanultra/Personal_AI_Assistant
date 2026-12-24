@@ -69,7 +69,7 @@ G01–G07 and X1–X8 have their own issues. Full procedures and thresholds rema
 
 Each phase has a milestone, a phase issue and its original task sub-issues. Owner decisions, release work and experiment/gate records have coordinating parent issues. Labels identify domain, kind and evidence state. Every issue links to source documents, prerequisites, shared-file boundaries and applicable decisions.
 
-The [Projects board](https://github.com/users/karanbainade9356-png/projects/1) was created through the signed-in browser and verified with all 147 items in Todo. It has the Full release board and a second table view. The API credential still returns INSUFFICIENT_SCOPES for Projects, so the board was not synchronized through GraphQL. The table view's attempted rename encountered repeated accessibility capture failures and browser automation stopped. Domain labels, milestones and the issue hierarchy provide the verified work breakdown. Repository visibility is unchanged, so teammates need access to this private repository.
+The [Projects board](https://github.com/users/Karanultra/projects/1) was created through the signed-in browser and verified with all 147 items in Todo. It has the Full release board and a second table view. The API credential still returns INSUFFICIENT_SCOPES for Projects, so the board was not synchronized through GraphQL. The table view's attempted rename encountered repeated accessibility capture failures and browser automation stopped. Domain labels, milestones and the issue hierarchy provide the verified work breakdown. Repository visibility is unchanged, so teammates need access to this private repository.
 
 ## Maintenance
 

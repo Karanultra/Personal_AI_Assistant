@@ -32,7 +32,7 @@ No user reply means no decision. A failed model qualification keeps mandatory li
 
 ## Decisions already settled by the existing plan
 
-Retain Python/PySide6, C++/WinRT, WGC/D3D11, restricted IPC, isolated COM owners and normal Windows consent. Preserve Python 3.13 alongside any approved development interpreter. Input, application launch and COM code must meet AGENTS.md. Do not reopen the selected stack merely because an alternative exists.
+Retain Python/PySide6, C++/WinRT WGC/D3D11 capture, restricted IPC, isolated COM owners, and normal Windows consent. Standardize active development and CI on **Python 3.11 x64**. Run UI Automation and input in a separate **Python** worker process (`automation/` using `comtypes` + `ctypes` `SendInput`), revisiting C++ only if real Windows measurements show a bottleneck. See [MASTER_PLAN.md](../MASTER_PLAN.md) for the staged build order; final release version numbers are deferred until a prototype reaches releasable quality. Input, application launch, and COM code must meet `AGENTS.md`.
 
 ## Projects permission
 

@@ -2,7 +2,7 @@
 
 > **Important:** No final open-source license has been formally adopted yet.
 
-Per [docs/planning/OPEN_SOURCE_RELEASE.md](docs/planning/OPEN_SOURCE_RELEASE.md), **Apache License 2.0** is the **proposed** license for newly authored code owned by project contributors, subject to confirmation of ownership and existing repository obligations by the repository owner (`karanbainade9356-png`) and contributors.
+Per [docs/planning/OPEN_SOURCE_RELEASE.md](docs/planning/OPEN_SOURCE_RELEASE.md), **Apache License 2.0** is the **proposed** license for newly authored code owned by project contributors, subject to confirmation of ownership and existing repository obligations by the repository owner (`Karanultra`) and contributors.
 
 Until a formal `LICENSE` file is approved and added by the repository owner:
 - All rights remain reserved by the respective authors and contributors.

@@ -21,4 +21,4 @@ We are committed to making collaboration on **Personal AI Assistant (Windows Age
 
 ## Reporting
 
-Please report concerns privately to the repository owner (`karanbainade9356-png`) via GitHub. All reports will be reviewed fairly and confidentially.
+Please report concerns privately to the repository owner (`Karanultra`) via GitHub. All reports will be reviewed fairly and confidentially.

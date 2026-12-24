@@ -15,7 +15,7 @@ Please **do not** open a public issue with sensitive vulnerability details, cred
 
 To report a security issue privately:
 1. Use GitHub's **Security → Report a vulnerability** (private advisory) feature on the repository if enabled, or
-2. Contact the repository owner (`karanbainade9356-png`) directly through GitHub.
+2. Contact the repository owner (`Karanultra`) directly through GitHub.
 
 Include:
 - Affected component or file path
