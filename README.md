@@ -74,6 +74,8 @@ Key rules:
 
 ## Key Documentation
 
+The [models, stack and performance qualification specification](docs/implementation/MODELS_STACK_AND_PERFORMANCE.md) covers the Gemini-first native-video evaluation, proposed action model, API credentials, blocked paid testing, optimization and the evidence required for functionality, speed and accuracy.
+
 The [two-person issue ownership and work sequence](docs/implementation/TWO_PERSON_WORKFLOW.md) assigns frontend and workflow work to AHMWX and the core Windows/backend work to the repository owner, with shared-file handoffs and technical labels.
 
 The [full implementation issue plan](docs/implementation/README.md) connects all research to phases, teammate domains, owner decisions and GitHub issues. Use the [complete issue specifications](docs/implementation/ISSUES.md) and [live GitHub publication status](docs/implementation/GITHUB_STATUS.md) to find and claim work.
