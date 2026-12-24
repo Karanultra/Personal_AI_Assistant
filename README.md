@@ -80,11 +80,11 @@ The [full implementation issue plan](docs/implementation/README.md) connects all
 
 Open the [GitHub implementation board](https://github.com/users/Karanultra/projects/1), [main tracker](https://github.com/Karanultra/Personal_AI_Assistant/issues/10), or [phase milestones](https://github.com/Karanultra/Personal_AI_Assistant/milestones) to coordinate work with teammates.
 
-Start with the [master architecture & execution plan](docs/MASTER_PLAN.md), then use the [complete documentation guide](docs/DOCUMENTATION_GUIDE.md) for a summary of every project Markdown file and reading routes by topic.
+Start with the [master implementation plan](docs/MASTER_PLAN.md) for the complete task list, existing GitHub issue links, dependencies, owners and acceptance status. Use the [documentation guide](docs/DOCUMENTATION_GUIDE.md) to find the underlying design and research.
 
 | Document | Purpose |
 | --- | --- |
-| [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) | Canonical architecture, contracts, roadmap, and Phase 0–8 execution plan |
+| [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md) | Five delivery stages, P01–P15, issue mapping, evidence and release criteria |
 | [docs/P01_P02.md](docs/P01_P02.md) | Detailed P01–P02 build guide, troubleshooting, and manual checks |
 | [docs/planning/00_RESEARCH_INDEX.md](docs/planning/00_RESEARCH_INDEX.md) | Index of architecture and planning specs |
 | [docs/planning/DEVELOPMENT_PROGRESS.md](docs/planning/DEVELOPMENT_PROGRESS.md) | Current development and validation status |
