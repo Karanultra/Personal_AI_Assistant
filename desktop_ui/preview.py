@@ -7,6 +7,26 @@ from PySide6.QtWidgets import QWidget
 from perception.privacy import Frame
 from runtime.metrics import Timelines
 
+HINT_IDLE = "Choose a window or display to begin"
+HINT_PICKER_OPEN = "Waiting for your selection"
+HINT_WAITING_FIRST_FRAME = (
+    "Source selected — waiting for first frame.\n"
+    "If the window is minimized or hidden, restore it, or use Change source / Stop."
+)
+HINT_WAITING_DIMENSIONS = "Waiting for current source dimensions"
+DETAIL_WAITING_FIRST_FRAME = (
+    "Source approved — waiting for the first frame. "
+    "Restore the window if minimized, or click Change source / Stop."
+)
+DETAIL_CAPTURE_ACTIVE = (
+    "Capture active. Rates reflect changed content. Stop before opening private material."
+)
+
+
+def observing_detail_text(has_painted_frame: bool) -> str:
+    """Return honest status-bar text distinguishing first-frame wait from active painting."""
+    return DETAIL_CAPTURE_ACTIVE if has_painted_frame else DETAIL_WAITING_FIRST_FRAME
+
 
 class Preview(QWidget):
     def __init__(self, parent=None) -> None:
@@ -15,7 +35,7 @@ class Preview(QWidget):
         self.setAccessibleName("Selected capture source preview")
         self.frame: Frame | None = None
         self.image = QImage()
-        self.hint = "Choose a window or display to begin"
+        self.hint = HINT_IDLE
         self.timeline = Timelines()
         self.last_attempt = 0
 
