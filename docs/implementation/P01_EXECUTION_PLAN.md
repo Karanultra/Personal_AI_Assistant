@@ -15,23 +15,14 @@ the four issues. Review the existing source first and estimate remaining work
 after the checks below. Capture quality, actual model awareness and desktop
 input have separate milestones and acceptance tests.
 
-## The order we will follow
+## Phase 1 progress on 25 December 2026
 
-- [ ] **P01.1 — Check the clean project.** Karanultra reviews the inventory for
-  #29, with AHMWX reviewing the evidence.
-- [ ] **P01.2 — Check startup and recovery.** After #29 is accepted, AHMWX
-  handles #30 and then #31. Karanultra reviews any shared runtime changes.
-- [ ] **P01.3 — Check the provider candidate.** After #29, Karanultra can work
-  on #32 while AHMWX works on #30 and #31. AHMWX reviews the provider record.
-- [ ] **Phase review.** Karanultra reviews the evidence for each child issue and
-  records what passed and what remains open in #14.
-
-| Issue | Owner | Starts after | Current evidence |
+| Issue | Owner | Starts after | Evidence and next step |
 | --- | --- | --- | --- |
-| [#29 — Inventory runtime paths](https://github.com/Karanultra/Personal_AI_Assistant/issues/29) | Karanultra | Phase kickoff | Static audit run on `d19f46d`. Ready for review. |
-| [#30 — Isolate startup](https://github.com/Karanultra/Personal_AI_Assistant/issues/30) | AHMWX | #29 | Source present. Offline startup and exit evidence pending. |
-| [#31 — Bound GUI recovery](https://github.com/Karanultra/Personal_AI_Assistant/issues/31) | AHMWX | #30 | Source present. Stop, timeout and late-reply evidence pending. |
-| [#32 — Verify live capabilities](https://github.com/Karanultra/Personal_AI_Assistant/issues/32) | Karanultra | #29 | Offline catalog present. Account and live eligibility pending. |
+| [#29 — Inventory runtime paths](https://github.com/Karanultra/Personal_AI_Assistant/issues/29) | Karanultra | Phase kickoff | [Accepted](https://github.com/Karanultra/Personal_AI_Assistant/issues/29#issuecomment-8029635144) after #168. All 24 required paths and 23 exclusion checks passed. |
+| [#30 — Isolate startup](https://github.com/Karanultra/Personal_AI_Assistant/issues/30) | AHMWX | #29 | [Accepted](https://github.com/Karanultra/Personal_AI_Assistant/issues/30#issuecomment-8058147334) after the owner confirmed online and offline launch and exit. |
+| [#31 — Bound GUI recovery](https://github.com/Karanultra/Personal_AI_Assistant/issues/31) | AHMWX | #30 | [Windows results](https://github.com/Karanultra/Personal_AI_Assistant/issues/31#issuecomment-8058792142) recorded. [PR #175](https://github.com/Karanultra/Personal_AI_Assistant/pull/175) awaits review. |
+| [#32 — Verify live capabilities](https://github.com/Karanultra/Personal_AI_Assistant/issues/32) | Karanultra | #29 | [Preliminary review accepted](https://github.com/Karanultra/Personal_AI_Assistant/issues/32#issuecomment-8059034214) after [PR #169](https://github.com/Karanultra/Personal_AI_Assistant/pull/169). Live qualification remains blocked. |
 
 ## P01.1 — #29 Inventory runtime paths
 
@@ -47,13 +38,9 @@ dependencies and keeps private files out of the distribution.
   common audio and video formats, backup settings, environment files, local
   databases, and files under `captures/` and `recordings/`. Fix the missing
   ignore and archive rules. The checks use path names only.
-- [ ] Review the [source allowlist](../P01_P02.md#source-distribution-boundary)
-  with AHMWX. Check `requirements.txt`, ignore rules and archive exclusions
-  against the intended preview source and build files.
-- [ ] If the review finds a missing file, package or exclusion, fix only that
-  gap in the #29 branch and rerun the affected inventory check.
-- [ ] Record the reviewed commit, file list, dependency mapping and exclusions
-  on #29. Close the issue when the evidence meets the acceptance criteria.
+- [x] Check the [source allowlist](../P01_P02.md#source-distribution-boundary),
+  dependency mapping and exclusions. The repeat audit on `901ed9c` passed
+  after the exclusion fixes. The #29 record identifies merge `a36ec24`.
 
 **Files.** Karanultra handles `requirements.txt`, `.gitignore`,
 `.gitattributes`, and the inventory section of `docs/P01_P02.md` if changes
@@ -64,19 +51,15 @@ are needed. Coordinate any README edit with AHMWX.
 **Goal.** The preview opens and closes offline without starting a capture
 helper, microphone, cloud session or legacy automation on launch.
 
-- [ ] Read the startup path in `main.py` and the handoff to `runtime/session.py`.
-  Confirm where the idle window is created and where **Choose source** starts a
-  session.
-- [ ] Run the documented launch command on an approved Windows test machine
-  using the project environment. Before opening the app, disconnect the test
-  machine from the network and keep its microphone unavailable. Leave **Choose
-  source** untouched.
-- [ ] Confirm the window starts idle, opens no capture prompt, starts no
-  `capture_host.exe`, and shows no sharing or microphone activation. Quit and
-  check that the app exits cleanly. Inspect process and file activity for any
-  legacy initialization or database writes. Record the evidence for each check.
-- [ ] Fix a confirmed regression within #30, then repeat the offline start and
-  exit check before closing the issue.
+- [x] Check the path from `main.py` to `runtime/session.py`. The startup guard
+  passed on the preview sources at `2e85867`. The app starts idle and waits
+  for the user to select **Choose source**.
+- [x] Launch and close online and offline. The owner confirmed the offline
+  run with networking and microphone access disabled throughout. The window
+  opened in Idle with a blank preview, no visible prompts and a clean exit.
+- [x] Record the [process, network and database observations](https://github.com/Karanultra/Personal_AI_Assistant/issues/30#issuecomment-8030061118).
+  These came from a separate connected run on `901ed9c`. The offline run had
+  no separate OS trace.
 
 **Files.** AHMWX handles `main.py` and preview UI files if needed. Karanultra
 owns `runtime/session.py`. Agree on the startup interface before editing it.
@@ -86,18 +69,16 @@ owns `runtime/session.py`. Agree on the startup interface before editing it.
 **Goal.** The user stays in control during an automated operation, even when a
 reply is delayed or a session is closing.
 
-- [ ] Read the watchdog, Stop and close paths. Identify a real supported
-  operation that exercises the relevant deadline, using the
-  [manual guide](../P01_P02.md#manual-x1-and-privacy-checks).
-- [ ] Verify Stop remains reachable. Cancel or stop the operation, then try
-  starting again. Record whether controls recover within the 15-second
-  automated-operation watchdog. Human time in the Windows picker may have a
-  separate timeout as long as Stop remains available.
-- [ ] Close the window during pending work and verify session cleanup. If a
-  late response arrives, verify that it cannot restart the session or restore
-  old content. If a check could not be exercised, record it as pending.
-- [ ] Fix a confirmed watchdog or cleanup defect in the appropriate file and
-  rerun the affected check. Close #31 after recording the result.
+- [x] Exercise the [picker and recovery paths](../P01_P02.md#manual-x1-and-privacy-checks).
+  On `9acd201`, Qt activated Stop after 21 seconds of selection. The app enabled
+  **Choose source** in 47 ms and 72 ms, within the 15-second limit. Both activations
+  occurred with the preview minimized.
+- [x] Retry explicitly, close during selection and verify helper exits.
+  In a separate timeout trial, the preview cleared after the two-minute
+  picker wait and cleanup was confirmed 246 ms after controls returned.
+- [ ] Review #175. Click **Stop** with the picker open. Retry and click
+  **Cancel** in Windows. A delayed reply was not observed. If one arrives,
+  verify it cannot restart a session or restore old content. Record gaps on #31.
 
 **Files.** AHMWX handles `desktop_ui/watchdog.py` and UI wiring. Karanultra owns
 `runtime/lifecycle.py` and shared process cleanup. If both need changes, land
@@ -108,22 +89,35 @@ the runtime change first, then update the UI branch from it.
 **Goal.** Record which provider interface to evaluate first and what still
 needs proof.
 
-- [ ] Review the offline catalog in `providers/catalog.py` and the
-  [P01 provider notes](../P01_P02.md#p01-t04-provider-review). Record the exact
-  Gemini Live 1 model and native WebRTC route chosen for first evaluation.
-- [ ] Record evidence and unknowns for the six live requirements. Cover local
-  capture, ongoing model input, model awareness of changes during work, voice
-  and text correction, current evidence before action, and independent Stop.
-  Note whether the provider exposes a transport receipt and which behaviors
-  require a real test.
-- [ ] Record any confirmed account or regional access separately. Keep account
-  access unknown if it cannot be confirmed. Paid testing requires prior budget
-  approval. Use the existing [D01 decision](https://github.com/Karanultra/Personal_AI_Assistant/issues/119)
-  if the preliminary audit and later native-stream qualification need separate
-  checkpoints.
-- [ ] Record the review on #32. Keep the issue open while its acceptance
-  evidence is missing. The later native-stream probe is where we check whether
-  a screen change actually updates pending work.
+- [x] Compare the [catalog](../../providers/catalog.py) with the
+  [P01 provider notes](../P01_P02.md#p01-t04-provider-review) and
+  [Google's Live Interactions guide](https://aistudio.google.com/docs/live-api/live-interactions).
+  The first candidate is `gemini-live-1` with a native RTP video track via
+  `POST /v1beta/interactions/{id}:webrtc`. The `interaction.connected` event
+  confirms session attachment. Per-frame processing remains unknown.
+- [x] Record [all six capabilities](https://github.com/Karanultra/Personal_AI_Assistant/issues/32#issuecomment-8029667691).
+  C2 has documentation for video input. C1 local capture, C3 awareness during
+  work, C4 voice and text corrections, C5 fresh action evidence and C6 local
+  Stop still need demonstrations in the combined system.
+- [x] Keep the [24 December project check](https://github.com/Karanultra/Personal_AI_Assistant/issues/32#issuecomment-8030949716)
+  separate from runtime access. The reviewed project showed a nonzero quota
+  and the owner confirmed a listed region. The shared catalog cannot verify
+  an individual account. A successful WebRTC session remains untested.
+- [x] Recheck the merged code on `2dcd491` with Python 3.12.10. All
+  [six catalog tests](https://github.com/Karanultra/Personal_AI_Assistant/issues/32#issuecomment-8058975946)
+  passed. All eight routes remain unqualified. Unknown routes
+  and JPEG input over either WebRTC or WebSocket cannot qualify.
+- [x] Issue #32 closed on 25 December after the owner accepted the preliminary review.
+  Under [D01](https://github.com/Karanultra/Personal_AI_Assistant/issues/119#issuecomment-8030249783), P04/P08 must separately
+  prove that new screen information changes work already in progress.
+  G01–G07 remain pending. Paid testing requires prior budget approval.
+
+Repeat the offline checks from the project root without credentials.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests/core -p test_provider_catalog.py -v
+.\.venv\Scripts\python.exe -B -m providers.catalog --route gemini-rtc
+```
 
 **Files.** Karanultra handles the provider catalog, capability records and
 provider documentation. AHMWX reviews the record, with no provider code
@@ -158,7 +152,6 @@ reservation needed during the startup and recovery tasks.
 - Remaining blocker and its owner. Keep credentials and private screenshots out
   of the issue.
 
-**Start here.** Review the #29 audit first. Once #29 is accepted, AHMWX prepares
-the offline startup check for #30, then the cancellation checks for #31.
-Karanultra runs the manual checks and can review the provider documentation for
-#32 while AHMWX prepares them.
+**Phase review.** Three of four Phase 1 issues are closed. AHMWX reviews
+#175. Karanultra records the remaining evidence on #31 and decides phase
+acceptance on #14. Starting another phase requires separate confirmation.
