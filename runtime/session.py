@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 import logging
+import subprocess
 import sys
 import threading
 import time
@@ -42,6 +43,7 @@ class SessionController:
         self._lock = threading.Lock()
         self._latest: Snapshot | None = None
         self._thread = threading.Thread(target=self._worker, name="capture-session", daemon=True)
+        self._pending_exit: subprocess.Popen | None = None
         self.started = time.monotonic()
         self.stage = "Initialize capture worker"
         self.failure = ""
@@ -56,10 +58,19 @@ class SessionController:
         self._thread.start()
 
     def stop(self) -> None:
-        self.cancel.revoke()
-        with self._lock:
-            if self._latest and not self._latest.terminal:
-                self._latest = None
+        try:
+            self.cancel.revoke()
+        finally:
+            with self._lock:
+                if self._latest and not self._latest.terminal:
+                    self._latest = None
+
+    @property
+    def cleanup_confirmed(self) -> bool:
+        """Check a retired session on explicit retry without waiting on the UI thread."""
+        if self._thread.is_alive():
+            return False
+        return self._pending_exit is None or self._pending_exit.poll() is not None
 
     def take(self) -> Snapshot | None:
         with self._lock:
@@ -109,7 +120,12 @@ class SessionController:
             self._fail(self.stage, exc)
         finally:
             self.stage = "Stop and release capture helper"
-            await Lifecycle.close(channel)
+            try:
+                await Lifecycle.close(channel)
+            finally:
+                # Keep the process handle if teardown failed before exit was observed.
+                if channel.process is not None and channel.process.returncode is None:
+                    self._pending_exit = channel.process
 
     async def _observe(self, channel: LocalChannel) -> None:
         reader = FrameReader(channel, self.settings.maximum_age_ms)
