@@ -31,10 +31,26 @@ struct PickerOwner {
         cls.hInstance = GetModuleHandleW(nullptr);
         cls.lpfnWndProc = procedure;
         cls.lpszClassName = L"WindowsAgentPickerOwner";
+        cls.hbrBackground = GetSysColorBrush(COLOR_BTNFACE);
         if (!RegisterClassW(&cls)) winrt::throw_last_error();
-        hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, cls.lpszClassName, L"Select a capture source",
-            WS_OVERLAPPED, CW_USEDEFAULT, CW_USEDEFAULT, 320, 100, nullptr, nullptr,
-            cls.hInstance, this);
+        hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, cls.lpszClassName, L"Windows Agent - Local preview",
+            WS_OVERLAPPED | WS_CAPTION, CW_USEDEFAULT, CW_USEDEFAULT,
+            MulDiv(340, GetDpiForSystem(), 96), MulDiv(94, GetDpiForSystem(), 96),
+            nullptr, nullptr, cls.hInstance, this);
+        if (!hwnd) winrt::throw_last_error();
+    }
+    void showForSelection() {
+        // A hidden owner can make Windows dismiss the picker immediately.
+        // Keep the preview independent so its Stop button remains available.
+        RECT rect{};
+        check(GetClientRect(hwnd, &rect));
+        auto hint = CreateWindowExW(0, L"STATIC", L"Use Stop in the preview to cancel.",
+            WS_CHILD | WS_VISIBLE | SS_CENTER | SS_CENTERIMAGE, 0, 0, rect.right, rect.bottom,
+            hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
+        if (!hint) winrt::throw_last_error();
+        SendMessageW(hint, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), FALSE);
+        ShowWindow(hwnd, SW_SHOWNORMAL);
+        UpdateWindow(hwnd);
     }
     ~PickerOwner() { if (hwnd) DestroyWindow(hwnd); }
 };
@@ -47,7 +63,7 @@ uintptr_t number(wchar_t const* arg) {
 }
 
 std::string execute(Channel& channel, SharedView& view, Status& status,
-                    HANDLE stop, HANDLE parent, HANDLE notify,
+                    HANDLE stop, HANDLE parent, DWORD previewPid, HANDLE notify,
                     std::array<HANDLE, slots> locks, char const*& stage) {
     stage = "Initialize WinRT";
     Apartment apartment;
@@ -60,11 +76,15 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
         throw winrt::hresult_error(E_NOTIMPL, L"Windows Graphics Capture is unavailable on this desktop.");
     stage = "Open capture picker";
     PickerOwner owner;
-    if (!owner.hwnd) winrt::throw_last_error();
     wc::GraphicsCapturePicker picker;
     winrt::check_hresult(picker.as<IInitializeWithWindow>()->Initialize(owner.hwnd));
     if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before selection";
-    auto selection = picker.PickSingleItemAsync();
+    owner.showForSelection();
+    // Activation can arrive after ShowWindow returns. Pump messages and keep
+    // cancellation live instead of asking Windows to open a background picker.
+    auto activationDeadline = GetTickCount64() + 2000;
+    bool activationRequested = false;
+    winrt::Windows::Foundation::IAsyncOperation<wc::GraphicsCaptureItem> selection{nullptr};
     CaptureHost host(view, status, locks, notify, stop);
     HANDLE signals[]{stop, parent, host.closedEvent(), host.frameEvent()};
     bool running = false;
@@ -75,7 +95,7 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
         DWORD w = MsgWaitForMultipleObjectsEx(4, signals, 25, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         if (w == WAIT_FAILED) winrt::throw_last_error();
         if (w == WAIT_OBJECT_0 || w == WAIT_OBJECT_0 + 1) {
-            if (!running) selection.Cancel();
+            if (!running && selection) selection.Cancel();
             break;
         }
         if (w == WAIT_OBJECT_0 + 2) {
@@ -93,16 +113,38 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
             DispatchMessageW(&message);
         }
         if (owner.topologyChanged) {
-            if (!running) selection.Cancel();
+            if (!running && selection) selection.Cancel();
             reason = "Display configuration changed. Select the source again.";
             break;
         }
-        if (!running && selection.Status() != winrt::Windows::Foundation::AsyncStatus::Started) {
+        if (!running && !selection) {
+            stage = "Activate Windows source picker";
+            auto foreground = GetForegroundWindow();
+            if (foreground == owner.hwnd && IsWindowVisible(owner.hwnd)) {
+                if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before selection";
+                selection = picker.PickSingleItemAsync();
+            } else if (GetTickCount64() >= activationDeadline) {
+                throw winrt::hresult_error(HRESULT_FROM_WIN32(ERROR_TIMEOUT),
+                    L"Windows did not activate the picker owner. Return to the preview and choose a source again.");
+            } else if (foreground && !activationRequested) {
+                // Only ask once, when our own preview is foreground. Respect a denial.
+                DWORD foregroundPid{};
+                GetWindowThreadProcessId(foreground, &foregroundPid);
+                if (foregroundPid == previewPid) {
+                    activationRequested = true;
+                    SetForegroundWindow(owner.hwnd);
+                }
+            }
+        }
+        if (!running && selection && selection.Status() != winrt::Windows::Foundation::AsyncStatus::Started) {
             stage = "Resolve capture picker";
+            // Retain the HWND for display-change notifications, outside the preview.
+            ShowWindow(owner.hwnd, SW_HIDE);
             if (selection.Status() == winrt::Windows::Foundation::AsyncStatus::Canceled)
                 return "Selection cancelled";
             auto item = selection.GetResults();
             if (!item) return "Selection cancelled";
+            if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before capture";
             stage = "Initialize D3D11 and start WGC";
             host.start(item);
             running = true;
@@ -144,7 +186,7 @@ int run(int argc, wchar_t** argv) {
     try {
         std::array<HANDLE, slots> locks{
             inherited[3].get(), inherited[4].get(), inherited[5].get()};
-        auto end = execute(channel, view, status, inherited[1].get(), parent.get(),
+        auto end = execute(channel, view, status, inherited[1].get(), parent.get(), pid,
                            inherited[2].get(), locks, stage);
         channel.finish(status, Phase::ended, end);
         return 0;
