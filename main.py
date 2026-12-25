@@ -14,7 +14,14 @@ from PySide6.QtWidgets import (
     QPushButton, QVBoxLayout, QWidget,
 )
 
-from desktop_ui.preview import Preview
+from desktop_ui.preview import (
+    DETAIL_CAPTURE_ACTIVE,
+    HINT_PICKER_OPEN,
+    HINT_WAITING_DIMENSIONS,
+    HINT_WAITING_FIRST_FRAME,
+    Preview,
+    observing_detail_text,
+)
 from desktop_ui.watchdog import USER_SELECTION_WAIT_MS, UiWatchdog
 from providers.catalog import ModelCatalog
 from runtime.ipc import Phase
@@ -164,7 +171,7 @@ class AssistantMainWindow(QMainWindow):
         self.snapshot = None
         self.preview.timeline = Timelines()
         self.preview.last_attempt = 0
-        self.preview.clear("Waiting for your selection")
+        self.preview.clear(HINT_PICKER_OPEN)
         for widget in self.values.values():
             widget.setText("—")
         self.detail.setText("Choose one source. A display shares everything visible on that display locally.")
@@ -250,6 +257,10 @@ class AssistantMainWindow(QMainWindow):
                         and (not self.preview.frame or frame.number > self.preview.frame.number)):
                     self.preview.present(frame, self.settings.maximum_age_ms)
                     self.last_preview_ns = now
+                    if (self.preview.frame is not None
+                            and self.status.text() == "Observing"
+                            and self.detail.text() != DETAIL_CAPTURE_ACTIVE):
+                        self.detail.setText(observing_detail_text(True))
             if self.snapshot and now - self.last_metrics >= 250_000_000:
                 self._metrics(self.snapshot, now)
                 self.last_metrics = now
@@ -271,13 +282,14 @@ class AssistantMainWindow(QMainWindow):
             return
         if self.status.text() != "Observing":
             self._state("Observing")
-            self.detail.setText("Capture active. Rates reflect changed content. Stop before opening private material.")
+            self.preview.clear(HINT_WAITING_FIRST_FRAME)
+            self.detail.setText(observing_detail_text(False))
         if data.received_ns != self.last_status_ns:
             self.watchdog.arm(2500)
             self.last_status_ns = data.received_ns
             self.preview.timeline.capture.record(data.received_ns, status.captured)
         if self.snapshot and data.generation != self.snapshot.generation:
-            self.preview.clear("Waiting for current source dimensions")
+            self.preview.clear(HINT_WAITING_DIMENSIONS)
         self.snapshot = data
 
     def _metrics(self, data: Snapshot, now: int) -> None:
