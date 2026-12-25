@@ -36,6 +36,26 @@ class FrameTimingTests(unittest.TestCase):
         self.assertTrue(self.timing.begin_scan(True, self.now + 1))
         self.assertFalse(self.timing.begin_scan(False, self.now + self.limit))
 
+    def test_busy_slot_retries_once_without_another_frame_event(self):
+        self.assertTrue(self.timing.begin_scan(True, self.now))
+        self.timing.retry_busy_slot()
+        self.assertTrue(self.timing.begin_scan(False, self.now + 1))
+        self.assertFalse(self.timing.begin_scan(False, self.now + 2))
+
+    def test_busy_slot_takes_priority_over_future_timestamp_in_either_order(self):
+        for busy_first in (True, False):
+            with self.subTest(busy_first=busy_first):
+                if busy_first:
+                    self.timing.retry_busy_slot()
+                self.assertFalse(self.timing.due(self.now + 100, self.now))
+                if not busy_first:
+                    self.timing.retry_busy_slot()
+                self.assertTrue(self.timing.begin_scan(False, self.now + 1))
+
+    def test_age_limit_applies_at_completion_of_copy(self):
+        self.assertFalse(self.timing.expired(self.now, self.now + self.limit))
+        self.assertTrue(self.timing.expired(self.now, self.now + self.limit + 1))
+
     def test_large_forward_jump_is_rejected_without_scheduling_a_retry(self):
         with self.assertRaisesRegex(ValueError, "ahead of local QPC"):
             self.timing.due(self.now + self.limit + 1, self.now)
