@@ -54,6 +54,7 @@
 ---
 
 ## 6. SDLC, Commit Message & Git Hook Rules
+- **Session-Start Sync Check**: Whenever starting a new coding/development session or resuming after a long break of several hours, sync and check the repository (`git fetch --prune origin`, `git status -sb`, check `origin/main` lag and open PRs, and fast-forward `main` cleanly if behind) **before** making edits or starting the next task. Do **not** repeat this after every single commit or PR within an active session.
 - **Branching**: Create feature/fix/docs/chore/test branches instead of committing directly to `main`.
 - **Git Hooks**: All contributors and agents must have `.githooks/` active (`git config core.hooksPath .githooks`, via `scripts/install_hooks.ps1`). Never bypass hooks with `--no-verify`.
 - **Commit Message Format (40–50 Characters Max)**:
