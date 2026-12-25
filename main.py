@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from desktop_ui.preview import Preview
-from desktop_ui.watchdog import UiWatchdog
+from desktop_ui.watchdog import USER_SELECTION_WAIT_MS, UiWatchdog
 from providers.catalog import ModelCatalog
 from runtime.ipc import Phase
 from runtime.metrics import Timelines
@@ -241,9 +241,11 @@ class AssistantMainWindow(QMainWindow):
         if status.phase == Phase.PICKING:
             if self.status.text() != "Selecting":
                 self._state("Selecting")
-                # The picker and helper startup share one hard UI recovery budget.
-                elapsed_ms = int((time.monotonic() - self.session.started) * 1000)
-                self.watchdog.arm(max(1, self.settings.gui_watchdog_ms - elapsed_ms))
+                self.detail.setText(
+                    "Choose one source in the Windows picker (up to 2 minutes), or click Stop to cancel."
+                )
+                # Human picker selection uses its own budget; Stop stays enabled throughout.
+                self.watchdog.arm_user_selection(USER_SELECTION_WAIT_MS)
             return
         if self.status.text() != "Observing":
             self._state("Observing")
