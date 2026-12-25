@@ -13,6 +13,22 @@ struct Readback {
 };
 }
 
+void CaptureHost::invalidate() noexcept {
+    // Readers recheck the shared generation after copying a slot. Revoke
+    // their view before releasing resources, even if a later Close throws.
+    if (InterlockedExchange64(&shared_.header().generation, 0) != 0)
+        SetEvent(notify_);
+}
+
+bool CaptureHost::revoked() {
+    HANDLE signals[]{stop_, parent_, wake_->closed.get()};
+    auto result = WaitForMultipleObjects(3, signals, FALSE, 0);
+    if (result == WAIT_FAILED) winrt::throw_last_error();
+    if (result == WAIT_TIMEOUT) return false;
+    invalidate();
+    return true;
+}
+
 void CaptureHost::configure(Size size) {
     if (size.Width <= 0 || size.Height <= 0 || size.Width > 8192 || size.Height > 8192 ||
         uint64_t(size.Width) * size.Height > pixels) {
@@ -39,11 +55,12 @@ void CaptureHost::configure(Size size) {
     else pool_ = wc::Direct3D11CaptureFramePool::CreateFreeThreaded(projected_, format, 3, size);
 }
 
-void CaptureHost::start(wc::GraphicsCaptureItem const& item) {
+bool CaptureHost::start(wc::GraphicsCaptureItem const& item) {
     item_ = item;
     closed_ = item_.Closed([wake = wake_](auto const&, auto const&) noexcept {
         SetEvent(wake->closed.get());
     });
+    if (revoked()) return false;
     winrt::check_hresult(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
         D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION,
         device_.put(), nullptr, context_.put()));
@@ -56,9 +73,11 @@ void CaptureHost::start(wc::GraphicsCaptureItem const& item) {
         SetEvent(wake->frame.get());
     });
     session_ = pool_.CreateCaptureSession(item);
-    if (WaitForSingleObject(stop_, 0) == WAIT_OBJECT_0) return;
+    if (revoked()) return false;
     session_.StartCapture();
+    if (revoked()) return false;
     stats_.phase = Phase::active;
+    return true;
 }
 
 void CaptureHost::checkDevice() {
@@ -69,7 +88,7 @@ bool CaptureHost::publish(int64_t timestamp) {
     D3D11_MAPPED_SUBRESOURCE read{};
     winrt::check_hresult(context_->Map(staging_.get(), 0, D3D11_MAP_READ, 0, &read));
     Readback mapped{context_.get(), staging_.get()};
-    if (WaitForSingleObject(stop_, 0) == WAIT_OBJECT_0) return false;
+    if (revoked()) return false;
     for (size_t attempt = 0; attempt < slots; ++attempt) {
         auto index = cursor_;
         cursor_ = (cursor_ + 1) % slots;
@@ -89,6 +108,9 @@ bool CaptureHost::publish(int64_t timestamp) {
                 for (size_t y = 0; y < stats_.height; ++y)
                     std::memcpy(slot + 64 + y * row, src + y * read.RowPitch, row);
             }
+            // The source may have closed during GPU readback or the CPU copy.
+            // Invalidate while the slot is still locked, before committing it.
+            if (revoked()) return false;
             Frame header{stats_.captured, stats_.generation, timestamp, stats_.width, stats_.height};
             std::memcpy(slot, &header, sizeof(header));
         }
@@ -160,6 +182,7 @@ void CaptureHost::receive() {
 }
 
 void CaptureHost::stop() {
+    invalidate();
     if (pool_ && arrived_.value) pool_.FrameArrived(arrived_);
     if (item_ && closed_.value) item_.Closed(closed_);
     arrived_ = {};

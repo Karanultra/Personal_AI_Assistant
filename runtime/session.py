@@ -13,7 +13,7 @@ import psutil
 
 from perception.frames import FrameReader
 from perception.privacy import Frame
-from runtime.ipc import Cancellation, LocalChannel, Phase, Status, available
+from runtime.ipc import Cancellation, LocalChannel, Phase, Status
 from runtime.lifecycle import Lifecycle
 from runtime.settings import Settings
 
@@ -191,8 +191,11 @@ class SessionController:
                     generation = channel.generation
                     current = None
                 fresh = None
-                if status.phase == Phase.ACTIVE and available(channel.ready):
+                if status.phase == Phase.ACTIVE:
+                    previous_lead = reader.timing.max_lead_ns
                     fresh = reader.latest()
+                    if reader.timing.max_lead_ns > previous_lead:
+                        LOG.info("Deferred early frame, peak lead %d ns", reader.timing.max_lead_ns)
                     if fresh:
                         current = fresh
                         received += 1
