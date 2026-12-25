@@ -39,8 +39,10 @@ class AssistantMainWindow(QMainWindow):
         super().__init__()
         self.settings = Settings()
         self.session: SessionController | None = None
+        self._retired: SessionController | None = None
         self.snapshot: Snapshot | None = None
         self.switching = self.closing = self.stopping = False
+        self._picker_deadline_ns = 0
         self.last_status_ns = 0
         self.last_metrics = 0
         self.last_preview_ns = 0
@@ -141,6 +143,23 @@ class AssistantMainWindow(QMainWindow):
     def start(self) -> None:
         if self.session or self.closing:
             return
+        if self._retired is not None:
+            # Only an explicit retry can inspect a timed-out session. It cannot
+            # restore frames, change the active session or trigger a restart.
+            try:
+                ready = self._retired.cleanup_confirmed
+            except OSError as exc:
+                self.detail.setText(f"Check previous helper exit\n{exc}")
+                return
+            if not ready:
+                self.detail.setText("Previous session cleanup is unconfirmed. Retry after the helper exits.")
+                return
+            final = self._retired.take()
+            self._retired = None
+            if final and final.error:
+                self.detail.setText(f"Previous session cleanup\n{final.terminal}\nChoose a source again to retry.")
+                return
+        self._picker_deadline_ns = time.perf_counter_ns() + self.settings.gui_watchdog_ms * 1_000_000
         self.stopping = self.switching = False
         self.last_status_ns = self.last_metrics = self.last_preview_ns = 0
         self.local_failure = ""
@@ -153,7 +172,8 @@ class AssistantMainWindow(QMainWindow):
         self.detail.setText("Choose one source. A display shares everything visible on that display locally.")
         self.session = SessionController.create(self.settings)
         self._state("Starting")
-        self.watchdog.arm(round(self.settings.launch_seconds * 1000))
+        launch_ms = max(1, int(self.settings.launch_seconds * 1000))
+        self.watchdog.arm(min(self.settings.gui_watchdog_ms, launch_ms))
         try:
             self.session.start()
             self.poll.start()
@@ -161,6 +181,8 @@ class AssistantMainWindow(QMainWindow):
             self._finish(f"Start worker\n{exc}", True)
 
     def _change(self) -> None:
+        if not self.session or self.closing or self.stopping:
+            return
         self.switching = True
         self._cancel()
 
@@ -172,15 +194,15 @@ class AssistantMainWindow(QMainWindow):
         if not self.session or self.stopping:
             return
         self.stopping = True
-        self.preview.clear("Stopping observation")
-        self.snapshot = None
-        self._state("Stopping")
-        self.watchdog.arm(3000)
         try:
             self.session.stop()
         except Exception as exc:
             self.local_failure = f"Signal cancellation\n{exc}"
             self.detail.setText(self.local_failure)
+        self.watchdog.arm(3000, keep_earlier=True)
+        self.snapshot = None
+        self.preview.clear("Stopping observation")
+        self._state("Stopping")
 
     def _expire(self) -> None:
         if self.session:
@@ -190,16 +212,18 @@ class AssistantMainWindow(QMainWindow):
             }.get(self.status.text(), self.session.stage)
             self.switching = False
             self._cancel()
-            self._finish(f"Deadline expired during {stage}. Capture revoked. Cleanup unconfirmed.", True)
+            self._finish(f"Deadline expired during {stage}. Preview cleared. Helper exit unconfirmed.", True)
 
     def _finish(self, message: str, error: bool) -> None:
         self.watchdog.clear()
         self.poll.stop()
-        self.session = None
-        self.snapshot = None
         if self.local_failure:
             message = self.local_failure + "\n" + message
             error = True
+        if error:
+            self._retired = self.session
+        self.session = None
+        self.snapshot = None
         self.preview.clear("No source selected")
         self.detail.setText(message)
         self._state("Error" if error else "Idle")
@@ -209,7 +233,7 @@ class AssistantMainWindow(QMainWindow):
             self.start()
 
     def _tick(self) -> None:
-        if not self.session:
+        if not self.session or self.watchdog.expire_if_due():
             return
         try:
             data = self.session.take()
@@ -242,8 +266,11 @@ class AssistantMainWindow(QMainWindow):
             if self.status.text() != "Selecting":
                 self._state("Selecting")
                 # The picker and helper startup share one hard UI recovery budget.
-                elapsed_ms = int((time.monotonic() - self.session.started) * 1000)
-                self.watchdog.arm(max(1, self.settings.gui_watchdog_ms - elapsed_ms))
+                remaining_ms = (self._picker_deadline_ns - time.perf_counter_ns()) // 1_000_000
+                if remaining_ms <= 0:
+                    self._expire()
+                    return
+                self.watchdog.arm(remaining_ms)
             return
         if self.status.text() != "Observing":
             self._state("Observing")
