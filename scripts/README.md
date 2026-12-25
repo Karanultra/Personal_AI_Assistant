@@ -6,6 +6,7 @@
 | `check_commit_msg.py` | Shared commit-subject and PR-title validator (<=50 chars, generalized format) used by both `.githooks/commit-msg` and CI. |
 | `check_links.py` | Checks relative local Markdown links across key root and folder docs (used by CI). |
 | `check_picker_recovery.py` | User-run Windows preview timing check for [#31](https://github.com/Karanultra/Personal_AI_Assistant/issues/31). Prints control and cleanup observations on exit. |
+| `check_capture_source.py` | Observe picker cancellation and source closure for [#33](https://github.com/Karanultra/Personal_AI_Assistant/issues/33). Prints local state and counts. |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -28,6 +29,30 @@ Keep the internet connected. Leave the source unselected throughout. This runs t
 4. For the separate timeout trial, run the same command again and wait for the two-minute picker deadline. Record the displayed message, any unexpected restart or late activity, then retry explicitly and close.
 
 The report measures time from Stop release to **Choose source** becoming enabled. Compare it with the 15-second recovery limit. The human wait is separate. Cleanup is the session controller's status at the time sampled. Independently verify helper exit in Task Manager. The last 120 observations print on exit, with no screenshots or files written by the script. Leave any unobserved cases pending.
+
+### Check source consent and release on Windows
+
+Build the [x64 Release helper](../docs/P01_P02.md#build-on-windows) in this checkout.
+Open a new blank Notepad window without private tabs, then run
+
+```powershell
+.\.venv\Scripts\python.exe -B .\scripts\check_capture_source.py
+```
+
+1. Click **Choose source**. Leave the picker open for a few seconds and verify the
+   preview stays empty. Click **Cancel** in Windows. Expect Idle, no active
+   capture, zero paints and confirmed cleanup.
+2. Click **Choose source** again. Select only the blank Notepad window. Verify
+   the preview shows that window alone. Wait for a local paint.
+3. Close that Notepad window while the preview runs. Expect **Source closed**,
+   an empty preview, enabled retry and confirmed cleanup. Wait a second before
+   closing the preview. Check that the helper exited.
+
+Record the operator observation as well as the console counts. Both trials
+need picking updates with `media while picking=False`. Zero updates leave that
+check inconclusive. The counters cover what the preview received. The operator
+confirms which surface was approved. The script never selects a source or
+saves media. A process exit code alone cannot establish acceptance.
 
 ### Other scripts
 

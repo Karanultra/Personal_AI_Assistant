@@ -85,7 +85,7 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
     auto activationDeadline = GetTickCount64() + 2000;
     bool activationRequested = false;
     winrt::Windows::Foundation::IAsyncOperation<wc::GraphicsCaptureItem> selection{nullptr};
-    CaptureHost host(view, status, locks, notify, stop);
+    CaptureHost host(view, status, locks, notify, stop, parent);
     HANDLE signals[]{stop, parent, host.closedEvent(), host.frameEvent()};
     bool running = false;
     std::string reason = "Stopped";
@@ -146,8 +146,10 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
             if (!item) return "Selection cancelled";
             if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before capture";
             stage = "Initialize D3D11 and start WGC";
-            host.start(item);
-            running = true;
+            // Only the selected item can start capture. If it was revoked
+            // during setup, the next wait reports the latched exit reason.
+            running = host.start(item);
+            if (!running) continue;
             nextBeat = 0;
         }
         auto now = GetTickCount64();

@@ -28,6 +28,7 @@ class CaptureHost {
     std::array<HANDLE, slots> locks_;
     HANDLE notify_;
     HANDLE stop_;
+    HANDLE parent_;
     std::shared_ptr<Wake> wake_ = std::make_shared<Wake>();
     winrt::com_ptr<ID3D11Device> device_;
     winrt::com_ptr<ID3D11DeviceContext> context_;
@@ -42,14 +43,16 @@ class CaptureHost {
     int64_t previous_ = 0;
     bool suspended_ = false;
     static constexpr auto format = dx::DirectXPixelFormat::B8G8R8A8UIntNormalized;
+    bool revoked();
+    void invalidate() noexcept;
     void configure(Size size);
     bool publish(int64_t timestamp);
 public:
     CaptureHost(SharedView& view, Status& stats, std::array<HANDLE, slots> locks,
-                HANDLE notify, HANDLE cancel)
-        : shared_(view), stats_(stats), locks_(locks), notify_(notify), stop_(cancel) {}
+                HANDLE notify, HANDLE cancel, HANDLE parent)
+        : shared_(view), stats_(stats), locks_(locks), notify_(notify), stop_(cancel), parent_(parent) {}
     ~CaptureHost() noexcept;
-    void start(wc::GraphicsCaptureItem const& item);
+    bool start(wc::GraphicsCaptureItem const& item);
     void receive();
     void stop();
     void checkDevice();
