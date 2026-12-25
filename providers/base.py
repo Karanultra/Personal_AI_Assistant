@@ -1,5 +1,5 @@
 """Provider evidence interfaces. These records never start a device or network client."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 
@@ -43,8 +43,12 @@ class Capabilities:
     limits: str
     acknowledgement: str
     sources: tuple[str, ...]
+    # A WebRTC endpoint can carry either a native track or sampled images.
+    transport: str = field(kw_only=True)
     checked: str = "2026-12-21"
     entitlement: Evidence = Evidence.UNKNOWN
+    # Only local routes have no provider region to verify.
+    region_access: Evidence | None = field(default=Evidence.UNKNOWN, kw_only=True)
     integration_reviewed: bool = False
     # No local evidence is inferred from API documentation.
     demonstrated: frozenset[str] = frozenset()

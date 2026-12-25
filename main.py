@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from desktop_ui.preview import Preview
-from desktop_ui.watchdog import UiWatchdog
+from desktop_ui.watchdog import USER_SELECTION_WAIT_MS, UiWatchdog
 from providers.catalog import ModelCatalog
 from runtime.ipc import Phase
 from runtime.metrics import Timelines
@@ -42,7 +42,6 @@ class AssistantMainWindow(QMainWindow):
         self._retired: SessionController | None = None
         self.snapshot: Snapshot | None = None
         self.switching = self.closing = self.stopping = False
-        self._picker_deadline_ns = 0
         self.last_status_ns = 0
         self.last_metrics = 0
         self.last_preview_ns = 0
@@ -159,7 +158,6 @@ class AssistantMainWindow(QMainWindow):
             if final and final.error:
                 self.detail.setText(f"Previous session cleanup\n{final.terminal}\nChoose a source again to retry.")
                 return
-        self._picker_deadline_ns = time.perf_counter_ns() + self.settings.gui_watchdog_ms * 1_000_000
         self.stopping = self.switching = False
         self.last_status_ns = self.last_metrics = self.last_preview_ns = 0
         self.local_failure = ""
@@ -265,12 +263,11 @@ class AssistantMainWindow(QMainWindow):
         if status.phase == Phase.PICKING:
             if self.status.text() != "Selecting":
                 self._state("Selecting")
-                # The picker and helper startup share one hard UI recovery budget.
-                remaining_ms = (self._picker_deadline_ns - time.perf_counter_ns()) // 1_000_000
-                if remaining_ms <= 0:
-                    self._expire()
-                    return
-                self.watchdog.arm(remaining_ms)
+                self.detail.setText(
+                    "Choose one source in the Windows picker (up to 2 minutes), or click Stop to cancel."
+                )
+                # Human picker selection uses its own budget; Stop stays enabled throughout.
+                self.watchdog.arm_user_selection(USER_SELECTION_WAIT_MS)
             return
         if self.status.text() != "Observing":
             self._state("Observing")

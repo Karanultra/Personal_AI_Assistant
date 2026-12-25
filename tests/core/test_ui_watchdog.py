@@ -31,7 +31,7 @@ class WatchdogTests(unittest.TestCase):
         cutoff.stop()
 
     def test_stop_does_not_extend_a_nearly_expired_picker(self):
-        self.watchdog.arm(25)
+        self.watchdog.arm_user_selection(25)
         self.watchdog.arm(3000, keep_earlier=True)
         self.assertEqual(self.watchdog.timer.interval(), 25)
         self.process_events(1000)
@@ -40,10 +40,19 @@ class WatchdogTests(unittest.TestCase):
         self.assertFalse(self.watchdog.expire_if_due())
 
     def test_stop_shortens_a_long_picker_deadline(self):
-        self.watchdog.arm(15_000)
+        self.watchdog.arm_user_selection()
+        self.assertEqual(self.watchdog.timer.interval(), 120_000)
         self.watchdog.arm(30, keep_earlier=True)
         self.process_events(1000)
         self.assertEqual(self.expirations, 1)
+
+    def test_leaving_the_picker_restores_the_automated_limit(self):
+        self.watchdog.arm_user_selection(300_000)
+        with self.assertRaises(ValueError):
+            self.watchdog.arm(15_001)
+        self.watchdog.arm(2500)
+        self.assertEqual(self.watchdog.timer.interval(), 2500)
+        self.assertFalse(self.watchdog.expire_if_due())
 
     def test_clearing_prevents_expiry_and_allows_a_fresh_arm(self):
         self.watchdog.arm(10)

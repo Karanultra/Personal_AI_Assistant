@@ -4,6 +4,22 @@ import time
 
 from PySide6.QtCore import QObject, QTimer, Qt
 
+AUTOMATED_DEADLINE_MAX_MS = 15_000
+USER_SELECTION_WAIT_MS = 120_000
+USER_SELECTION_WAIT_MAX_MS = 300_000
+
+
+def validate_automated_deadline(milliseconds: int) -> int:
+    if not 0 < milliseconds <= AUTOMATED_DEADLINE_MAX_MS:
+        raise ValueError("UI deadline must be within 15 seconds")
+    return milliseconds
+
+
+def validate_user_selection_wait(milliseconds: int) -> int:
+    if not 0 < milliseconds <= USER_SELECTION_WAIT_MAX_MS:
+        raise ValueError("User source-selection timeout must be within 5 minutes")
+    return milliseconds
+
 
 class UiWatchdog(QObject):
     def __init__(self, owner: QObject, expire: Callable[[], None]) -> None:
@@ -16,8 +32,13 @@ class UiWatchdog(QObject):
         self.timer.timeout.connect(self._timeout)
 
     def arm(self, milliseconds: int, *, keep_earlier: bool = False) -> None:
-        if not 0 < milliseconds <= 15_000:
-            raise ValueError("UI deadline must be within 15 seconds")
+        self._schedule(validate_automated_deadline(milliseconds), keep_earlier)
+
+    def arm_user_selection(self, milliseconds: int = USER_SELECTION_WAIT_MS) -> None:
+        """Use a separate longer timeout for interactive OS picker selection."""
+        self._schedule(validate_user_selection_wait(milliseconds), False)
+
+    def _schedule(self, milliseconds: int, keep_earlier: bool) -> None:
         deadline = time.perf_counter_ns() + milliseconds * 1_000_000
         if keep_earlier and self._deadline_ns is not None and self._deadline_ns <= deadline:
             return
