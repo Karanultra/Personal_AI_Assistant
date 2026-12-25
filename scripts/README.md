@@ -7,6 +7,7 @@
 | `check_links.py` | Checks relative local Markdown links across key root and folder docs (used by CI). |
 | `check_picker_recovery.py` | User-run Windows preview timing check for [#31](https://github.com/Karanultra/Personal_AI_Assistant/issues/31). Prints control and cleanup observations on exit. |
 | `check_capture_source.py` | Observe picker cancellation and source closure for [#33](https://github.com/Karanultra/Personal_AI_Assistant/issues/33). Prints local state and counts. |
+| `check_frame_pressure.py` | Exercise [#34](https://github.com/Karanultra/Personal_AI_Assistant/issues/34) with a moving clock and a deliberately slow reader. |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -53,6 +54,40 @@ need picking updates with `media while picking=False`. Zero updates leave that
 check inconclusive. The counters cover what the preview received. The operator
 confirms which surface was approved. The script never selects a source or
 saves media. A process exit code alone cannot establish acceptance.
+
+### Check frame freshness with a busy reader
+
+Build the [x64 Release helper](../docs/P01_P02.md#build-on-windows) in the same
+checkout. From the project root run
+
+```powershell
+.\.venv\Scripts\python.exe -B .\scripts\check_frame_pressure.py
+```
+
+1. Leave both windows open. Click **Choose source** in the preview and grant
+   only **Moving clock** in the Windows picker. Keep the clock visible.
+2. Confirm that the preview follows the stopwatch while the reader is slow.
+   The test holds one slot for 120 ms per copy during the first 60 seconds.
+   The other slots remain available to the native helper. One deliberate
+   300 ms hold must be rejected after the copy exceeds the 250 ms limit.
+3. The clock enlarges itself and returns to its original size during the run.
+   Verify that each resize changes the reported dimensions and generation.
+   After the slowdown ends, watch the preview catch up to the current clock.
+   Wait for at least the 80-second report, press **Stop**, wait for cleanup
+   and close the preview.
+
+The console reports counts, source times, dimensions and memory every ten
+seconds. A completed hold compares the slot header and an in-memory checksum
+before release. No pixel values, checksums or images are logged. Check that
+source time and sequence advance, all three slots are used, and the preview
+remains coherent. Gaps in frame numbers are expected when the reader falls
+behind. They are separate from the helper's drop counter.
+
+Record UI and helper private bytes separately from their working sets (RSS).
+The fixed slot mapping uses 113,246,464 bytes. Report the observed memory
+range after warm-up, plus any errors, stalled counters or untested cases.
+This short check leaves the ten-minute memory, GPU and 1080p motion checks in
+[X1](https://github.com/Karanultra/Personal_AI_Assistant/issues/7) pending.
 
 ### Other scripts
 

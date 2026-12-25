@@ -39,6 +39,7 @@ class SessionController:
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
+        self.reader_type: type[FrameReader] = FrameReader
         self.cancel = Cancellation()
         self._lock = threading.Lock()
         self._latest: Snapshot | None = None
@@ -128,7 +129,7 @@ class SessionController:
                     self._pending_exit = channel.process
 
     async def _observe(self, channel: LocalChannel) -> None:
-        reader = FrameReader(channel, self.settings.maximum_age_ms)
+        reader = self.reader_type(channel, self.settings.maximum_age_ms)
         status: Status | None = None
         received_ns = 0
         current: Frame | None = None
@@ -186,19 +187,22 @@ class SessionController:
                         memory = None
                     next_measure = now + 1.0
                 self.stage = "Read authorized in-memory frame"
-                changed = channel.generation != generation
-                if changed:
-                    generation = channel.generation
-                    current = None
                 fresh = None
                 if status.phase == Phase.ACTIVE:
                     previous_lead = reader.timing.max_lead_ns
                     fresh = reader.latest()
                     if reader.timing.max_lead_ns > previous_lead:
                         LOG.info("Deferred early frame, peak lead %d ns", reader.timing.max_lead_ns)
-                    if fresh:
-                        current = fresh
-                        received += 1
+                # Sample once after the read. A slow copy can cross a resize or
+                # revocation even when the old generation was valid on entry.
+                observed = channel.generation
+                changed = observed != generation
+                if changed:
+                    generation = observed
+                    current = None
+                if fresh is not None and fresh.generation == generation:
+                    current = fresh
+                    received += 1
                 if update or changed or fresh:
                     self._publish(Snapshot(status, received_ns, generation, current,
                                            reader.occupied, reader.stale, received, working_set=memory))
