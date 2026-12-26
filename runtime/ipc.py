@@ -13,11 +13,13 @@ import struct
 import subprocess
 import threading
 
+import ntsecuritycon
 import pywintypes
 import win32api
 import win32con
 import win32pipe
 import win32security
+import winerror
 
 MAGIC, VERSION = 0x31434757, 1
 MAX_PIXELS = 4096 * 2304
@@ -25,6 +27,11 @@ SLOTS = 3
 STRIDE = 64 + 4 * MAX_PIXELS
 MAP_BYTES = 64 + SLOTS * STRIDE
 WIRE = struct.Struct("<IHH16sQQQQQII1024s")
+# Match Channel in native/common/channel.hpp. GENERIC_WRITE includes
+# FILE_CREATE_PIPE_INSTANCE. The helper only writes and checks the server PID.
+PIPE_CLIENT_ACCESS = (
+    ntsecuritycon.FILE_WRITE_DATA | ntsecuritycon.FILE_READ_ATTRIBUTES | win32con.SYNCHRONIZE
+)
 KERNEL = c.WinDLL("kernel32", use_last_error=True)
 
 
@@ -46,7 +53,6 @@ _close = _api("CloseHandle", _B, _H)
 _wait = _api("WaitForSingleObject", _D, _H, _D)
 _connect = _api("ConnectNamedPipe", _B, _H, _P)
 _pid = _api("GetNamedPipeClientProcessId", _B, _H, c.POINTER(_D))
-_peek = _api("PeekNamedPipe", _B, _H, _P, _D, _P, c.POINTER(_D), _P)
 _read = _api("ReadFile", _B, _H, _P, _D, c.POINTER(_D), _P)
 
 
@@ -100,7 +106,7 @@ def restricted_pipe(name: str):
         if logon is None:
             raise PermissionError("No interactive logon SID for capture pipe")
         acl = win32security.ACL()
-        acl.AddAccessAllowedAce(win32security.ACL_REVISION, win32con.GENERIC_ALL, logon)
+        acl.AddAccessAllowedAce(win32security.ACL_REVISION, PIPE_CLIENT_ACCESS, logon)
         descriptor = win32security.SECURITY_DESCRIPTOR()
         descriptor.SetSecurityDescriptorDacl(True, acl, False)
         security = pywintypes.SECURITY_ATTRIBUTES()
@@ -108,7 +114,8 @@ def restricted_pipe(name: str):
         security.bInheritHandle = False
         return win32pipe.CreateNamedPipe(
             name, win32pipe.PIPE_ACCESS_INBOUND | win32pipe.FILE_FLAG_FIRST_PIPE_INSTANCE,
-            win32pipe.PIPE_TYPE_BYTE | win32pipe.PIPE_NOWAIT | win32pipe.PIPE_REJECT_REMOTE_CLIENTS,
+            win32pipe.PIPE_TYPE_MESSAGE | win32pipe.PIPE_READMODE_MESSAGE
+            | win32pipe.PIPE_NOWAIT | win32pipe.PIPE_REJECT_REMOTE_CLIENTS,
             1, 4096, 65536, 0, security,
         )
     finally:
@@ -152,6 +159,11 @@ class LocalChannel:
     def launch(self, helper: Path) -> None:
         if not helper.is_file():
             raise FileNotFoundError(f"Build the native capture helper first. Missing {helper}")
+        suffix, handles = self._prepare()
+        if not self.cancel.requested.is_set():
+            self._spawn(helper, suffix, handles)
+
+    def _prepare(self) -> tuple[str, list[int]]:
         suffix = secrets.token_hex(16)
         self.pipe = restricted_pipe(r"\\.\pipe\WindowsAgent-" + suffix)
         self._stack.callback(self.pipe.Close)
@@ -165,9 +177,9 @@ class LocalChannel:
         self._stack.callback(self.cancel.bind, None)
         self.ready = self._own(_event(None, False, False, None))
         self.locks = tuple(self._own(_mutex(None, False, None)) for _ in range(SLOTS))
-        if self.cancel.requested.is_set():
-            return
-        handles = [mapping, stop, self.ready, *self.locks]
+        return suffix, [mapping, stop, self.ready, *self.locks]
+
+    def _spawn(self, helper: Path, suffix: str, handles: list[int]) -> None:
         startup = subprocess.STARTUPINFO()
         startup.lpAttributeList = {"handle_list": handles}
         # Only the session worker launches a child. These handles have no public names.
@@ -188,12 +200,17 @@ class LocalChannel:
     def connect(self) -> bool:
         if self._connected:
             return True
-        if not _connect(int(self.pipe), None):
-            error = c.get_last_error()
-            if error == 536:  # ERROR_PIPE_LISTENING
-                return False
-            if error != 535:  # ERROR_PIPE_CONNECTED
-                raise c.WinError(error)
+        # PIPE_NOWAIT can report success when the instance starts listening.
+        # Only ERROR_PIPE_CONNECTED identifies a current connection.
+        if _connect(int(self.pipe), None):
+            return False
+        error = c.get_last_error()
+        if error == winerror.ERROR_PIPE_LISTENING:
+            return False
+        # A fast Stop can leave complete records queued after the client
+        # closed. Never drain them unless Windows still attests its PID.
+        if error not in (winerror.ERROR_PIPE_CONNECTED, winerror.ERROR_NO_DATA):
+            raise c.WinError(error)
         peer = _D()
         checked(_pid(int(self.pipe), c.byref(peer)))
         if not self.process or self.process.pid != peer.value:
@@ -205,6 +222,8 @@ class LocalChannel:
         magic, version, phase, cookie, *values, detail = WIRE.unpack(data)
         if (magic, version) != (MAGIC, VERSION) or not secrets.compare_digest(cookie, self.cookie):
             raise PermissionError("Incompatible version or capture session")
+        if b"\0" not in detail:
+            raise ValueError("Unterminated capture status detail")
         status = Status(Phase(phase), *values, detail.split(b"\0", 1)[0].decode("utf-8", "replace"))
         if status.width * status.height > MAX_PIXELS or max(status.width, status.height) > 8192:
             raise ValueError("Capture dimensions out of bounds")
@@ -221,12 +240,17 @@ class LocalChannel:
     def receive(self) -> Status | None:
         if not self.connect():
             return None
-        count = _D()
-        checked(_peek(int(self.pipe), None, 0, None, c.byref(count), None))
-        if count.value < WIRE.size:
-            return None
+        # One native WriteFile is one record. Never join short writes or
+        # accept a valid-looking prefix of a larger message.
         packet = c.create_string_buffer(WIRE.size)
-        checked(_read(int(self.pipe), packet, WIRE.size, c.byref(count), None))
+        count = _D()
+        if not _read(int(self.pipe), packet, WIRE.size, c.byref(count), None):
+            error = c.get_last_error()
+            if error == winerror.ERROR_NO_DATA:  # Empty PIPE_NOWAIT queue
+                return None
+            if error == winerror.ERROR_MORE_DATA:
+                raise ValueError("Oversized capture status")
+            raise c.WinError(error)
         if count.value != WIRE.size:
             raise ValueError("Incomplete capture status")
         return self._validate(packet.raw)

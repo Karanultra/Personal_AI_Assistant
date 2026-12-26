@@ -65,6 +65,10 @@ uintptr_t number(wchar_t const* arg) {
 std::string execute(Channel& channel, SharedView& view, Status& status,
                     HANDLE stop, HANDLE parent, DWORD previewPid, HANDLE notify,
                     std::array<HANDLE, slots> locks, char const*& stage) {
+    // Stop may have raced process creation. Do not create a picker in that case.
+    auto initialStop = WaitForSingleObject(stop, 0);
+    if (initialStop == WAIT_FAILED) winrt::throw_last_error();
+    if (initialStop == WAIT_OBJECT_0) return "Stopped before selection";
     stage = "Initialize WinRT";
     Apartment apartment;
     winrt::Windows::System::DispatcherQueueController dispatcher{nullptr};

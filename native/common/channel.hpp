@@ -73,7 +73,9 @@ class Channel {
     }
 public:
     Channel(std::wstring const& name, DWORD parent) {
-        auto pipe = CreateFileW(name.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
+        // GENERIC_WRITE would also request permission to create pipe instances.
+        constexpr DWORD access = FILE_WRITE_DATA | FILE_READ_ATTRIBUTES | SYNCHRONIZE;
+        auto pipe = CreateFileW(name.c_str(), access, 0, nullptr, OPEN_EXISTING,
             FILE_FLAG_OVERLAPPED | SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION, nullptr);
         if (pipe == INVALID_HANDLE_VALUE) winrt::throw_last_error();
         pipe_.attach(pipe);
