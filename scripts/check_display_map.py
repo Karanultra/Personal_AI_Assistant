@@ -62,7 +62,11 @@ def target(token, mode, signals):
             events.SetEvent(signals.ready)
         return 0
 
-    cls.lpfnWndProc = {wc.WM_COMMAND: command, wc.WM_DESTROY: lambda *_: gui.PostQuitMessage(0)}
+    def destroy(hwnd, msg, wparam, lparam):
+        gui.PostQuitMessage(0)
+        return 0
+
+    cls.lpfnWndProc = {wc.WM_COMMAND: command, wc.WM_DESTROY: destroy}
     gui.RegisterClass(cls)
     middle = win32api.GetSystemMetrics(wc.SM_CXSCREEN) // 2
     hwnd = gui.CreateWindowEx(
@@ -182,8 +186,9 @@ def run_trial(host, mode):
     try:
         deadline = time.monotonic() + 5
         proc = subprocess.Popen(
-            [sys.executable, "-B", str(Path(__file__).resolve()), "--target", token, mode],
-            cwd=ROOT,
+            [sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), "--target", token, mode],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace",
         )
         hwnd, pid = locate(proc, token, deadline)
         owner = OwnerKey(hwnd, pid, start_ms(pid))
@@ -228,11 +233,17 @@ def run_trial(host, mode):
         try:
             if proc is not None:
                 try:
-                    proc.wait(timeout=2)
+                    output, _ = proc.communicate(timeout=2)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-                    proc.wait(timeout=1)
+                    output, _ = proc.communicate(timeout=1)
+                    if output:
+                        print(output, file=sys.stderr, end="")
                     raise
+                # pywin32 can report a callback error yet exit with code zero.
+                # The dedicated target has no normal console output.
+                if output:
+                    raise RuntimeError(f"{mode} target diagnostics:\n{output}")
         finally:
             signals.close()
     require(proc.returncode == 0 and not gui.IsWindow(hwnd), "Trial cleanup failed")
