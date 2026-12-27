@@ -10,6 +10,7 @@
 | `check_frame_pressure.py` | Exercise [#34](https://github.com/Karanultra/Personal_AI_Assistant/issues/34) with a moving clock and a deliberately slow reader. |
 | `check_control_identity.py` | Compare the read-only UIA worker against two dedicated native Windows processes for [#38](https://github.com/Karanultra/Personal_AI_Assistant/issues/38). |
 | `check_window_invalidation.py` | Check real focus changes, stale control IDs and hook cleanup for [#39](https://github.com/Karanultra/Personal_AI_Assistant/issues/39). |
+| `check_display_map.py` | Verify read-only marks against moving native controls for [#40](https://github.com/Karanultra/Personal_AI_Assistant/issues/40). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -61,6 +62,33 @@ must release B once and remove only its two hooks. Stop must release A and
 remove the remaining two hooks on the subscribing thread. The script prints
 `PASS #39` only after the windows exit. Preserve the console summary and
 tested commit. Report an error, early exit or missing result separately.
+
+### Check desktop coordinates on Windows
+
+Run from the repository root with the Windows dependencies installed. Keep
+the center of the primary display clear. The trial leaves display settings
+unchanged and reads only its own dedicated windows.
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_display_map.py
+```
+
+1. Click **1. Check per-monitor DPI** within 60 seconds. Keep that window
+   in front. A black square should appear inside **Mark area**, disappear
+   during a same-size move, then reappear inside the moved button.
+2. After the first window closes, click **2. Check 96 DPI** in the second
+   window. Watch for the same behavior. Alt+F4 cancels the active trial.
+3. Report the printed DPI values, any visible mismatch and the final result.
+   A pass requires four placements, two withdrawals and both windows closed.
+   A visible mismatch needs investigation even if the console reports PASS.
+
+The controller checks UI Automation bounds, native ownership, foreground,
+hit testing and the actual marker rectangle. It projects a point through a
+cropped, padded view and checks the inverse without taking a screenshot.
+The UIA timestamp supplies the source time. The surface generation is held
+constant across each move. This is a local geometry check with no input
+injection or export. Process DPI can be the same in both trials. Physical
+mixed-DPI movement and monitor rotation need separate hardware evidence.
 
 ### Time picker recovery on Windows
 

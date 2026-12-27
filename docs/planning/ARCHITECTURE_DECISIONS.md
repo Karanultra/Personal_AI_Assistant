@@ -22,6 +22,20 @@ ADR-20 through ADR-23 record the initial source implementation. Earlier decision
 |ADR-25|Record capture, filtered submission, observer update, planner reconciliation and local admission separately. A live front end cannot independently qualify a stale delegated plan. Isolate previous media context on scope change.|[Transport and delegation evidence](SKYDIVE_WINDOWS_ARCHITECTURE.md#where-apparent-continuity-can-fail). Qualify each client, provider and planner pairing under G01–G04.|
 |ADR-26|Distinguish activation, task acknowledgement, user takeover, emergency revocation and helper exit. Provide taskbar access if activation conflicts. Missing independent control disables Act. Distinguish local graphics, media and network errors.|[Windows reports](SKYDIVE_WINDOWS_ARCHITECTURE.md#what-the-windows-field-reports-actually-show). Review G05–G07, X5 and packaged restart evidence under X8.|
 
+## D03 development baseline for ADR-24
+
+[Owner decision on #121](https://github.com/Karanultra/Personal_AI_Assistant/issues/121#issuecomment-8119021392)
+sets Windows 11 x64 and SDR as the primary target. The reference configuration
+has 16 GB RAM, Intel UHD graphics and one 1920 × 1080 display. Defer RAM and
+GPU minimums until lower configurations have been measured. Windows 10 22H2
+x64 remains a separate compatibility track.
+
+HDR, physical mixed-DPI movement, rotated displays, VMs, remote sessions and
+ARM64 remain unverified. Elevated targets are outside the supported scope.
+Process-local DPI trials and rotation arithmetic cannot qualify those layouts.
+Withdraw marks when ownership, physical geometry or freshness is uncertain.
+Revisit support with evidence for each configuration before release.
+
 ## Planning decisions retained
 
 |ID|Decision and reason|Alternatives considered|Revisit condition|
