@@ -1,5 +1,8 @@
 """Pure-logic and isolated-worker tests for P03-T01 read-only automation contracts."""
 
+import time
+
+import psutil
 import pytest
 
 from automation.models import (
@@ -93,5 +96,25 @@ def test_worker_ping_and_stop_in_isolated_process():
         resp, should_stop = _handle_request({"cmd": "read", "hwnd": -1}, UiaReader())
         assert resp["ok"] is False
         assert should_stop is False
+    finally:
+        host.stop()
+
+
+def test_worker_deadline_discards_session_and_allows_clean_restart():
+    host = AutomationHost()
+    try:
+        host.start()
+        process = psutil.Process(host._proc.pid)
+        children = process.children()
+        # Expire a real ping without selecting or inspecting any desktop window.
+        with pytest.raises(TimeoutError, match="response deadline"):
+            host._exchange({"cmd": "ping"}, time.monotonic())
+        assert host._proc is None
+        _, alive = psutil.wait_procs([process, *children], timeout=2)
+        assert not alive
+        host.start()
+        assert host._proc.poll() is None
+        with pytest.raises(ValueError, match="pointer range"):
+            host.read(True)
     finally:
         host.stop()

@@ -8,11 +8,34 @@
 | `check_picker_recovery.py` | User-run Windows preview timing check for [#31](https://github.com/Karanultra/Personal_AI_Assistant/issues/31). Prints control and cleanup observations on exit. |
 | `check_capture_source.py` | Observe picker cancellation and source closure for [#33](https://github.com/Karanultra/Personal_AI_Assistant/issues/33). Prints local state and counts. |
 | `check_frame_pressure.py` | Exercise [#34](https://github.com/Karanultra/Personal_AI_Assistant/issues/34) with a moving clock and a deliberately slow reader. |
+| `check_control_identity.py` | Compare the read-only UIA worker against two dedicated native Windows processes for [#38](https://github.com/Karanultra/Personal_AI_Assistant/issues/38). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
 
 ## Examples
+
+### Check real control ownership on Windows
+
+Use the project environment with `requirements.txt` installed. From this checkout's root in PowerShell, run
+
+```powershell
+.\.venv\Scripts\python.exe -B .\scripts\check_control_identity.py
+```
+
+Keep the two small **Control check A** and **Control check B** windows visible.
+Both have a real Win32 **Close** button. Let them close automatically. The
+script reads only its own test windows, sends no desktop input and saves no
+screenshots or control dumps. Each test window has a 15-second safety limit.
+
+The Windows worker reads A, B and A again. The checker compares process IDs,
+creation times, window handles, control labels and child rectangles with
+Win32 observations. A complete run reports three matching reads, nine
+descriptors with distinct IDs, cleanup and a final `PASS #38`. Record the
+console summary and the tested commit. A traceback, an early close or missing
+output is inconclusive or failed. Preserve the exact error privately and
+remove personal paths before sharing. This check covers the two native
+windows only. Focus transitions and stale IDs are separate work under #39.
 
 ### Time picker recovery on Windows
 
