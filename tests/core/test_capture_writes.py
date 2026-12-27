@@ -61,6 +61,15 @@ class OperationPolicy(unittest.TestCase):
             with self.subTest(operation=op):
                 self.assertNotIn(op, checker.EXIT_CLEANUP)
 
+    def test_late_profiling_exception_is_pathless_and_successful_only(self):
+        allowed = checker.expected_exit_record
+        self.assertTrue(allowed("Process Profiling", "", "SUCCESS"))
+        self.assertFalse(allowed("Process Profiling", __file__, "SUCCESS"))
+        self.assertFalse(allowed("Process Profiling", "", ""))
+        for operation in (*checker.LIFECYCLE, "WriteFile", "CreateFile", "SetRenameInformationFile"):
+            with self.subTest(operation=operation):
+                self.assertFalse(allowed(operation, "", "SUCCESS"))
+
 
 class InputBoundary(unittest.TestCase):
     header = "Time of Day,Process Name,PID,Operation,Path,Result,Detail\n"

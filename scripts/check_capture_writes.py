@@ -38,6 +38,13 @@ READ_ACCESS = {
 }
 
 
+def expected_exit_record(operation, path, result):
+    """Process Monitor may finish a pathless profiling sample after Process Exit."""
+    if operation == "Process Profiling":
+        return path == "" and result == "SUCCESS"
+    return operation in EXIT_CLEANUP
+
+
 def classify(operation, detail):
     """Return a review category. Only known reads and lifecycle events are omitted."""
     if operation in NON_FILE or operation in LIFECYCLE or operation in READ_OPERATIONS:
@@ -103,7 +110,7 @@ class Report:
         if name not in (PREVIEW if process.role == "preview" else {HELPER}):
             self.gap("unexpected executable name for PID", record)
             return
-        if process.exits and op not in EXIT_CLEANUP:
+        if process.exits and not expected_exit_record(op, row["Path"], row["Result"]):
             self.gap("event after exit or PID reuse", record)
         if op == "Process Start":
             process.starts += 1
