@@ -255,12 +255,12 @@ class AssistantMainWindow(QMainWindow):
                 if (frame.generation == self.snapshot.generation and
                         (not self.throttle.isChecked() or now - self.last_preview_ns >= 200_000_000)
                         and (not self.preview.frame or frame.number > self.preview.frame.number)):
-                    self.preview.present(frame, self.settings.maximum_age_ms)
-                    self.last_preview_ns = now
-                    if (self.preview.frame is not None
-                            and self.status.text() == "Observing"
-                            and self.detail.text() != DETAIL_CAPTURE_ACTIVE):
-                        self.detail.setText(observing_detail_text(True))
+                    if self.preview.present(frame, self.settings.maximum_age_ms):
+                        self.last_preview_ns = now
+                        if (self.preview.frame is not None
+                                and self.status.text() == "Observing"
+                                and self.detail.text() != DETAIL_CAPTURE_ACTIVE):
+                            self.detail.setText(observing_detail_text(True))
             if self.snapshot and now - self.last_metrics >= 250_000_000:
                 self._metrics(self.snapshot, now)
                 self.last_metrics = now
@@ -290,6 +290,7 @@ class AssistantMainWindow(QMainWindow):
             self.preview.timeline.capture.record(data.received_ns, status.captured)
         if self.snapshot and data.generation != self.snapshot.generation:
             self.preview.clear(HINT_WAITING_DIMENSIONS)
+            self.detail.setText(observing_detail_text(False))
         self.snapshot = data
 
     def _metrics(self, data: Snapshot, now: int) -> None:
