@@ -31,7 +31,7 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def target(token, side):
+def target(token, side, *, interactive=False):
     """Run a real native message loop in each separate operator-visible process."""
     stop = win32event.OpenEvent(wc.SYNCHRONIZE, False, token)
     cls = gui.WNDCLASS()
@@ -53,20 +53,27 @@ def target(token, side):
         0, cls.lpszClassName, label, wc.WS_POPUP | wc.WS_BORDER,
         x, 90, WIDTH, 136, 0, 0, cls.hInstance, None,
     )
-    for kind, text, y, cid in (("STATIC", label, 20, 101), ("BUTTON", BUTTON, 65, 102)):
+    if interactive:
+        focus = "1. Focus A" if side == "A" else "2. Focus B"
+        close = "Cancel check" if side == "A" else "3. Close B"
+        controls = (("BUTTON", focus, 20, 101), ("BUTTON", close, 65, 102))
+    else:
+        controls = (("STATIC", label, 20, 101), ("BUTTON", BUTTON, 65, 102))
+    for kind, text, y, cid in controls:
         gui.CreateWindowEx(
             0, kind, text, wc.WS_CHILD | wc.WS_VISIBLE, 20, y, 255, 40,
             hwnd, cid, cls.hInstance, None,
         )
     gui.ShowWindow(hwnd, wc.SW_SHOWNOACTIVATE)
     gui.UpdateWindow(hwnd)
-    deadline = time.monotonic() + 15
+    # The interactive variant waits for the operator and has a visible Cancel.
+    deadline = time.monotonic() + (90 if interactive else 15)
     try:
         while time.monotonic() < deadline:
             result = win32event.MsgWaitForMultipleObjects((stop,), False, 100, wc.QS_ALLINPUT)
             if result == win32event.WAIT_OBJECT_0 or gui.PumpWaitingMessages():
                 return
-        raise TimeoutError("Test window reached its 15-second safety limit")
+        raise TimeoutError("Test window reached its safety limit")
     finally:
         if gui.IsWindow(hwnd):
             gui.DestroyWindow(hwnd)

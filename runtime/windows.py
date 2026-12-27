@@ -14,6 +14,8 @@ import threading
 
 class InvalidationReason(str, Enum):
     FOCUS = "focus"
+    # A WinEvent state change requires fresh UIA evidence, including IsPassword.
+    STATE = "state"
     LAYOUT = "layout"
     STRUCTURE = "structure"
     CLOSE = "close"
@@ -63,10 +65,11 @@ class WindowIndex:
             rec = self._windows.get(hwnd)
             return rec.revision if rec else None
 
-    def register_snapshot(self, snapshot) -> int:
+    def register_snapshot(self, snapshot, *, expected_revision: int | None = None) -> int:
         """Bind a SnapshotResult's controls to its owning window and return the revision.
 
-        Rejects errored snapshots or controls whose owner does not match `snapshot.window`.
+        For a refresh, pass the revision observed before starting the read. An
+        event, close or owner change during that read must discard its result.
         """
         if snapshot.error:
             raise ValueError(f"Cannot register errored snapshot: {snapshot.error}")
@@ -88,13 +91,15 @@ class WindowIndex:
 
         with self._lock:
             existing = self._windows.get(owner.hwnd)
+            if expected_revision is not None and (
+                existing is None or existing.owner != owner or existing.revision != expected_revision
+            ):
+                raise ValueError("Window changed during snapshot read")
             if existing is not None:
                 self._drop_controls_locked(existing)
                 if existing.owner != owner:
                     released = (existing.owner, InvalidationReason.HWND_REUSED)
-                    revision = existing.revision + 1
-                else:
-                    revision = existing.revision + 1
+                revision = existing.revision + 1
             else:
                 revision = 1
 
@@ -128,9 +133,6 @@ class WindowIndex:
         new_rev: int | None = None
 
         with self._lock:
-            if reason == InvalidationReason.FOCUS:
-                self._focus_revision += 1
-
             rec = self._windows.get(hwnd)
             if rec is None:
                 return None
@@ -139,6 +141,8 @@ class WindowIndex:
             if expected_start_ms is not None and rec.owner.process_start_ms != expected_start_ms:
                 return None
 
+            if reason == InvalidationReason.FOCUS:
+                self._focus_revision += 1
             self._drop_controls_locked(rec)
             rec.active_observation_id = None
             rec.revision += 1
