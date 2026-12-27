@@ -9,6 +9,7 @@
 | `check_capture_source.py` | Observe picker cancellation and source closure for [#33](https://github.com/Karanultra/Personal_AI_Assistant/issues/33). Prints local state and counts. |
 | `check_frame_pressure.py` | Exercise [#34](https://github.com/Karanultra/Personal_AI_Assistant/issues/34) with a moving clock and a deliberately slow reader. |
 | `check_control_identity.py` | Compare the read-only UIA worker against two dedicated native Windows processes for [#38](https://github.com/Karanultra/Personal_AI_Assistant/issues/38). |
+| `check_window_invalidation.py` | Check real focus changes, stale control IDs and hook cleanup for [#39](https://github.com/Karanultra/Personal_AI_Assistant/issues/39). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -36,6 +37,30 @@ console summary and the tested commit. A traceback, an early close or missing
 output is inconclusive or failed. Preserve the exact error privately and
 remove personal paths before sharing. This check covers the two native
 windows only. Focus transitions and stale IDs are separate work under #39.
+
+### Check focus changes and cleanup on Windows
+
+From the same environment and checkout root, run
+
+```powershell
+.\.venv\Scripts\python.exe -B .\scripts\check_window_invalidation.py
+```
+
+1. Click **1. Focus A** and wait for B to appear.
+2. Click **2. Focus B**. Wait for the console to ask you to close B.
+3. Click **3. Close B**. Leave A open for automatic cleanup.
+
+Use **Cancel check** in A to stop. Each operator step allows 25 seconds.
+The script launches two temporary native windows and a read-only worker.
+It observes changes in foreground focus and inspects controls only in its
+own windows. It does not send desktop input or save control contents.
+
+For a pass, three initially valid IDs from A must fail after focus moves to
+B. Three fresh IDs from B must fail after B closes. The close notification
+must release B once and remove only its two hooks. Stop must release A and
+remove the remaining two hooks on the subscribing thread. The script prints
+`PASS #39` only after the windows exit. Preserve the console summary and
+tested commit. Report an error, early exit or missing result separately.
 
 ### Time picker recovery on Windows
 

@@ -57,6 +57,9 @@ def test_invalidation_rejects_stale_ids_and_bumps_revisions():
 
     rev2 = index.invalidate(555, InvalidationReason.LAYOUT)
     assert rev2 == rev1 + 1
+    with pytest.raises(ValueError, match="changed during snapshot read"):
+        index.register_snapshot(snap, expected_revision=rev1)
+    assert index.current_revision(555) == rev2
     assert not index.validate_control(
         "obs1:0",
         expected_hwnd=555,
@@ -70,6 +73,9 @@ def test_invalidation_rejects_stale_ids_and_bumps_revisions():
     assert rev3 == rev2 + 1
     assert index.tracked_hwnds() == ()
     assert released == [(OwnerKey(555, 1001, 100), InvalidationReason.CLOSE)]
+    with pytest.raises(ValueError, match="changed during snapshot read"):
+        index.register_snapshot(snap, expected_revision=rev2)
+    assert index.tracked_hwnds() == ()
 
 
 def test_hwnd_reuse_releases_old_owner_and_rejects_old_controls():
@@ -81,6 +87,11 @@ def test_hwnd_reuse_releases_old_owner_and_rejects_old_controls():
 
     assert rev2 > rev1
     assert released == [(OwnerKey(555, 1001, 100), InvalidationReason.HWND_REUSED)]
+    for reason in (InvalidationReason.FOCUS, InvalidationReason.CLOSE):
+        assert index.invalidate(555, reason, expected_pid=1001, expected_start_ms=100) is None
+        assert index.invalidate(555, reason, expected_pid=2002, expected_start_ms=100) is None
+    assert index.focus_revision == 0
+    assert index.current_revision(555) == rev2
     assert not index.validate_control(
         "obs1:0",
         expected_hwnd=555,
@@ -126,6 +137,9 @@ def test_mismatched_control_owner_is_rejected():
 
 def test_winevent_mapping_and_invalidate_all():
     assert reason_for_winevent(0x0003) == InvalidationReason.FOCUS
+    assert reason_for_winevent(0x8005) == InvalidationReason.FOCUS
+    assert reason_for_winevent(0x8000) == InvalidationReason.STRUCTURE
+    assert reason_for_winevent(0x800A) == InvalidationReason.STATE
     assert reason_for_winevent(0x8001) == InvalidationReason.CLOSE
     assert reason_for_winevent(0x800B) == InvalidationReason.LAYOUT
     assert reason_for_winevent(0x8004) == InvalidationReason.STRUCTURE
