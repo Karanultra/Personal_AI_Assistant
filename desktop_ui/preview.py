@@ -45,12 +45,13 @@ class Preview(QWidget):
         self.hint = hint
         self.update()
 
-    def present(self, frame: Frame, age_limit_ms: int) -> None:
+    def present(self, frame: Frame, age_limit_ms: int) -> bool:
+        """Accept a fresh, newer frame for painting. Return True if queued for paint."""
         if frame.number <= self.last_attempt:
-            return
+            return False
         self.last_attempt = frame.number
         if time.perf_counter_ns() - frame.source_ns > age_limit_ms * 1_000_000:
-            return
+            return False
         # Frame owns the BGRA buffer for the entire QImage lifetime.
         image = QImage(frame.pixels, frame.width, frame.height, 4 * frame.width,
                        QImage.Format.Format_RGB32)
@@ -59,6 +60,7 @@ class Preview(QWidget):
         self.image = image
         self.frame = frame
         self.update()
+        return True
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
