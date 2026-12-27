@@ -125,6 +125,7 @@ def verify(host, side, hwnd, pid):
             sorted(types[1:]) == ["Button", "Text"], f"Unexpected control tree: {types}")
     label = f"Control check {side}"
     require(controls[0].name == label == snapshot.window.title, "Wrong root label")
+    differences = []
     for kind, name, cid in (("Text", label, 101), ("Button", BUTTON, 102)):
         control = next(c for c in controls if c.control_type == kind)
         child = gui.GetDlgItem(hwnd, cid)
@@ -132,8 +133,11 @@ def verify(host, side, hwnd, pid):
         require(control.name == name and control.enabled and not control.offscreen,
                 f"Window {side} {kind} label or state mismatch")
         r = control.rect
-        require(r and (r.left, r.top, r.right, r.bottom) == gui.GetWindowRect(child),
-                f"Window {side} {kind} bounds differ from Win32")
+        observed = (r.left, r.top, r.right, r.bottom) if r else None
+        native = gui.GetWindowRect(child)
+        if observed != native:
+            differences.append(f"{kind} UIA={observed} Win32={native}")
+    require(not differences, f"Window {side} bounds mismatch: " + ", ".join(differences))
     ids = {c.local_id for c in controls}
     require(len(ids) == len(controls), "Duplicate control identity")
     print(f"{side}: {len(controls)} controls, native owner, labels and bounds matched "

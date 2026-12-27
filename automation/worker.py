@@ -43,6 +43,15 @@ def _handle_request(request: dict[str, Any], reader: UiaReader) -> tuple[dict[st
 def run_worker_stdio() -> int:
     # comtypes initializes COM at first import. Set this only in the child.
     sys.coinit_flags = 0  # COINIT_MULTITHREADED
+    if sys.platform == "win32":
+        import ctypes
+
+        # Match physical UIA coordinates before creating any COM objects.
+        # Only the dedicated worker thread uses per-monitor DPI awareness.
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        user32.SetThreadDpiAwarenessContext.restype = ctypes.c_void_p
+        if not user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4)):
+            raise ctypes.WinError(ctypes.get_last_error())
     reader = UiaReader()
     for line in sys.stdin:
         text = line.strip()
