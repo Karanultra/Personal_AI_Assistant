@@ -16,6 +16,7 @@ from automation.models import (
     MAX_CONTROLS,
     MAX_DEPTH,
     MAX_READ_SECONDS,
+    MAX_TITLE_LEN,
     ControlDescriptor,
     Rect,
     SnapshotResult,
@@ -98,23 +99,16 @@ def _window_identity(hwnd: int) -> WindowIdentity:
     proc = psutil.Process(pid.value)
     start_ms = int(round(proc.create_time() * 1000))
 
-    length = user32.GetWindowTextLengthW(wintypes.HWND(hwnd))
-    buf = ctypes.create_unicode_buffer(max(1, length + 1))
+    buf = ctypes.create_unicode_buffer(MAX_TITLE_LEN + 1)
     user32.GetWindowTextW(wintypes.HWND(hwnd), buf, len(buf))
     return WindowIdentity(hwnd=hwnd, pid=pid.value, process_start_ms=start_ms, title=buf.value)
 
 
-def _foreground_identity() -> WindowIdentity | None:
-    if sys.platform != "win32":
-        return None
+def _foreground_identity(window: WindowIdentity) -> WindowIdentity | None:
+    """Do not collect the title of an unrelated foreground window."""
     user32 = ctypes.WinDLL("user32", use_last_error=True)
-    fg = int(user32.GetForegroundWindow() or 0)
-    if fg <= 0:
-        return None
-    try:
-        return _window_identity(fg)
-    except Exception:
-        return None
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    return window if user32.GetForegroundWindow() == window.hwnd else None
 
 
 class UiaReader:
@@ -150,113 +144,122 @@ class UiaReader:
                 error="UiaReader.read requires Windows.",
             )
 
-        import comtypes
+        try:
+            import comtypes
+
+            # The isolated worker selects MTA before the first comtypes import.
+            comtypes.CoInitializeEx()
+            try:
+                return self._read_tree(hwnd, obs_id, source_ns)
+            finally:
+                comtypes.CoUninitialize()
+        except Exception as exc:
+            # An incomplete observation must not retain partial control identities.
+            return SnapshotResult(
+                observation_id=obs_id, source_ns=source_ns, window=None,
+                focus_identity=None, error=f"{type(exc).__name__}: {exc}",
+            )
+
+    def _read_tree(self, hwnd: int, obs_id: str, source_ns: int) -> SnapshotResult:
         import comtypes.client
 
-        deadline = time.monotonic() + self.timeout_s
-        window_id: WindowIdentity | None = None
-        focus_id: WindowIdentity | None = None
+        deadline = source_ns / 1e9 + self.timeout_s
         controls: list[ControlDescriptor] = []
         truncated = False
+        window_id = _window_identity(hwnd)
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        uia_mod = comtypes.client.GetModule("UIAutomationCore.dll")
+        uia = comtypes.client.CreateObject(
+            uia_mod.CUIAutomation._reg_clsid_,
+            interface=uia_mod.IUIAutomation,
+        )
+        root = uia.ElementFromHandle(wintypes.HWND(hwnd))
+        if not root or root.CurrentNativeWindowHandle != hwnd:
+            raise RuntimeError("UI Automation did not return the requested window")
+        walker = uia.ControlViewWalker
 
-        comtypes.CoInitialize()
-        try:
-            window_id = _window_identity(hwnd)
-            focus_id = _foreground_identity()
+        stack: list[tuple[object, int]] = [(root, 0)]
+        while stack:
+            if time.monotonic() >= deadline or len(controls) >= self.max_controls:
+                truncated = True
+                break
+            el, depth = stack.pop()
+            if el.CurrentProcessId != window_id.pid:
+                raise RuntimeError("UI Automation element belongs to a different process")
+            native = el.CurrentNativeWindowHandle
+            if native and native != hwnd and not user32.IsChild(
+                wintypes.HWND(hwnd), wintypes.HWND(native)
+            ):
+                raise RuntimeError("UI Automation element is outside the requested window")
 
-            uia_mod = comtypes.client.GetModule("UIAutomationCore.dll")
-            uia = comtypes.client.CreateObject(
-                uia_mod.CUIAutomation._reg_clsid_,
-                interface=uia_mod.IUIAutomation,
+            is_password = bool(getattr(el, "CurrentIsPassword", False))
+            rect_obj = getattr(el, "CurrentBoundingRectangle", None)
+            rect = (
+                Rect(
+                    left=int(rect_obj.left),
+                    top=int(rect_obj.top),
+                    right=int(rect_obj.right),
+                    bottom=int(rect_obj.bottom),
+                )
+                if rect_obj is not None
+                else None
             )
-            root = uia.ElementFromHandle(wintypes.HWND(hwnd))
-            walker = uia.ControlViewWalker
+            ctype = int(getattr(el, "CurrentControlType", 0) or 0)
+            patterns: list[str] = []
+            value_text: str | None = None
 
-            stack: list[tuple[object, int]] = [(root, 0)]
-            while stack:
-                if time.monotonic() >= deadline or len(controls) >= self.max_controls:
-                    truncated = True
-                    break
-                el, depth = stack.pop()
-                if el is None:
+            for pat_id, pat_name in _PATTERN_NAMES:
+                try:
+                    pat = el.GetCurrentPattern(pat_id)
+                    # comtypes represents a null interface as a false pointer.
+                    if pat:
+                        patterns.append(pat_name)
+                        if pat_id == _UIA_VALUE_PATTERN and not is_password:
+                            val_iface = pat.QueryInterface(uia_mod.IUIAutomationValuePattern)
+                            value_text = str(val_iface.CurrentValue or "")
+                except Exception:
                     continue
 
-                is_password = bool(getattr(el, "CurrentIsPassword", False))
-                rect_obj = getattr(el, "CurrentBoundingRectangle", None)
-                rect = (
-                    Rect(
-                        left=int(rect_obj.left),
-                        top=int(rect_obj.top),
-                        right=int(rect_obj.right),
-                        bottom=int(rect_obj.bottom),
-                    )
-                    if rect_obj is not None
-                    else None
+            controls.append(
+                ControlDescriptor(
+                    local_id=f"{obs_id}:{len(controls)}",
+                    hwnd=window_id.hwnd,
+                    pid=window_id.pid,
+                    process_start_ms=window_id.process_start_ms,
+                    control_type=_CONTROL_TYPE_NAMES.get(ctype, f"Type({ctype})"),
+                    name=str(getattr(el, "CurrentName", "") or ""),
+                    automation_id=str(getattr(el, "CurrentAutomationId", "") or ""),
+                    class_name=str(getattr(el, "CurrentClassName", "") or ""),
+                    rect=rect,
+                    enabled=bool(getattr(el, "CurrentIsEnabled", False)),
+                    offscreen=bool(getattr(el, "CurrentIsOffscreen", False)),
+                    is_password=is_password,
+                    value=value_text,
+                    patterns=tuple(patterns),
                 )
-                ctype = int(getattr(el, "CurrentControlType", 0) or 0)
-                patterns: list[str] = []
-                value_text: str | None = None
+            )
 
-                for pat_id, pat_name in _PATTERN_NAMES:
-                    try:
-                        pat = el.GetCurrentPattern(pat_id)
-                        if pat is not None:
-                            patterns.append(pat_name)
-                            if pat_id == _UIA_VALUE_PATTERN and not is_password:
-                                val_iface = pat.QueryInterface(uia_mod.IUIAutomationValuePattern)
-                                value_text = str(val_iface.CurrentValue or "")
-                    except Exception:
-                        continue
-
-                controls.append(
-                    ControlDescriptor(
-                        local_id=f"{obs_id}:{len(controls)}",
-                        hwnd=window_id.hwnd,
-                        pid=window_id.pid,
-                        process_start_ms=window_id.process_start_ms,
-                        control_type=_CONTROL_TYPE_NAMES.get(ctype, f"Type({ctype})"),
-                        name=str(getattr(el, "CurrentName", "") or ""),
-                        automation_id=str(getattr(el, "CurrentAutomationId", "") or ""),
-                        class_name=str(getattr(el, "CurrentClassName", "") or ""),
-                        rect=rect,
-                        enabled=bool(getattr(el, "CurrentIsEnabled", False)),
-                        offscreen=bool(getattr(el, "CurrentIsOffscreen", False)),
-                        is_password=is_password,
-                        value=value_text,
-                        patterns=tuple(patterns),
-                    )
-                )
-
+            # Keep at most one pending sibling per level, even for wide trees.
+            if depth:
+                sibling = walker.GetNextSiblingElement(el)
+                if sibling:
+                    stack.append((sibling, depth))
+            child = walker.GetFirstChildElement(el)
+            if child:
                 if depth >= self.max_depth:
-                    continue
-                child = walker.GetFirstChildElement(el)
-                children: list[object] = []
-                while child is not None:
-                    if time.monotonic() >= deadline:
-                        truncated = True
-                        break
-                    children.append(child)
-                    child = walker.GetNextSiblingElement(child)
-                for c in reversed(children):
-                    stack.append((c, depth + 1))
+                    truncated = True
+                else:
+                    stack.append((child, depth + 1))
 
-            return SnapshotResult(
-                observation_id=obs_id,
-                source_ns=source_ns,
-                window=window_id,
-                focus_identity=focus_id,
-                controls=tuple(controls),
-                truncated=truncated,
-            )
-        except Exception as exc:
-            return SnapshotResult(
-                observation_id=obs_id,
-                source_ns=source_ns,
-                window=window_id,
-                focus_identity=focus_id,
-                controls=tuple(controls),
-                truncated=truncated,
-                error=f"{type(exc).__name__}: {exc}",
-            )
-        finally:
-            comtypes.CoUninitialize()
+        current = _window_identity(hwnd)
+        if (current.pid, current.process_start_ms) != (window_id.pid, window_id.process_start_ms):
+            raise RuntimeError("Window owner changed during UI Automation read")
+
+        return SnapshotResult(
+            observation_id=obs_id,
+            source_ns=source_ns,
+            window=window_id,
+            focus_identity=_foreground_identity(window_id),
+            controls=tuple(controls),
+            truncated=truncated,
+        )
