@@ -64,9 +64,9 @@ bool CaptureHost::start(wc::GraphicsCaptureItem const& item) {
     winrt::check_hresult(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
         D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION,
         device_.put(), nullptr, context_.put()));
-    auto dxgi = device_.as<IDXGIDevice>();
+    dxgi_ = device_.as<IDXGIDevice2>();
     winrt::com_ptr<::IInspectable> inspectable;
-    winrt::check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgi.get(), inspectable.put()));
+    winrt::check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgi_.get(), inspectable.put()));
     projected_ = inspectable.as<dx::Direct3D11::IDirect3DDevice>();
     configure(item.Size());
     arrived_ = pool_.FrameArrived([wake = wake_](auto const&, auto const&) noexcept {
@@ -82,12 +82,34 @@ bool CaptureHost::start(wc::GraphicsCaptureItem const& item) {
 
 void CaptureHost::checkDevice() {
     winrt::check_hresult(device_->GetDeviceRemovedReason());
+    if (copyDeadline_ && GetTickCount64() >= copyDeadline_) {
+        // A scheduling pause can delay this thread past a completed copy.
+        auto result = WaitForSingleObject(copyDone_.get(), 0);
+        if (result == WAIT_FAILED) winrt::throw_last_error();
+        if (result == WAIT_TIMEOUT)
+            throw winrt::hresult_error(HRESULT_FROM_WIN32(ERROR_TIMEOUT),
+                L"GPU readback did not complete in one second.");
+    }
 }
 
-bool CaptureHost::publish(int64_t timestamp) {
+void CaptureHost::completeCopy() {
+    check(ResetEvent(copyDone_.get()));
+    // Keep pumping Stop, source-close and heartbeat events while the GPU
+    // works. Only map a completed copy, never wait on the immediate context.
     D3D11_MAPPED_SUBRESOURCE read{};
-    winrt::check_hresult(context_->Map(staging_.get(), 0, D3D11_MAP_READ, 0, &read));
+    auto result = context_->Map(staging_.get(), 0, D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &read);
+    if (result == DXGI_ERROR_WAS_STILL_DRAWING) {
+        checkDevice();
+        winrt::check_hresult(dxgi_->EnqueueSetEvent(copyDone_.get()));
+        return;
+    }
+    winrt::check_hresult(result);
     Readback mapped{context_.get(), staging_.get()};
+    copyDeadline_ = 0;
+    if (!publish(read)) ++stats_.dropped;
+}
+
+bool CaptureHost::publish(D3D11_MAPPED_SUBRESOURCE const& read) {
     if (revoked()) return false;
     for (size_t attempt = 0; attempt < slots; ++attempt) {
         auto index = cursor_;
@@ -111,7 +133,7 @@ bool CaptureHost::publish(int64_t timestamp) {
             // The source may have closed during GPU readback or the CPU copy.
             // Invalidate while the slot is still locked, before committing it.
             if (revoked()) return false;
-            Frame header{stats_.captured, stats_.generation, timestamp, stats_.width, stats_.height};
+            Frame header{stats_.captured, stats_.generation, previous_, stats_.width, stats_.height};
             std::memcpy(slot, &header, sizeof(header));
         }
         ++stats_.published;
@@ -122,6 +144,10 @@ bool CaptureHost::publish(int64_t timestamp) {
 }
 
 void CaptureHost::receive() {
+    if (copyDeadline_) {
+        completeCopy();
+        return;
+    }
     // Collapse a burst to its newest frame, without starving the message pump.
     wc::Direct3D11CaptureFrame frame{nullptr};
     for (int i = 0; i < 3; ++i) {
@@ -178,7 +204,8 @@ void CaptureHost::receive() {
         context_->CopySubresourceRegion(staging_.get(), 0, 0, 0, 0, source.get(), 0, &region);
     }
     frame.Close();
-    if (!publish(timestamp)) ++stats_.dropped;
+    copyDeadline_ = GetTickCount64() + 1000;
+    winrt::check_hresult(dxgi_->EnqueueSetEvent(copyDone_.get()));
 }
 
 void CaptureHost::stop() {
@@ -199,6 +226,7 @@ void CaptureHost::stop() {
     }
     context_ = nullptr;
     projected_ = nullptr;
+    dxgi_ = nullptr;
     device_ = nullptr;
 }
 CaptureHost::~CaptureHost() noexcept {

@@ -17,24 +17,28 @@ if sys.platform == "win32":
     import pywintypes
     import win32api
     import win32con
+    import win32event
     import win32pipe
     import win32security as security
     import winerror
 
+    from perception.frames import FrameReader
     from runtime.ipc import (
         MAGIC, PIPE_CLIENT_ACCESS, VERSION, WIRE, Cancellation, LocalChannel, Phase, available,
     )
     from runtime.lifecycle import Lifecycle
+    from runtime.session import SessionController
+    from runtime.settings import Settings
 
 
 HELPER = Path(__file__).resolve().parents[2] / "build/capture/capture_host.exe"
 # The probe inherits no capture handles. Each input line supplies a separate
-# write. Finish the short batch before the server reads any of its messages.
+# write. Keeping stdin open also lets us check silence on a connected pipe.
 WRITER = """
 import _winapi, sys
 pipe = _winapi.CreateFile(sys.argv[1], int(sys.argv[2]), 0, 0, _winapi.OPEN_EXISTING, 0, 0)
 try:
-    for line in sys.stdin.read().splitlines():
+    for line in sys.stdin:
         _winapi.WriteFile(pipe, bytes.fromhex(line))
 finally:
     _winapi.CloseHandle(pipe)
@@ -110,6 +114,68 @@ class CaptureTransportTests(unittest.TestCase):
     def test_unconnected_pipe_has_no_status(self):
         self.assertIsNone(self.channel.receive())
         self.assertFalse(self.channel._connected)
+
+    def test_frame_wait_preserves_one_notification_and_prioritizes_stop(self):
+        reader = FrameReader(self.channel, Settings().maximum_age_ms)
+        self.assertFalse(self.channel.wait_for_frame(0))
+        win32event.SetEvent(self.channel.ready)
+        reader.wait_for_work(100)
+        self.assertFalse(available(self.channel.ready))
+        reader.wait_for_work(0)
+        self.assertTrue(reader._notified)
+        self.assertIsNone(reader.latest())  # Mapping has no active generation.
+        self.assertFalse(reader._notified)
+        win32event.SetEvent(self.channel.ready)
+        self.channel.cancel.revoke()
+        self.assertFalse(self.channel.wait_for_frame(100))
+        self.assertTrue(available(self.channel.ready))
+
+    def connected_session(self):
+        child = self.start_child()
+        child.stdin.write(self.picking_record().hex().encode("ascii") + b"\n")
+        child.stdin.flush()
+        self.wait_until(self.channel.connect)
+        controller = SessionController(Settings())
+        controller.cancel = self.channel.cancel
+        return controller, child
+
+    def test_silent_connected_writer_hits_heartbeat_deadline(self):
+        controller, child = self.connected_session()
+        start = time.perf_counter()
+        with self.assertRaisesRegex(TimeoutError, r"heartbeat missing .*phase PICKING, worker poll gap"):
+            asyncio.run(controller._observe(self.channel))
+        self.assertGreaterEqual(time.perf_counter() - start, controller.settings.heartbeat_seconds)
+        self.assertEqual(controller.heartbeat_count, 1)
+        self.assertIsNone(child.poll())
+        child.stdin.close()
+        self.assertEqual(child.wait(timeout=3), 0)
+
+    def test_status_queued_during_worker_pause_is_checked_before_timeout(self):
+        controller, child = self.connected_session()
+        end = WIRE.pack(MAGIC, VERSION, Phase.ENDED, self.channel.cookie,
+                        0, 0, 0, 0, 0, 0, 0, b"Selection cancelled")
+        previous = sys.getprofile()
+
+        def pause_after_empty_read(frame, event, result):
+            if (event == "return" and frame.f_code is LocalChannel.receive.__code__
+                    and result is None and self.channel._last is not None):
+                # Pause this consumer after a real PIPE_NOWAIT miss. The peer
+                # stays connected and writes the final record during the pause.
+                sys.setprofile(previous)
+                child.stdin.write(end.hex().encode("ascii") + b"\n")
+                child.stdin.flush()
+                time.sleep(controller.settings.heartbeat_seconds + 0.05)
+
+        sys.setprofile(pause_after_empty_read)
+        try:
+            asyncio.run(controller._observe(self.channel))
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(controller.outcome, "Selection cancelled")
+        self.assertEqual(controller.heartbeat_count, 2)
+        self.assertGreaterEqual(controller.max_heartbeat_gap_ns, 1_000_000_000)
+        child.stdin.close()
+        self.assertEqual(child.wait(timeout=3), 0)
 
     def check_wrong_writer(self, *, close_before_connect):
         self.start_child("import sys; sys.stdin.read()")
@@ -212,7 +278,8 @@ class CaptureTransportTests(unittest.TestCase):
     @unittest.skipUnless(HELPER.is_file(), "Build the Windows capture helper first")
     def test_native_handshake_with_stop_already_signaled(self):
         self.assertEqual(self.run_stopped_helper(), 0)
-        self.assertEqual(self.channel.receive().phase, Phase.PICKING)
+        # Cancellation preceded WinRT setup. The validated terminal packet
+        # must arrive first, without claiming a ready picker.
         end = self.channel.receive()
         self.assertEqual((end.phase, end.detail), (Phase.ENDED, "Stopped before selection"))
         asyncio.run(Lifecycle.close(self.channel))
