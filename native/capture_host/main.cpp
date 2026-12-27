@@ -228,7 +228,10 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
     HANDLE signals[]{stop, parent, host.closedEvent(), host.frameEvent()};
     bool running = false;
     std::string reason = "Stopped";
-    auto nextBeat = GetTickCount64();
+    // The five-second launch watchdog covers WinRT and picker initialization.
+    // Announce PICKING only once the owner can pump messages and send the next
+    // beat. The reader's one-second heartbeat deadline starts at this packet.
+    ULONGLONG nextBeat = 0;
     for (;;) {
         stage = "Capture event wait";
         signals[3] = host.frameEvent();
@@ -274,6 +277,9 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
             selection = nullptr;
             if (!item) return "Selection cancelled";
             if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before capture";
+            // Report progress before device initialization, regardless of the
+            // time since the previous periodic picker status.
+            channel.send(status);
             stage = "Initialize D3D11 and start WGC";
             // Only the selected item can start capture. If it was revoked
             // during setup, the next wait reports the latched exit reason.
@@ -316,7 +322,6 @@ int run(int argc, wchar_t** argv) {
     Status status;
     SharedView view(inherited[0].get());
     view.validate(status);
-    channel.send(status);
     char const* stage = "Capture startup";
     try {
         std::array<HANDLE, slots> locks{

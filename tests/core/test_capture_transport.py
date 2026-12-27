@@ -278,7 +278,8 @@ class CaptureTransportTests(unittest.TestCase):
     @unittest.skipUnless(HELPER.is_file(), "Build the Windows capture helper first")
     def test_native_handshake_with_stop_already_signaled(self):
         self.assertEqual(self.run_stopped_helper(), 0)
-        self.assertEqual(self.channel.receive().phase, Phase.PICKING)
+        # Cancellation preceded WinRT setup. The validated terminal packet
+        # must arrive first, without claiming a ready picker.
         end = self.channel.receive()
         self.assertEqual((end.phase, end.detail), (Phase.ENDED, "Stopped before selection"))
         asyncio.run(Lifecycle.close(self.channel))
