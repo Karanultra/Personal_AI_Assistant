@@ -21,6 +21,11 @@ STATUS_PIPE = re.compile(
 )
 LIFECYCLE = {"Process Start", "Process Exit", "Process Create"}
 NON_FILE = {"Thread Create", "Thread Exit", "Load Image", "Process Profiling"}
+# Process Monitor can record kernel handle cleanup after Process Exit. Keep
+# reviewing these rows. Any other late operation still invalidates coverage.
+EXIT_CLEANUP = {
+    "CloseFile", "IRP_MJ_CLOSE", "RegCloseKey", "RegOpenKey", "RegQueryValue", "RegSetValue",
+}
 READ_OPERATIONS = {
     "ReadFile", "CloseFile", "Cleanup", "QueryDirectory", "NotifyChangeDirectory",
     "QueryOpen", "QuerySecurityFile", "QueryVolumeInformation", "QueryEAFile",
@@ -98,7 +103,7 @@ class Report:
         if name not in (PREVIEW if process.role == "preview" else {HELPER}):
             self.gap("unexpected executable name for PID", record)
             return
-        if process.exits:
+        if process.exits and op not in EXIT_CLEANUP:
             self.gap("event after exit or PID reuse", record)
         if op == "Process Start":
             process.starts += 1
@@ -116,7 +121,7 @@ class Report:
             if not child or int(child[1]) not in self.processes:
                 self.gap("unverified child process", record)
         if op in LIFECYCLE:
-            if row["Result"] != "SUCCESS" and op != "Process Create":
+            if not row["Result"].strip() or (row["Result"] != "SUCCESS" and op != "Process Create"):
                 self.gap("unverified lifecycle event", record)
             return
         if op in NON_FILE:
@@ -131,6 +136,8 @@ class Report:
         if STATUS_PIPE.fullmatch(row["Path"]):
             category = "status pipe / " + category
         result = "success" if row["Result"] == "SUCCESS" else "other result"
+        if not row["Result"].strip():
+            result = "no result"
         key = (category, result)
         process.counts[key] += 1
         if len(process.samples[key]) < 5:
@@ -177,7 +184,7 @@ def review(stream, preview, helper, all_rows=False):
                 or not row["PID"].isascii()
                 or not row["PID"].isdecimal() or len(row["PID"]) > 10
                 or int(row["PID"]) > 0xFFFFFFFF or not row["Process Name"].strip()
-                or not row["Operation"].strip() or not row["Result"].strip()
+                or not row["Operation"].strip()
                 or any("\0" in value for value in row.values())):
             raise ValueError(f"Malformed CSV record {record}")
         report.consume(row, record, all_rows)

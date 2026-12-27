@@ -54,6 +54,13 @@ class OperationPolicy(unittest.TestCase):
         self.assertEqual(checker.classify("", ""), "unclassified")
         self.assertIsNone(checker.classify("ReadFile", ""))
 
+    def test_exit_cleanup_does_not_exempt_writes_or_pid_reuse(self):
+        self.assertIn("IRP_MJ_CLOSE", checker.EXIT_CLEANUP)
+        self.assertTrue(checker.LIFECYCLE.isdisjoint(checker.EXIT_CLEANUP))
+        for op in ("WriteFile", "CreateFile", "CreateFileMapping", "SetDispositionInformationFile"):
+            with self.subTest(operation=op):
+                self.assertNotIn(op, checker.EXIT_CLEANUP)
+
 
 class InputBoundary(unittest.TestCase):
     header = "Time of Day,Process Name,PID,Operation,Path,Result,Detail\n"
