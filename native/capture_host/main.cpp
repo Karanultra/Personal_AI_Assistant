@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cwchar>
 #include <stdexcept>
+#include <string_view>
 
 namespace capture {
 namespace {
@@ -13,9 +14,36 @@ struct Apartment {
     Apartment() { winrt::init_apartment(winrt::apartment_type::single_threaded); }
     ~Apartment() { winrt::uninit_apartment(); }
 };
+
+// Bound to the helper's STA. Keep a live video preview visible through
+// idle timeouts without changing the power plan or blocking explicit sleep.
+struct PreviewPower {
+    EXECUTION_STATE previous{};
+
+    void acquire() {
+        previous = SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
+        if (!previous)
+            throw winrt::hresult_error(E_FAIL, L"Windows rejected the active preview display request.");
+    }
+    void release() {
+        if (previous && !SetThreadExecutionState(previous | ES_CONTINUOUS))
+            throw winrt::hresult_error(E_FAIL, L"Windows could not release the preview display request.");
+        previous = 0;
+    }
+    ~PreviewPower() {
+        if (previous) SetThreadExecutionState(previous | ES_CONTINUOUS);
+    }
+};
+
 struct PickerOwner {
     HWND hwnd{};
+    HWND hint{};
+    HWND dialog{};
+    std::wstring caption;
     bool topologyChanged = false;
+    bool closing = false;
+    bool activationRequested = false;
+    bool attentionRequested = false;
 
     static LRESULT CALLBACK procedure(HWND window, UINT msg, WPARAM w, LPARAM l) noexcept {
         if (msg == WM_NCCREATE) {
@@ -24,6 +52,10 @@ struct PickerOwner {
         }
         auto self = reinterpret_cast<PickerOwner*>(GetWindowLongPtrW(window, GWLP_USERDATA));
         if (self && msg == WM_DISPLAYCHANGE) self->topologyChanged = true;
+        if (self && msg == WM_CLOSE) {
+            self->closing = true;
+            return 0; // Keep the owner alive until the picker has finished.
+        }
         return DefWindowProcW(window, msg, w, l);
     }
     PickerOwner() {
@@ -33,27 +65,131 @@ struct PickerOwner {
         cls.lpszClassName = L"WindowsAgentPickerOwner";
         cls.hbrBackground = GetSysColorBrush(COLOR_BTNFACE);
         if (!RegisterClassW(&cls)) winrt::throw_last_error();
-        hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, cls.lpszClassName, L"Windows Agent - Local preview",
-            WS_OVERLAPPED | WS_CAPTION, CW_USEDEFAULT, CW_USEDEFAULT,
-            MulDiv(340, GetDpiForSystem(), 96), MulDiv(94, GetDpiForSystem(), 96),
+        // Explorer can host the picker in an independent window with no
+        // GW_OWNER link. Give this selection a fresh public display label.
+        // Do not use the private handshake cookie, a source name or a PID.
+        GUID id{};
+        winrt::check_hresult(CoCreateGuid(&id));
+        wchar_t label[39]{};
+        if (!StringFromGUID2(id, label, 39)) winrt::throw_hresult(E_UNEXPECTED);
+        caption = L"Windows Agent - Local preview " + std::wstring(label);
+        // A normal taskbar entry makes the owner accessible by keyboard
+        // even when Windows denies the initial foreground transfer.
+        hwnd = CreateWindowExW(WS_EX_APPWINDOW, cls.lpszClassName, L"Open picker - Windows Agent",
+            WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU, CW_USEDEFAULT, CW_USEDEFAULT,
+            MulDiv(420, GetDpiForSystem(), 96), MulDiv(104, GetDpiForSystem(), 96),
             nullptr, nullptr, cls.hInstance, this);
         if (!hwnd) winrt::throw_last_error();
     }
-    void showForSelection() {
+    bool matches(HWND candidate) const noexcept {
+        if (!candidate || candidate == hwnd || !IsWindowVisible(candidate)) return false;
+        DWORD pid{};
+        GetWindowThreadProcessId(candidate, &pid);
+        if (!pid || pid == GetCurrentProcessId()) return false;
+        // GW_ENABLEDPOPUP can refer to a different window. Only inspect
+        // captions in the Windows shell, never use an ownership guess.
+        winrt::handle process{OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid)};
+        wchar_t path[MAX_PATH]{}, expected[MAX_PATH]{};
+        DWORD length = MAX_PATH;
+        auto n = GetWindowsDirectoryW(expected, MAX_PATH);
+        if (!process || !n || n >= MAX_PATH || wcscat_s(expected, L"\\explorer.exe") != 0 ||
+            !QueryFullProcessImageNameW(process.get(), 0, path, &length) || _wcsicmp(path, expected))
+            return false;
+        // The localized prompt includes the initiating caption and GUID.
+        wchar_t title[512]{};
+        int count = GetWindowTextW(candidate, title, 512);
+        return count > 0 && std::wstring_view(title, count).find(caption) != std::wstring_view::npos;
+    }
+    void dismissDialog() {
+        dialog = nullptr;
+        EnumWindows([](HWND candidate, LPARAM param) noexcept -> BOOL {
+            auto& self = *reinterpret_cast<PickerOwner*>(param);
+            if (!self.matches(candidate)) return TRUE;
+            self.dialog = candidate;
+            return FALSE;
+        }, reinterpret_cast<LPARAM>(this));
+        if (matches(dialog)) check(PostMessageW(dialog, WM_SYSCOMMAND, SC_CLOSE, 0));
+    }
+    static bool previewIsForeground(DWORD previewPid) noexcept {
+        DWORD foregroundPid{};
+        HWND foreground = GetForegroundWindow();
+        return foreground && GetWindowThreadProcessId(foreground, &foregroundPid)
+            && foregroundPid == previewPid;
+    }
+    void showForSelection(DWORD previewPid) {
         // A hidden owner can make Windows dismiss the picker immediately.
         // Keep the preview independent so its Stop button remains available.
         RECT rect{};
         check(GetClientRect(hwnd, &rect));
-        auto hint = CreateWindowExW(0, L"STATIC", L"Use Stop in the preview to cancel.",
+        hint = CreateWindowExW(0, L"STATIC", L"Activate this window to open the Windows picker.",
             WS_CHILD | WS_VISIBLE | SS_CENTER | SS_CENTERIMAGE, 0, 0, rect.right, rect.bottom,
             hwnd, nullptr, GetModuleHandleW(nullptr), nullptr);
         if (!hint) winrt::throw_last_error();
         SendMessageW(hint, WM_SETFONT, reinterpret_cast<WPARAM>(GetStockObject(DEFAULT_GUI_FONT)), FALSE);
-        ShowWindow(hwnd, SW_SHOWNORMAL);
+        ShowWindow(hwnd, previewIsForeground(previewPid) ? SW_SHOWNORMAL : SW_SHOWNOACTIVATE);
         UpdateWindow(hwnd);
+    }
+    bool readyForSelection(DWORD previewPid) {
+        if (GetForegroundWindow() == hwnd && IsWindowVisible(hwnd) && !IsIconic(hwnd)) {
+            check(SetWindowTextW(hwnd, caption.c_str()));
+            check(SetWindowTextW(hint, L"Use Stop in the preview to cancel."));
+            return true;
+        }
+        // Request focus only from our preview. A denial leaves a usable
+        // taskbar entry instead of a failed or automatically retried session.
+        if (!activationRequested && previewIsForeground(previewPid)) {
+            activationRequested = true;
+            if (SetForegroundWindow(hwnd)) return false;
+        }
+        if (!attentionRequested) {
+            attentionRequested = true;
+            FLASHWINFO info{sizeof(FLASHWINFO), hwnd, FLASHW_TRAY, 3, 0};
+            FlashWindowEx(&info);
+        }
+        return false;
     }
     ~PickerOwner() { if (hwnd) DestroyWindow(hwnd); }
 };
+
+using Selection = winrt::Windows::Foundation::IAsyncOperation<wc::GraphicsCaptureItem>;
+using AsyncStatus = winrt::Windows::Foundation::AsyncStatus;
+
+bool pumpMessages() {
+    MSG message{};
+    for (int count = 0; count < 32 && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE); ++count) {
+        if (message.message == WM_QUIT) return false;
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
+    return true;
+}
+
+void cancelSelection(Selection const& selection, PickerOwner& owner) {
+    if (!selection) return;
+    // Explorer may acknowledge Cancel before showing or closing its window.
+    // Keep pumping this STA within the launcher's one-second shutdown limit.
+    auto start = GetTickCount64();
+    auto deadline = start + 600;
+    owner.dismissDialog();
+    auto nextSearch = start + 50;
+    if (selection.Status() == AsyncStatus::Started) selection.Cancel();
+    for (;;) {
+        auto now = GetTickCount64();
+        if (!owner.dialog && now >= nextSearch) {
+            owner.dismissDialog();
+            nextSearch = now + 50;
+        }
+        if (selection.Status() != AsyncStatus::Started &&
+            (owner.dialog ? !owner.matches(owner.dialog) : now >= start + 300)) break;
+        if (now >= deadline)
+            throw winrt::hresult_error(HRESULT_FROM_WIN32(ERROR_TIMEOUT),
+                L"Windows did not confirm picker cancellation.");
+        if (MsgWaitForMultipleObjectsEx(0, nullptr, 10, QS_ALLINPUT, MWMO_INPUTAVAILABLE)
+                == WAIT_FAILED) winrt::throw_last_error();
+        pumpMessages();
+    }
+    selection.Close();
+}
 
 uintptr_t number(wchar_t const* arg) {
     wchar_t* end{};
@@ -83,23 +219,24 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
     wc::GraphicsCapturePicker picker;
     winrt::check_hresult(picker.as<IInitializeWithWindow>()->Initialize(owner.hwnd));
     if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before selection";
-    owner.showForSelection();
-    // Activation can arrive after ShowWindow returns. Pump messages and keep
-    // cancellation live instead of asking Windows to open a background picker.
-    auto activationDeadline = GetTickCount64() + 2000;
-    bool activationRequested = false;
-    winrt::Windows::Foundation::IAsyncOperation<wc::GraphicsCaptureItem> selection{nullptr};
+    owner.showForSelection(previewPid);
+    // The preview's existing selection watchdog bounds the human wait.
+    // Continue sending status and watching Stop while focus is pending.
+    Selection selection{nullptr};
     CaptureHost host(view, status, locks, notify, stop, parent);
+    PreviewPower power;
     HANDLE signals[]{stop, parent, host.closedEvent(), host.frameEvent()};
     bool running = false;
     std::string reason = "Stopped";
     auto nextBeat = GetTickCount64();
     for (;;) {
         stage = "Capture event wait";
+        signals[3] = host.frameEvent();
         DWORD w = MsgWaitForMultipleObjectsEx(4, signals, 25, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         if (w == WAIT_FAILED) winrt::throw_last_error();
         if (w == WAIT_OBJECT_0 || w == WAIT_OBJECT_0 + 1) {
-            if (!running && selection) selection.Cancel();
+            stage = "Cancel Windows source picker";
+            if (!running) cancelSelection(selection, owner);
             break;
         }
         if (w == WAIT_OBJECT_0 + 2) {
@@ -110,43 +247,31 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
             stage = "Acquire, resize or publish WGC frame";
             host.receive();
         }
-        MSG message{};
-        for (int count = 0; count < 32 && PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE); ++count) {
-            if (message.message == WM_QUIT) return "Picker closed";
-            TranslateMessage(&message);
-            DispatchMessageW(&message);
-        }
-        if (owner.topologyChanged) {
-            if (!running && selection) selection.Cancel();
-            reason = "Display configuration changed. Select the source again.";
+        if (!pumpMessages() || owner.closing || owner.topologyChanged) {
+            stage = "Cancel Windows source picker";
+            if (!running) cancelSelection(selection, owner);
+            reason = owner.topologyChanged ? "Display configuration changed. Select the source again."
+                                           : "Picker closed";
             break;
         }
         if (!running && !selection) {
             stage = "Activate Windows source picker";
-            auto foreground = GetForegroundWindow();
-            if (foreground == owner.hwnd && IsWindowVisible(owner.hwnd)) {
+            if (owner.readyForSelection(previewPid)) {
                 if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before selection";
                 selection = picker.PickSingleItemAsync();
-            } else if (GetTickCount64() >= activationDeadline) {
-                throw winrt::hresult_error(HRESULT_FROM_WIN32(ERROR_TIMEOUT),
-                    L"Windows did not activate the picker owner. Return to the preview and choose a source again.");
-            } else if (foreground && !activationRequested) {
-                // Only ask once, when our own preview is foreground. Respect a denial.
-                DWORD foregroundPid{};
-                GetWindowThreadProcessId(foreground, &foregroundPid);
-                if (foregroundPid == previewPid) {
-                    activationRequested = true;
-                    SetForegroundWindow(owner.hwnd);
-                }
             }
         }
-        if (!running && selection && selection.Status() != winrt::Windows::Foundation::AsyncStatus::Started) {
+        if (!running && selection && selection.Status() != AsyncStatus::Started) {
             stage = "Resolve capture picker";
             // Retain the HWND for display-change notifications, outside the preview.
             ShowWindow(owner.hwnd, SW_HIDE);
-            if (selection.Status() == winrt::Windows::Foundation::AsyncStatus::Canceled)
+            if (selection.Status() == AsyncStatus::Canceled) {
+                selection.Close();
                 return "Selection cancelled";
+            }
             auto item = selection.GetResults();
+            selection.Close();
+            selection = nullptr;
             if (!item) return "Selection cancelled";
             if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) return "Stopped before capture";
             stage = "Initialize D3D11 and start WGC";
@@ -154,6 +279,8 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
             // during setup, the next wait reports the latched exit reason.
             running = host.start(item);
             if (!running) continue;
+            stage = "Keep active preview display awake";
+            power.acquire();
             nextBeat = 0;
         }
         auto now = GetTickCount64();
@@ -165,6 +292,8 @@ std::string execute(Channel& channel, SharedView& view, Status& status,
             nextBeat = now + 250;
         }
     }
+    stage = "Release preview display request";
+    power.release();
     stage = "Release WGC resources";
     host.stop();
     return reason;

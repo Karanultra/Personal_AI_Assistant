@@ -49,6 +49,10 @@ class SessionController:
         self.stage = "Initialize capture worker"
         self.failure = ""
         self.outcome = "Stopped"
+        # Count validated status packets on the worker, independent of
+        # frame delivery or which snapshots the UI happens to consume.
+        self.heartbeat_count = 0
+        self.max_heartbeat_gap_ns = 0
 
     @classmethod
     def create(cls, settings: Settings) -> SessionController:
@@ -74,14 +78,23 @@ class SessionController:
         return self._pending_exit is None or self._pending_exit.poll() is not None
 
     def take(self) -> Snapshot | None:
-        with self._lock:
+        # A descheduled publisher must not stall Qt. Nothing is consumed
+        # on contention, including a terminal result. The next tick retries.
+        if not self._lock.acquire(blocking=False):
+            return None
+        try:
             current, self._latest = self._latest, None
+        finally:
+            self._lock.release()
         return current
 
     def _publish(self, value: Snapshot) -> None:
         with self._lock:
-            if value.terminal or not self.cancel.requested.is_set():
-                self._latest = value
+            if not value.terminal and self.cancel.requested.is_set():
+                return
+            previous, self._latest = self._latest, value
+        # Dropping a replaced snapshot may free a multi-megabyte frame.
+        del previous
 
     def _fail(self, stage: str, exc: Exception) -> None:
         # Private UI receives raw diagnostics. Logs contain no frame, title, path or key.
@@ -123,6 +136,11 @@ class SessionController:
             self.stage = "Stop and release capture helper"
             try:
                 await Lifecycle.close(channel)
+                if (not self.failure and channel.process is not None
+                        and channel.process.returncode not in (None, 0)):
+                    raise ChildProcessError(
+                        f"Capture helper exit 0x{channel.process.returncode:08X} during shutdown"
+                    )
             finally:
                 # Keep the process handle if teardown failed before exit was observed.
                 if channel.process is not None and channel.process.returncode is None:
@@ -136,11 +154,19 @@ class SessionController:
         generation = received = 0
         memory = None
         next_measure = 0.0
+        heartbeat_ns = int(self.settings.heartbeat_seconds * 1e9)
+        last_poll_ns = time.perf_counter_ns()
+        peak_poll_gap_ns = 0
         while not self.cancel.requested.is_set():
             now = time.monotonic()
             if status is None and now - self.started >= self.settings.launch_seconds:
                 raise TimeoutError("Native launch and handshake exceeded 5.0 seconds")
             self.stage = "Validate capture helper and receive status"
+            # A worker can be descheduled after an empty nonblocking read.
+            # Only time out on an empty read *started* after the deadline.
+            poll_ns = time.perf_counter_ns()
+            peak_poll_gap_ns = max(peak_poll_gap_ns, poll_ns - last_poll_ns)
+            last_poll_ns = poll_ns
             try:
                 update = channel.receive()
             except OSError:
@@ -151,7 +177,12 @@ class SessionController:
                     self.stage = f"Capture helper exit 0x{code:08X}, receive status"
                 raise
             if update:
-                received_ns = time.perf_counter_ns()
+                arrival_ns = time.perf_counter_ns()
+                if received_ns:
+                    self.max_heartbeat_gap_ns = max(self.max_heartbeat_gap_ns, arrival_ns - received_ns)
+                self.heartbeat_count += 1
+                received_ns = arrival_ns
+                peak_poll_gap_ns = 0
                 status = update
                 if status.phase == Phase.FAULT:
                     self.stage = "Native capture"
@@ -160,8 +191,6 @@ class SessionController:
                     self.outcome = status.detail
                     return
             else:
-                if status and time.perf_counter_ns() - received_ns >= self.settings.heartbeat_seconds * 1e9:
-                    raise TimeoutError("Capture heartbeat missing for one second")
                 code = channel.process.poll()
                 if code is not None:
                     # Drain a final status packet that may have raced process exit.
@@ -176,6 +205,15 @@ class SessionController:
                         if final.phase == Phase.FAULT:
                             raise RuntimeError(final.detail)
                     raise ChildProcessError(f"Native helper exited without final status, code 0x{code:08X}")
+                if status and poll_ns - received_ns >= heartbeat_ns:
+                    if self.cancel.requested.is_set():
+                        return
+                    raise TimeoutError(
+                        f"Capture heartbeat missing for {(poll_ns - received_ns) / 1e6:.1f} ms "
+                        f"(phase {status.phase.name}, worker poll gap peak {peak_poll_gap_ns / 1e6:.1f} ms, "
+                        f"{self.heartbeat_count} statuses, prior max gap {self.max_heartbeat_gap_ns / 1e6:.1f} ms, "
+                        f"last acquired {status.captured}, published {status.published})"
+                    )
             if status:
                 if now >= next_measure and status.phase == Phase.ACTIVE:
                     self.stage = "Measure capture working sets"
@@ -206,5 +244,10 @@ class SessionController:
                 if update or changed or fresh:
                     self._publish(Snapshot(status, received_ns, generation, current,
                                            reader.occupied, reader.stale, received, working_set=memory))
-            # Poll only kernel notification state and control messages, never capture pixels on a timer.
-            await asyncio.sleep(0.005)
+            # This event loop belongs to the session worker alone. Wake on
+            # Stop or frame-ready, with a bounded recheck for status and exit.
+            if status and status.phase == Phase.ACTIVE:
+                reader.wait_for_work(16)
+                await asyncio.sleep(0)
+            else:
+                await asyncio.sleep(0.005)

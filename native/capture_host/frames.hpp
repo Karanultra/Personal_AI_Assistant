@@ -1,7 +1,7 @@
 #pragma once
 #include "../common/channel.hpp"
 #include <d3d11.h>
-#include <dxgi.h>
+#include <dxgi1_2.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Graphics.h>
 #include <winrt/Windows.Graphics.Capture.h>
@@ -30,6 +30,8 @@ class CaptureHost {
     HANDLE stop_;
     HANDLE parent_;
     std::shared_ptr<Wake> wake_ = std::make_shared<Wake>();
+    winrt::handle copyDone_{makeEvent(true)};
+    winrt::com_ptr<IDXGIDevice2> dxgi_;
     winrt::com_ptr<ID3D11Device> device_;
     winrt::com_ptr<ID3D11DeviceContext> context_;
     winrt::com_ptr<ID3D11Texture2D> staging_;
@@ -41,12 +43,14 @@ class CaptureHost {
     Size dimensions_{};
     size_t cursor_ = 0;
     int64_t previous_ = 0;
+    ULONGLONG copyDeadline_ = 0;
     bool suspended_ = false;
     static constexpr auto format = dx::DirectXPixelFormat::B8G8R8A8UIntNormalized;
     bool revoked();
     void invalidate() noexcept;
     void configure(Size size);
-    bool publish(int64_t timestamp);
+    bool publish(D3D11_MAPPED_SUBRESOURCE const& read);
+    void completeCopy();
 public:
     CaptureHost(SharedView& view, Status& stats, std::array<HANDLE, slots> locks,
                 HANDLE notify, HANDLE cancel, HANDLE parent)
@@ -56,7 +60,9 @@ public:
     void receive();
     void stop();
     void checkDevice();
-    HANDLE frameEvent() const { return wake_->frame.get(); }
+    // Do not consume a new frame signal until the single staging texture
+    // is available again. The next receive collapses the queued burst.
+    HANDLE frameEvent() const { return copyDeadline_ ? copyDone_.get() : wake_->frame.get(); }
     HANDLE closedEvent() const { return wake_->closed.get(); }
 };
 }

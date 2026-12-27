@@ -1,10 +1,12 @@
 """Non-GUI shutdown checks using Windows events and short-lived owned processes."""
 import asyncio
+import concurrent.futures
 import subprocess
 import sys
 import unittest
 
 if sys.platform == "win32":
+    import comtypes
     import win32api
     import win32con
     import win32event
@@ -76,3 +78,27 @@ class SessionCleanupTests(unittest.TestCase):
         self.assertFalse(final.error, final.terminal)
         self.assertEqual(final.terminal, "Stopped")
         self.assertIsNone(old.take())
+
+    def test_contended_poll_defers_real_terminal_result(self):
+        session = SessionController.create(Settings())
+        session.stop()
+        session.start()
+        session._thread.join(timeout=5)
+        self.assertTrue(session.cleanup_confirmed)
+
+        def poll():
+            comtypes.CoInitialize()
+            try:
+                return session.take()
+            finally:
+                comtypes.CoUninitialize()
+
+        # Bound the test even if a regression restores the blocking take.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            with session._lock:
+                self.assertIsNone(pool.submit(poll).result(timeout=1))
+        terminal = session.take()
+        self.assertIsNotNone(terminal)
+        self.assertFalse(terminal.error, terminal.terminal)
+        self.assertEqual(terminal.terminal, "Stopped")
+        self.assertIsNone(session.take())

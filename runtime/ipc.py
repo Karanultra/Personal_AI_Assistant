@@ -6,6 +6,7 @@ from ctypes import wintypes as w
 from contextlib import ExitStack
 from dataclasses import dataclass
 from enum import IntEnum
+import logging
 from pathlib import Path
 import os
 import secrets
@@ -17,6 +18,7 @@ import ntsecuritycon
 import pywintypes
 import win32api
 import win32con
+import win32event
 import win32pipe
 import win32security
 import winerror
@@ -33,6 +35,25 @@ PIPE_CLIENT_ACCESS = (
     ntsecuritycon.FILE_WRITE_DATA | ntsecuritycon.FILE_READ_ATTRIBUTES | win32con.SYNCHRONIZE
 )
 KERNEL = c.WinDLL("kernel32", use_last_error=True)
+USER = c.WinDLL("user32", use_last_error=True)
+USER.GetForegroundWindow.restype = w.HWND
+USER.GetWindowThreadProcessId.argtypes = (w.HWND, c.POINTER(w.DWORD))
+USER.GetWindowThreadProcessId.restype = w.DWORD
+USER.AllowSetForegroundWindow.argtypes = (w.DWORD,)
+USER.AllowSetForegroundWindow.restype = w.BOOL
+
+
+def _handoff_picker_focus(pid: int) -> None:
+    """Offer our own foreground permission to the child, never to other apps."""
+    foreground = USER.GetForegroundWindow()
+    owner = w.DWORD()
+    if not foreground or not USER.GetWindowThreadProcessId(foreground, c.byref(owner)):
+        return
+    # Windows may decline if focus changes. The owner remains on the taskbar.
+    if owner.value == os.getpid() and not USER.AllowSetForegroundWindow(pid):
+        logging.getLogger("capture.session").warning(
+            "Allow picker foreground activation: %s", c.WinError(c.get_last_error())
+        )
 
 
 def _api(name, result, *args):
@@ -172,12 +193,19 @@ class LocalChannel:
         self._stack.callback(lambda: checked(_unmap(self.address)))
         header = struct.pack("<II16s", MAGIC, VERSION, self.cookie)
         c.memmove(self.address, header, len(header))
-        stop = self._own(_event(None, True, False, None))
+        stop = self.stop_event = self._own(_event(None, True, False, None))
         self.cancel.bind(stop)
         self._stack.callback(self.cancel.bind, None)
         self.ready = self._own(_event(None, False, False, None))
         self.locks = tuple(self._own(_mutex(None, False, None)) for _ in range(SLOTS))
         return suffix, [mapping, stop, self.ready, *self.locks]
+
+    def wait_for_frame(self, timeout_ms: int) -> bool:
+        """Worker only. Stop wins simultaneous signals. Ready is auto-reset."""
+        result = win32event.WaitForMultipleObjects(
+            (self.stop_event, self.ready), False, timeout_ms
+        )
+        return result == win32event.WAIT_OBJECT_0 + 1
 
     def _spawn(self, helper: Path, suffix: str, handles: list[int]) -> None:
         startup = subprocess.STARTUPINFO()
@@ -196,6 +224,8 @@ class LocalChannel:
                 startupinfo=startup, close_fds=True, cwd=helper.parent,
                 env=environment, creationflags=subprocess.CREATE_NO_WINDOW,
             )
+            if not self.cancel.requested.is_set():
+                _handoff_picker_focus(self.process.pid)
 
     def connect(self) -> bool:
         if self._connected:

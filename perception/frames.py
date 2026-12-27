@@ -51,6 +51,16 @@ class FrameReader:
         self.last_timestamp = 0
         self.stale = 0
         self.occupied = 0
+        self._notified = False
+
+    def wait_for_work(self, timeout_ms: int) -> None:
+        """Wake as soon as a frame arrives, retaining an early or busy slot retry."""
+        if self._notified:
+            return
+        if self.timing.retry_ns is not None:
+            remaining = self.timing.retry_ns - time.perf_counter_ns()
+            timeout_ms = min(timeout_ms, max(1, (remaining + 999_999) // 1_000_000))
+        self._notified = self.channel.wait_for_frame(timeout_ms)
 
     def _copy_pixels(self, address: int, size: int) -> bytes:
         """The caller holds exactly one slot until this private copy is complete."""
@@ -60,7 +70,8 @@ class FrameReader:
         channel = self.channel
         # The notification is auto-reset. A static surface might send no second
         # event, so revisit an early slot on the worker's next due iteration.
-        if not self.timing.begin_scan(available(channel.ready), time.perf_counter_ns()):
+        notified, self._notified = self._notified, False
+        if not self.timing.begin_scan(notified or available(channel.ready), time.perf_counter_ns()):
             return None
         generation = channel.generation
         self.occupied = 0
