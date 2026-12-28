@@ -13,9 +13,9 @@ from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIP
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _ROUTE = "gemini-rtc"
 _TASK = (
-    "Read the two words on the video panel. Then count slowly from one to eight, "
-    "one number per second. While still counting, immediately say any new pair "
-    "of words you see, in order, then continue counting. Never guess."
+    "Watch the video. Count slowly from one to three, one number per second. "
+    "Check the live video again between numbers. Read the latest two words together "
+    "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 
 
@@ -55,6 +55,80 @@ def decode_event(payload):
     return event
 
 
+def video_peer(video):
+    """One bundled transport. Receive audio only, send approved video only."""
+    from aiortc import RTCBundlePolicy, RTCConfiguration, RTCPeerConnection
+
+    pc = RTCPeerConnection(RTCConfiguration(iceServers=[], bundlePolicy=RTCBundlePolicy.MAX_BUNDLE))
+    pc.addTransceiver("audio", direction="recvonly")
+    pc.addTransceiver(video, direction="sendonly")
+    return pc, pc.createDataChannel("events", ordered=True)
+
+
+def candidate_foundations(sdp: str) -> tuple[str, int]:
+    """Fill only an empty ICE grouping label. Let aiortc validate the answer."""
+    prefix = "a=candidate:"
+    transports = {"udp", "tcp", "ssltcp"}
+    lines = sdp.splitlines(keepends=True)
+    groups = {}
+    taken = set(re.findall(r"^a=candidate:(\S+)", sdp, re.MULTILINE))
+    serial = 0
+    changed = 0
+    for index, line in enumerate(lines):
+        if not line.startswith(prefix + " "):
+            continue
+        rest = line[len(prefix):]
+        fields = rest.split()
+        if (len(fields) >= 8 and fields[6] == "typ" and fields[1] in ("1", "2")
+                and fields[2].lower() in transports):
+            continue  # Leading whitespace before a complete candidate.
+        if len(fields) < 7 or fields[5] != "typ":
+            raise Blocked("Apply video answer: incomplete ICE fields")
+        if fields[0] not in ("1", "2"):
+            raise Blocked("Apply video answer: unsupported ICE component")
+        if fields[1].lower() not in transports:
+            raise Blocked("Apply video answer: unsupported ICE transport")
+        if fields[6] not in ("host", "srflx", "relay"):
+            raise Blocked("Apply video answer: unsupported ICE type")
+        # Preserve the transport verbatim. A remote TCP variant cannot pair
+        # with a local UDP socket. Only supply the missing grouping label.
+        group = (fields[6], fields[1].lower(), fields[3])
+        if group not in groups:
+            serial += 1
+            while f"trial{serial}" in taken:
+                serial += 1
+            groups[group] = f"trial{serial}"
+        lines[index] = prefix + groups[group] + rest
+        changed += 1
+    return "".join(lines), changed
+
+
+def answer_error(error: ValueError) -> str:
+    """Restrict diagnostics to known names. An exception can contain private SDP."""
+    message = str(error)
+    for name in ("ICE username fragment or password is missing", "RTCP mux is not enabled",
+                 "Media sections in answer do not match offer", "Duplicate MID in description",
+                 "MID in description is too long",
+                 "DTLS setup attribute must be 'active' or 'passive' for an answer"):
+        if message == name:
+            return name
+    for attr in ("candidate attribute", "connection address", "extmap attribute",
+                 "fingerprint attribute", "fmtp attribute", "max-message-size attribute",
+                 "media description", "payload type", "port", "rtpmap attribute",
+                 "setup attribute", "SSRC", "version"):
+        if message.startswith(f"Invalid {attr}:"):
+            return f"Invalid {attr}"
+    # Return library line numbers only, never file paths, values or remote text.
+    tb = error.__traceback__
+    location = ""
+    while tb:
+        module = tb.tb_frame.f_globals.get("__name__")
+        if module in {"aiortc.sdp", "aiortc.rtcpeerconnection", "aioice.ice"}:
+            location = f" at {module} line {tb.tb_lineno}"
+        tb = tb.tb_next
+    return "ValueError" + location
+
+
 async def _negotiate(http, pc, live, vault, handle, status):
     async def post(stage, path, body):
         live.check()
@@ -72,7 +146,10 @@ async def _negotiate(http, pc, live, vault, handle, status):
                         raise Blocked("Oversized negotiation response")
                     raw.extend(block)
         live.check()
-        data = json.loads(raw)
+        try:
+            data = json.loads(raw)
+        except (ValueError, RecursionError):
+            raise Blocked(f"{stage}: invalid JSON response") from None
         if type(data) is not dict:
             raise Blocked("Invalid negotiation response")
         return data
@@ -87,7 +164,12 @@ async def _negotiate(http, pc, live, vault, handle, status):
                         {"offer_sdp": pc.localDescription.sdp})
     if not isinstance(answer.get("answer_sdp"), str):
         raise Blocked("Missing SDP answer")
-    await pc.setRemoteDescription(RTCSessionDescription(answer["answer_sdp"], "answer"))
+    sdp, adapted = candidate_foundations(answer["answer_sdp"])
+    status(f"Apply video answer ({adapted} empty ICE foundations supplied)")
+    try:
+        await pc.setRemoteDescription(RTCSessionDescription(sdp, "answer"))
+    except ValueError as exc:
+        raise Blocked(f"Apply video answer: {answer_error(exc)}") from None
 
 
 class GeminiTrial:
@@ -95,18 +177,22 @@ class GeminiTrial:
 
     def __init__(self, live: LiveTransport):
         self.live = live
+        self.answer_stage = ""
         self.stage = "Local only"
         self.packets = 0
+        self.channels_opened = self.event_count = 0
         self.terminal = False
         self.failure = ""
         self.finished = False
 
     def status(self, text):
+        if text.startswith("Apply video answer"):
+            self.answer_stage = text
         self.stage = text
 
     async def run(self, vault, handle):
         import aiohttp
-        from aiortc import RTCConfiguration, RTCPeerConnection, VideoStreamTrack
+        from aiortc import VideoStreamTrack
         from aiortc.mediastreams import MediaStreamError
         from aiortc.contrib.media import MediaBlackhole
         from av import VideoFrame
@@ -114,9 +200,7 @@ class GeminiTrial:
         live = self.live
         live.check()
         # Use the remote service candidates. No third-party STUN/TURN service.
-        pc = RTCPeerConnection(RTCConfiguration(iceServers=[]))
         sink = MediaBlackhole()
-        events = pc.createDataChannel("events", ordered=True)
         completed = asyncio.Event()
         failed = asyncio.Event()
         origin = perf_counter_ns()
@@ -143,8 +227,7 @@ class GeminiTrial:
                 raise MediaStreamError
 
         video = PanelTrack()
-        pc.addTransceiver(video, direction="sendonly")
-        pc.addTransceiver("audio", direction="recvonly")
+        pc, events = video_peer(video)
 
         @pc.on("track")
         def incoming(track):
@@ -156,17 +239,21 @@ class GeminiTrial:
 
         @pc.on("connectionstatechange")
         def state():
-            if pc.connectionState in {"closed", "failed", "disconnected"}:
+            if (pc.connectionState in {"closed", "failed", "disconnected"}
+                    and not live.grant.revoked.is_set() and not self.finished):
+                self.failure = self.failure or f"WebRTC peer {pc.connectionState}"
                 failed.set()
 
-        @events.on("close")
-        def closed():
-            failed.set()
+        channels = []
+        active = None
 
-        @events.on("message")
-        def message(raw):
+        def message(channel, raw):
+            nonlocal active
             try:
                 event = decode_event(raw)
+                self.event_count += 1
+                if event["event_type"] == "interaction.connected":
+                    active = channel
                 if event["event_type"] == "interaction.completed":
                     completed.set()
                     if self.terminal:
@@ -176,6 +263,43 @@ class GeminiTrial:
                 self.failure = str(error)
                 failed.set()
 
+        def current():
+            if active is not None and active.readyState == "open":
+                return active
+            return next((c for c in reversed(channels) if c.readyState == "open"), None)
+
+        @pc.on("datachannel")
+        def attach(channel):
+            if channel.label not in ("", "events") or len(channels) >= 2:
+                self.failure = "Unexpected WebRTC channel"
+                failed.set()
+                return
+            channels.append(channel)
+
+            @channel.on("open")
+            def opened():
+                self.channels_opened += 1
+
+            @channel.on("close")
+            def closed():
+                if current() is None:
+                    if not self.terminal and not live.grant.revoked.is_set():
+                        self.failure = self.failure or "All event channels closed"
+                    failed.set()
+
+            channel.on("message", lambda raw: message(channel, raw))
+            if channel.readyState == "open":
+                opened()
+
+        attach(events)
+
+        def send(payload):
+            live.check()
+            channel = current()
+            if channel is None:
+                raise Blocked("WebRTC event channel unavailable")
+            channel.send(payload)
+
         async def session():
             async with asyncio.timeout(14):
                 async with aiohttp.ClientSession(
@@ -183,17 +307,23 @@ class GeminiTrial:
                         cookie_jar=aiohttp.DummyCookieJar()) as http:
                     await _negotiate(http, pc, live, vault, handle, self.status)
                 await sink.start()
-                self.status("Waiting for native video")
-                while not live.connected or events.readyState != "open" or not live.handoffs:
-                    await asyncio.sleep(.04)
-                while not self.packets:
+                while True:
                     await stats()
+                    if current() is None:
+                        self.status("Waiting for event channel")
+                    elif not live.handoffs or not self.packets:
+                        self.status("Waiting for native video")
+                    else:
+                        break
                     await asyncio.sleep(.04)
+                # The open channel permits a request. Only an actual provider
+                # status update may start a measured interval.
+                await asyncio.sleep(.45)
             while len(live.turns) < LIMIT:
                 live.check()
-                live.begin()
+                live.begin(channel_open=current() is not None)
                 self.status(f"Turn {len(live.turns)+1}/{LIMIT} - waiting for model")
-                events.send(turn_input())
+                send(turn_input())
                 async with asyncio.timeout(14):
                     while live.requested:
                         await asyncio.sleep(.04)
@@ -202,7 +332,7 @@ class GeminiTrial:
             self.terminal = True
             video.stop()
             self.status("Ending session")
-            events.send(json.dumps({"event_type": "interaction.complete"}))
+            send(json.dumps({"event_type": "interaction.complete"}))
             async with asyncio.timeout(3):
                 await completed.wait()
             self.finished = True
@@ -223,13 +353,17 @@ class GeminiTrial:
         finally:
             live.stop()
             video.stop()
-            if not self.finished and events.readyState == "open":
+            channel = current()
+            if not self.finished and channel is not None:
                 try:
-                    events.send(json.dumps({"event_type": "interaction.cancel"}))
+                    channel.send(json.dumps({"event_type": "interaction.cancel"}))
                 except Exception:
                     self.failure = self.failure or "Remote cancellation unconfirmed"
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
             async with asyncio.timeout(3):
-                await sink.stop()
-                await pc.close()
+                try:
+                    await stats()
+                finally:
+                    await sink.stop()
+                    await pc.close()

@@ -7,9 +7,11 @@ from time import perf_counter_ns
 import pytest
 
 from perception.privacy import Disclosure
-from providers.gemini_live import decode_event, key_hint, session_config, turn_input
+from providers.gemini_live import (
+    answer_error, candidate_foundations, decode_event, key_hint, session_config, turn_input,
+)
 from providers.live_transport import (
-    Blocked, Grant, LiveTransport, RECIPIENT, Turn, p95, report,
+    Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, Turn, p95, report,
 )
 from providers.settings import ProviderSettings
 from storage.secrets import SecretVault
@@ -44,6 +46,37 @@ def test_paste_warning_never_echoes_input(value):
 def test_paste_validation_trims_only_outer_whitespace():
     for length in (20, 40, 4096):
         assert key_hint("  " + "x" * length + "\r\n") == ""
+
+
+def test_answer_diagnostics_discard_remote_values():
+    assert answer_error(ValueError("RTCP mux is not enabled")) == "RTCP mux is not enabled"
+    assert answer_error(ValueError("Invalid candidate attribute: private")) == "Invalid candidate attribute"
+    assert answer_error(ValueError("RTCP mux is not enabled: private")) == "ValueError"
+
+
+def test_empty_ice_foundation_preserves_endpoints_and_preference():
+    prefix = "a=ice-options:trickle\r\na=candidate:trial1 1 UDP 99 192.0.2.1 3478 typ host\r\n"
+    empty = "a=candidate: 1 udp 999 192.0.2.2 3478 typ host\r\n"
+    suffix = "a=end-of-candidates\r\n"
+    output, count = candidate_foundations(prefix + empty * 2 + suffix)
+    assert output == prefix + empty.replace("candidate:", "candidate:trial2") * 2 + suffix
+    assert count == 2
+    assert candidate_foundations(output) == (output, 0)
+    complete = empty.replace("candidate:", "candidate: abc")
+    assert candidate_foundations(complete) == (complete, 0)
+
+
+@pytest.mark.parametrize("transport", ["udp", "tcp", "ssltcp"])
+def test_empty_label_preserves_transport(transport):
+    candidate = f" 1 {transport} 999 2001:db8::1 443 typ host generation 0\r\n"
+    output, count = candidate_foundations("a=candidate:" + candidate)
+    assert output == "a=candidate:trial1" + candidate and count == 1
+
+
+@pytest.mark.parametrize("line", ["1", "0 UDP 1", "1 UDP", "1 UDP 2 junk", "1 unknown 1"])
+def test_invalid_ice_fields_stay_blocked(line):
+    with pytest.raises(Blocked):
+        candidate_foundations(f"a=candidate: {line} 192.0.2.1 3478 typ host\r\n")
 
 
 def forbidden(*args):
@@ -86,6 +119,33 @@ def test_percentile_is_upper_nearest_rank():
     assert p95([]) is None
     assert p95(range(30)) == 28
     assert p95([3000, 20]) == 3000
+
+
+def test_prior_or_pre_handoff_words_do_not_count_as_an_update():
+    turn = Turn(perf_counter_ns(), words="visible value")
+    turn.changed = turn.start + 1
+    turn.delivered = turn.changed + 1
+    turn.observe("visible value, previous value", turn.delivered + 1,
+                 previous="previous value", eligible="previous value")
+    assert turn.replies == 1 and turn.previous_seen
+    assert not turn.identified
+
+
+def test_assisted_change_requires_pending_interval_and_recent_paint():
+    # Arithmetic boundaries only. No capture or provider evidence is generated.
+    start = perf_counter_ns()
+    due = start + CHANGE_DELAY
+    turn = Turn(start)
+    assert not turn.assisted_change_due(due)
+    turn.paints.append((due - 2, due - 1))
+    assert not turn.assisted_change_due(due - 1)
+    assert turn.assisted_change_due(due)
+    assert not turn.assisted_change_due(due + MAX_AGE)
+    turn.changed = due
+    assert not turn.assisted_change_due(due + 1)
+    turn.changed = 0
+    turn.end = due
+    assert not turn.assisted_change_due(due + 1)
 
 
 def test_no_pending_interval_or_absent_media_cannot_pass():

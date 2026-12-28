@@ -97,8 +97,10 @@ def label(painter, rect, text, px, color="#f0f6ff", bold=False):
 
 
 class Panel(QWidget):
-    def __init__(self, vault=None, handle=None):
+    def __init__(self, vault=None, handle=None, *, assisted=False):
         super().__init__()
+        self.assisted = assisted
+        self.last_stage = ""
         self.setWindowTitle(TITLE)
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
@@ -151,9 +153,12 @@ class Panel(QWidget):
         if self.mode == "ready":
             if self.handle:
                 return "Share panel with Google Gemini Live 1", (
+                    "Automatic changes.\nPublic panel only.\nMicrophone off." if self.assisted else
                     "Ready for consent.\nPublic panel only.\nMicrophone off.")
             return "Finish offline check", "Preview verified.\nCloses automatically.\nNo connection."
         if self.mode == "live":
+            if self.assisted:
+                return "", "Automatic changes.\nKeep this window\nin front."
             if self.trial.live.can_change():
                 return "Change words now", "Model busy.\nClick once now."
             return "", "Please wait.\nKeep this window\nin front."
@@ -233,16 +238,22 @@ class Panel(QWidget):
                 self.mode = "live"
                 self.deadline = monotonic() + 305
                 self.worker.start()
-        elif self.mode == "live" and self.trial.live.can_change():
-            pair = " ".join(secrets.SystemRandom().sample(WORDS, 2))
-            if any(turn.words == pair for turn in self.trial.live.turns):
-                return
-            revision = self.trial.live.change(pair)
-            if revision != self.revision:
-                self.word, self.revision = pair, revision
-                self.drawings.clear()
-                self.mirror = self.pending_paint = None
-                self.update()
+        elif self.mode == "live" and not self.assisted:
+            self.change_words()
+
+    def change_words(self):
+        live = self.trial.live
+        if not live.can_change(assisted=self.assisted):
+            return
+        pair = " ".join(secrets.SystemRandom().sample(WORDS, 2))
+        if pair == self.word or any(turn.words == pair for turn in live.turns):
+            return
+        revision = live.change(pair, assisted=self.assisted)
+        if revision != self.revision:
+            self.word, self.revision = pair, revision
+            self.drawings.clear()
+            self.mirror = self.pending_paint = None
+            self.update()
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key.Key_Escape:
@@ -289,6 +300,9 @@ class Panel(QWidget):
         if monotonic() > self.deadline:
             raise Blocked(f"Time limit in {self.mode}")
         if self.mode == "live":
+            if self.assisted and self.last_stage != self.trial.stage:
+                self.last_stage = self.trial.stage
+                print(self.last_stage, flush=True)
             if not self.worker.is_alive():
                 self.finish(self.trial.failure or ("" if self.trial.finished else "Session ended early"))
                 return
@@ -369,10 +383,19 @@ class Panel(QWidget):
                       else "Keep this window in front for two seconds.", flush=True)
         self.mirror = QImage(sample.pixels, *PANEL, PANEL[0] * 4, QImage.Format.Format_RGB32).copy()
         self.pending_paint = sample
+        if self.mode == "live" and self.assisted:
+            self.change_words()
 
     def summarize(self):
         if self.trial:
             live = self.trial.live
+            print("Panel changes:", "assisted" if self.assisted else "manual")
+            if self.trial.answer_stage:
+                print(self.trial.answer_stage)
+            print(f"Event channels opened: {self.trial.channels_opened}. "
+                  f"Events received: {self.trial.event_count}. Attachment reported: {live.connected}.")
+            print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
+                  f"Non-interim fragments: {live.final_deltas}.")
             passed, summary = report(live.turns)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "
@@ -388,8 +411,8 @@ class Panel(QWidget):
         return 1
 
 
-def prepare(vault):
-    if not sys.stdin.isatty() or sys.stdin is not sys.__stdin__:
+def prepare(vault, *, assisted):
+    if not assisted and (not sys.stdin.isatty() or sys.stdin is not sys.__stdin__):
         raise Blocked("Use an interactive Windows console")
     print("Use the separate Gemini test key window. Do not paste a key into this console.", flush=True)
     prompt = QDialog()
@@ -403,6 +426,11 @@ def prepare(vault):
                   "Nothing connects until you approve sharing in the next window.")
     info.setWordWrap(True)
     layout.addWidget(info)
+    if assisted:
+        note = QLabel("Assisted trial. After you click Share, this panel changes its own words "
+                      "during each pending task. Keep the window in front. Esc stops sharing.")
+        note.setWordWrap(True)
+        layout.addWidget(note)
     field = QLineEdit()
     field.setEchoMode(QLineEdit.EchoMode.Password)
     field.setPlaceholderText("Paste the Gemini API key here")
@@ -443,7 +471,11 @@ def prepare(vault):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="require interactive free-tier consent")
+    parser.add_argument("--auto-change", action="store_true",
+                        help="after Share, change only the public panel during each pending turn")
     args = parser.parse_args()
+    if args.auto_change and not args.live:
+        parser.error("--auto-change requires --live and local consent")
     logging.disable(logging.CRITICAL)
     app = QApplication([sys.argv[0]])
     app.setQuitOnLastWindowClosed(False)
@@ -454,8 +486,8 @@ def main():
         raise Blocked("This trial requires a single 1920 x 1080 display")
     with TemporaryDirectory(prefix="panel-") as directory:
         vault = SecretVault(Path(directory) / "vault")
-        handle = prepare(vault) if args.live else None
-        panel = Panel(vault, handle)
+        handle = prepare(vault, assisted=args.auto_change) if args.live else None
+        panel = Panel(vault, handle, assisted=args.auto_change)
         print("Click Choose public window. Select only the Public word panel in the Windows picker.")
         print("Keep your pointer below the white panel. Esc or Stop ends the trial.", flush=True)
         panel.show()
@@ -468,6 +500,6 @@ if __name__ == "__main__":
     except Blocked as error:
         print("BLOCKED:", error)
         result = 1
-    if "--live" in sys.argv and sys.stdin.isatty():
+    if "--live" in sys.argv and "--auto-change" not in sys.argv and sys.stdin.isatty():
         input("Trial ended. Press Enter to close this console.")
     raise SystemExit(result)
