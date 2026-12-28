@@ -7,7 +7,9 @@ from time import perf_counter_ns
 import pytest
 
 from perception.privacy import Disclosure
-from providers.gemini_live import answer_error, decode_event, key_hint, session_config, turn_input
+from providers.gemini_live import (
+    answer_error, candidate_priorities, decode_event, key_hint, session_config, turn_input,
+)
 from providers.live_transport import (
     Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, Turn, p95, report,
 )
@@ -50,6 +52,23 @@ def test_answer_diagnostics_discard_remote_values():
     assert answer_error(ValueError("RTCP mux is not enabled")) == "RTCP mux is not enabled"
     assert answer_error(ValueError("Invalid candidate attribute: private")) == "Invalid candidate attribute"
     assert answer_error(ValueError("RTCP mux is not enabled: private")) == "ValueError"
+
+
+@pytest.mark.parametrize("priority,expected", [(0, 1), (1, 1), (999, 999), (2**31-1, 2**31-1),
+                                               (2**32-1, 2**31-1)])
+def test_ice_preference_bounds_change_no_other_fields(priority, expected):
+    prefix = "a=ice-options:trickle\r\na=candidate:1 1 UDP "
+    suffix = " 192.0.2.1 3478 typ host\r\na=end-of-candidates\r\n"
+    output, count = candidate_priorities(prefix + str(priority) + suffix)
+    assert output == prefix + str(expected) + suffix
+    assert count == int(priority != expected)
+    assert candidate_priorities(output) == (output, 0)
+
+
+@pytest.mark.parametrize("line", ["1", "1 0 UDP 0", "1 1 UDP -1", "1 1 UDP 4294967296"])
+def test_invalid_ice_fields_stay_blocked(line):
+    with pytest.raises(Blocked):
+        candidate_priorities(f"a=candidate:{line} 192.0.2.1 3478 typ host\r\n")
 
 
 def forbidden(*args):

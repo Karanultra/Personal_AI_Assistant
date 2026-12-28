@@ -65,6 +65,31 @@ def video_peer(video):
     return pc, pc.createDataChannel("events", ordered=True)
 
 
+def candidate_priorities(sdp: str) -> tuple[str, int]:
+    """Adapt unsigned ICE preference bounds. Leave endpoints and security fields intact."""
+    maximum = (1 << 31) - 1
+    lines = sdp.splitlines(keepends=True)
+    changed = 0
+    for index, line in enumerate(lines):
+        if not line.startswith("a=candidate:"):
+            continue
+        fields = list(re.finditer(r"\S+", line))
+        if len(fields) < 8 or fields[6].group() != "typ":
+            raise Blocked("Apply video answer: incomplete ICE candidate")
+        if fields[1].group() not in ("1", "2"):
+            raise Blocked("Apply video answer: unsupported ICE component")
+        priority = fields[3]
+        if (not re.fullmatch(r"[0-9]{1,10}", priority.group())
+                or int(priority.group()) > 0xFFFFFFFF):
+            raise Blocked("Apply video answer: invalid ICE priority")
+        value = int(priority.group())
+        bounded = max(1, min(maximum, value))
+        if value != bounded:
+            lines[index] = line[:priority.start()] + str(bounded) + line[priority.end():]
+            changed += 1
+    return "".join(lines), changed
+
+
 def answer_error(error: ValueError) -> str:
     """Restrict diagnostics to known names. An exception can contain private SDP."""
     message = str(error)
@@ -126,9 +151,10 @@ async def _negotiate(http, pc, live, vault, handle, status):
                         {"offer_sdp": pc.localDescription.sdp})
     if not isinstance(answer.get("answer_sdp"), str):
         raise Blocked("Missing SDP answer")
-    status("Apply video answer")
+    sdp, adapted = candidate_priorities(answer["answer_sdp"])
+    status(f"Apply video answer ({adapted} ICE priorities adjusted)")
     try:
-        await pc.setRemoteDescription(RTCSessionDescription(answer["answer_sdp"], "answer"))
+        await pc.setRemoteDescription(RTCSessionDescription(sdp, "answer"))
     except ValueError as exc:
         raise Blocked(f"Apply video answer: {answer_error(exc)}") from None
 
