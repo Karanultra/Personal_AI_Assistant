@@ -1,5 +1,6 @@
-# Read-only P01/P02 runtime, CPython 3.11 or 3.12 x64 on Windows
+# Read-only runtime, CPython 3.11 or 3.12 x64 on Windows
 PySide6-Essentials>=6.7,<7
+pydantic>=2.7,<3
 comtypes>=1.5.0,<2
 psutil>=7.2.2,<8
 pywin32>=306; sys_platform == "win32"

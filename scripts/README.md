@@ -13,6 +13,7 @@
 | `check_display_map.py` | Verify read-only marks against moving native controls for [#40](https://github.com/Karanultra/Personal_AI_Assistant/issues/40). |
 | `check_evidence_fusion.py` | Check unique and duplicate names in native controls and a painted canvas for [#41](https://github.com/Karanultra/Personal_AI_Assistant/issues/41). |
 | `check_affordances.py` | Compare native editor controls and painted text for [#42](https://github.com/Karanultra/Personal_AI_Assistant/issues/42). |
+| `check_disclosure.py` | Inspect local pixel and text filtering with two dedicated windows for [#43](https://github.com/Karanultra/Personal_AI_Assistant/issues/43). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -158,6 +159,31 @@ Report any diagnostics or unexpected behavior even if the last line says PASS.
 The index uses the same evidence checks for both windows. Only reported,
 allowed UI Automation patterns are described. A description never authorizes
 input or export. The trial covers these two surfaces and English text only.
+
+### Check local disclosure on Windows
+
+From the project root with the Windows runtime requirements installed, run
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_disclosure.py
+```
+
+1. Leave both windows visible. Click **1. Check public**. The script compares
+   the approved native button against a local bitmap and checks every other
+   pixel for opaque black. Only that button's label may pass. The other
+   button must have actually painted for this check to pass.
+2. Click **2. Check private** when it becomes enabled. Leave the prefilled
+   password field alone. The public grant must fail on the other window.
+   UI Automation must identify a password field without returning its value.
+   Even a separate allowance for the private button must yield no result.
+3. Look for **PASS #43** after both windows close. Alt+F4 cancels. Each
+   click has a 60-second deadline and each automatic stage has 15 seconds.
+
+This trial renders only its own native buttons to memory. It reads the two
+test windows through UI Automation. It never reads the desktop surface,
+records media or contacts a provider. This checks one explicitly approved
+region in a full-size, unrotated client image. Display-wide filtering,
+arbitrary secret detection and transport are outside the trial.
 
 ### Time picker recovery on Windows
 
