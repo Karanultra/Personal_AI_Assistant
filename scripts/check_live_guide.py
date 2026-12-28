@@ -7,7 +7,6 @@ import asyncio
 from collections import deque
 import ctypes
 from ctypes import wintypes
-from getpass import getpass
 import logging
 import os
 from pathlib import Path
@@ -27,9 +26,11 @@ import win32gui
 import win32process
 from PySide6.QtCore import QRect, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QImage, QPainter
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import (
+    QApplication, QCheckBox, QDialog, QDialogButtonBox, QLabel, QLineEdit, QVBoxLayout, QWidget,
+)
 
-from providers.gemini_live import GeminiTrial
+from providers.gemini_live import GeminiTrial, key_hint
 from providers.live_transport import (
     Blocked, Grant, LIMIT, LiveTransport, PANEL, RECIPIENT, SIZE, Sample, report,
 )
@@ -390,16 +391,53 @@ class Panel(QWidget):
 def prepare(vault):
     if not sys.stdin.isatty() or sys.stdin is not sys.__stdin__:
         raise Blocked("Use an interactive Windows console")
-    print("Only use a dedicated Gemini API project showing Free Tier with billing disabled.")
-    print("The key does not prove the tier. If unsure, press Enter to cancel.")
-    print("Only the public panel and fixed instructions go to Google. No microphone or desktop input.")
-    print("Unpaid data may be reviewed by Google. Cap: 30 tasks or 5 minutes. No retries.")
-    if input("Type FREE to confirm the project has no linked billing: ") != "FREE":
-        raise Blocked("Free tier not confirmed")
-    key = getpass("Gemini API key (hidden, local session only): ")
-    if not key.isascii() or not 20 <= len(key) <= 256 or not key.isprintable() or " " in key:
-        raise Blocked("Invalid key format")
-    return vault.store("gemini-rtc", key.encode("ascii"))
+    print("Use the separate Gemini test key window. Do not paste a key into this console.", flush=True)
+    prompt = QDialog()
+    prompt.setWindowTitle("Gemini test key")
+    prompt.setMinimumWidth(510)
+    layout = QVBoxLayout(prompt)
+    layout.setContentsMargins(24, 20, 24, 20)
+    layout.setSpacing(14)
+    layout.addWidget(QLabel("Gemini Live 1   /   Public panel only   /   Microphone off"))
+    info = QLabel("Google may review free-tier content. Up to 30 tasks or five minutes. "
+                  "Nothing connects until you approve sharing in the next window.")
+    info.setWordWrap(True)
+    layout.addWidget(info)
+    field = QLineEdit()
+    field.setEchoMode(QLineEdit.EchoMode.Password)
+    field.setPlaceholderText("Paste the Gemini API key here")
+    field.setAccessibleName("Gemini API key")
+    field.setClearButtonEnabled(True)
+    layout.addWidget(field)
+    hint = QLabel()
+    hint.setWordWrap(True)
+    layout.addWidget(hint)
+    confirm = QCheckBox("I verified Free tier with no billing linked for this key.")
+    layout.addWidget(confirm)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+    proceed = buttons.addButton("Continue to local preview", QDialogButtonBox.ButtonRole.AcceptRole)
+    layout.addWidget(buttons)
+
+    def check():
+        warning = key_hint(field.text())
+        hint.setText(warning or "Key received. Access has not been tested.")
+        proceed.setEnabled(not warning and confirm.isChecked())
+
+    field.textChanged.connect(lambda: confirm.setChecked(False))
+    field.textChanged.connect(check)
+    confirm.toggled.connect(check)
+    buttons.accepted.connect(prompt.accept)
+    buttons.rejected.connect(prompt.reject)
+    check()
+    field.setFocus()
+    try:
+        if (prompt.exec() != QDialog.DialogCode.Accepted or not confirm.isChecked()
+                or key_hint(field.text())):
+            raise Blocked("Cancelled before capture or authentication")
+        return vault.store("gemini-rtc", field.text().strip().encode("ascii"))
+    finally:
+        field.clear()
+        prompt.deleteLater()
 
 
 def main():
@@ -408,6 +446,7 @@ def main():
     args = parser.parse_args()
     logging.disable(logging.CRITICAL)
     app = QApplication([sys.argv[0]])
+    app.setQuitOnLastWindowClosed(False)
     screen = app.primaryScreen()
     scale = screen.devicePixelRatio()
     if len(app.screens()) != 1 or tuple(round(n * scale) for n in (

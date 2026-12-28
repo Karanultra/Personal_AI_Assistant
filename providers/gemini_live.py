@@ -19,6 +19,18 @@ _TASK = (
 )
 
 
+def key_hint(value: str) -> str:
+    """Local paste guidance only. Never echo a credential or infer access."""
+    key = value.strip()
+    if not key:
+        return "Paste the test key with Ctrl+V. You should see dots."
+    if not key.isascii() or not key.isprintable() or " " in key or "..." in key:
+        return "Use Copy API key in AI Studio. Paste just the full key."
+    if not 20 <= len(key) <= 4096:
+        return "Use Copy API key to get the full key from AI Studio."
+    return ""
+
+
 def turn_input() -> str:
     # No title, user text, UIA result, challenge, local timestamps or hints.
     return json.dumps({"event_type": "input", "content": [{"type": "text", "text": _TASK}]})

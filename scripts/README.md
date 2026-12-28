@@ -313,7 +313,9 @@ in a local, interactive PowerShell session with transcription disabled.
 & .\.venv\Scripts\python.exe -B .\scripts\check_live_guide.py --live
 ```
 
-1. Confirm the free tier and enter the key only at the hidden prompt.
+1. In the separate **Gemini test key** dialog, paste the full key in the masked
+   field, confirm the project tier and choose **Continue to local preview**.
+   Never paste a key in the console. Cancel if the field stays empty.
    The trial uses a temporary current-user DPAPI vault. Normal exit removes
    the protected record. Revoke the dedicated key in AI Studio after use.
 2. Choose the same public window again. Review the local preview before clicking

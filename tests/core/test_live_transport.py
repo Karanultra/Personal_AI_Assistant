@@ -7,7 +7,7 @@ from time import perf_counter_ns
 import pytest
 
 from perception.privacy import Disclosure
-from providers.gemini_live import decode_event, session_config, turn_input
+from providers.gemini_live import decode_event, key_hint, session_config, turn_input
 from providers.live_transport import (
     Blocked, Grant, LiveTransport, RECIPIENT, Turn, p95, report,
 )
@@ -29,6 +29,21 @@ def test_fixed_public_prompt_and_no_implicit_authority(tmp_path):
     profile = ProviderSettings("gemini-rtc").resolve(SecretVault(tmp_path))
     assert not profile.credential_available and not profile.cloud_enabled
     assert not Disclosure.export_allowed()
+
+
+@pytest.mark.parametrize("value", ["", "  ", "short", "a" * 4097, "x" * 22 + "...",
+                                  "multiple words pasted here", "x" * 25 + "\x00",
+                                  "x" * 20 + "\u2026", "x" * 20 + "\ny"])
+def test_paste_warning_never_echoes_input(value):
+    warning = key_hint(value)
+    assert warning
+    if value.strip():
+        assert value.strip() not in warning
+
+
+def test_paste_validation_trims_only_outer_whitespace():
+    for length in (20, 40, 4096):
+        assert key_hint("  " + "x" * length + "\r\n") == ""
 
 
 def forbidden(*args):
