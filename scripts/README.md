@@ -350,9 +350,10 @@ invoke other functions, inspect the screen or control the desktop. There is
 one numbered user request per turn. The round number carries no information
 about the displayed words. A later request cannot satisfy the earlier one.
 
-The client removes the timer from the advertised tools before sending its
-result and restores it between requests. It ignores a repeat delivery of
-the same pending call without extending the deadline. A distinct second
+The client removes the timer and switches to a fixed reading instruction
+before sending its result. The instruction is independent of the screen.
+It restores the timer between requests. A repeat delivery of the same
+call ID during the same turn gets no second result. A distinct second
 call or a call with arguments stops the trial. If the model goes idle without
 calling the timer and no words were generated or shown, the trial records
 that start separately. Only timed mode permits up to six such replacements.

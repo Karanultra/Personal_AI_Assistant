@@ -103,9 +103,9 @@ class Turn:
         if not isinstance(key, str) or not re.fullmatch(r"[!-~]{1,256}", key):
             raise Blocked("Invalid timer call identifier")
         if self.timer_started:
-            if key == self.timer_id and not self.timer_returned and not self.end:
-                # Identical pending operation. Never restart the deadline or
-                # enqueue an extra response on a repeated delivery.
+            if key == self.timer_id and not self.end:
+                # Ignore redelivery during this turn even if the one permitted
+                # result is already on the wire. Never execute or reply twice.
                 return False
             raise Blocked("Second timer call after result" if self.timer_returned
                           else "Second distinct timer call while pending")
@@ -119,9 +119,8 @@ class Turn:
         if (self.end or not self.timer_id or self.timer_returned
                 or now - self.timer_started < TIMER_NS):
             return None
-        key, self.timer_id = self.timer_id, ""
         self.timer_returned = now
-        return key
+        return self.timer_id
 
     def timer_overlap(self) -> bool:
         return (self.start <= self.timer_started < self.changed <= self.delivered
@@ -149,6 +148,7 @@ class Turn:
                 raise Blocked("Model went idle while the timer was pending")
             if not self.delivered or self.delivered >= self.timer_returned:
                 raise Blocked("No changed frame handed off during the timer")
+        self.timer_id = ""
         self.end = now
 
     def assisted_change_due(self, now: int) -> bool:
@@ -423,7 +423,7 @@ class LiveTransport:
         t = self._turn
         return (t is not None and not t.changed and not self.grant.revoked.is_set()
                 and (not self.timer or t.timer_started < now < t.timer_started + TIMER_NS
-                     and bool(t.timer_id))
+                     and bool(t.timer_id) and not t.timer_returned)
                 and (not assisted or t.assisted_change_due(now)))
 
     def can_change(self, *, assisted=False):

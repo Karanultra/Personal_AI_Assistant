@@ -19,7 +19,13 @@ _TASK = (
     "Check the live video again between numbers. Read the latest two words together "
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
-_TIMED_TASK = "Call wait_interval now, once. Read the new pair from the video."
+_TIMED_TASK = "Call wait_interval once. After elapsed, read the panel aloud."
+_OBSERVE = "Observe only the public video panel. Respond in English."
+_READ_ONLY = (
+    _OBSERVE + " No more tools in this round. After elapsed, immediately read "
+    "the latest video frame. Say only the two words top to bottom, quickly. "
+    "If unreadable say unknown. Never repeat an earlier pair or ask to wait."
+)
 
 
 def key_hint(value: str) -> str:
@@ -44,7 +50,7 @@ def turn_input(*, timer=False, start_number=1) -> str:
 
 def session_config(*, timer=False) -> dict:
     config = {"model": RECIPIENT, "store": False,
-              "system_instruction": "Observe only the public video panel. Respond in English.",
+              "system_instruction": _OBSERVE,
               "generation_config": {"thinking_level": "minimal" if timer else "low",
                                     "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
     if timer:
@@ -54,8 +60,8 @@ def session_config(*, timer=False) -> dict:
         config["system_instruction"] += (
             " Every numbered round begins with exactly one immediate silent "
             "wait_interval call, even when the panel is blank. Watch the live "
-            "video during the wait. As soon as both new words appear, say them "
-            "once, quickly, top to bottom. No introduction, commentary or repeats. "
+            "video during the wait. After elapsed say the latest pair once, "
+            "quickly, top to bottom. No introduction, commentary or repeats. "
             "Never guess or reuse older words. Stay silent between rounds."
         )
         config["tools"] = [{
@@ -68,8 +74,10 @@ def session_config(*, timer=False) -> dict:
 
 def timer_tools(*, available: bool) -> str:
     """Restrict the advertised tools independently of the local one-call guard."""
-    tools = session_config(timer=True)["tools"] if available else []
-    return json.dumps({"event_type": "interaction.update", "tools": tools})
+    config = session_config(timer=True)
+    return json.dumps({"event_type": "interaction.update",
+                       "system_instruction": config["system_instruction"] if available else _READ_ONLY,
+                       "tools": config["tools"] if available else []})
 
 
 def timer_result(call_id: str) -> str:

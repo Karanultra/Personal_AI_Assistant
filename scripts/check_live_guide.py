@@ -414,7 +414,7 @@ class Panel(QWidget):
             if live.timer:
                 print(f"Starts: {live.starts}. Idle without timer or words: {live.empty_starts}. "
                       f"Changes including interrupted turns: {live.challenge_count()}.")
-                print(f"Duplicate pending timer deliveries ignored: {live.repeated_deliveries}.")
+                print(f"Duplicate same-turn timer deliveries ignored: {live.repeated_deliveries}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
             passed, summary = report(live.turns, timer=live.timer)
             print(summary)

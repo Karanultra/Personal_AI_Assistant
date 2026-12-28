@@ -109,16 +109,24 @@ def test_fixed_deadline_has_no_dependency_on_words_or_media():
     assert turn.take_elapsed(TIMER_NS + 3) is None
     assert turn.timer_phase() == "awaiting finalized speech"
     assert not turn.timer_overlap()
+    assert not turn.start_timer(call, TIMER_NS + 4)
+    assert turn.take_elapsed(TIMER_NS + 5) is None
     with pytest.raises(Blocked, match="Second timer call after result"):
-        turn.start_timer(call, TIMER_NS + 4)
+        turn.start_timer(dict(call, call_id="b"), TIMER_NS + 6)
 
 
 def test_tool_updates_carry_no_user_input_or_additional_authority():
     for available in (True, False):
-        assert json.loads(timer_tools(available=available)) == {
-            "event_type": "interaction.update",
-            "tools": session_config(timer=True)["tools"] if available else [],
-        }
+        update = json.loads(timer_tools(available=available))
+        assert set(update) == {"event_type", "system_instruction", "tools"}
+        assert update["event_type"] == "interaction.update"
+        config = session_config(timer=True)
+        assert update["tools"] == (config["tools"] if available else [])
+        if available:
+            assert update["system_instruction"] == config["system_instruction"]
+        else:
+            assert "No more tools" in update["system_instruction"]
+            assert TIMER_NAME not in update["system_instruction"]
 
 
 def test_repeated_delivery_cannot_restart_or_extend_a_timer():
