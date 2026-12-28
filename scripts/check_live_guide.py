@@ -394,6 +394,8 @@ class Panel(QWidget):
                 print(self.trial.answer_stage)
             print(f"Event channels opened: {self.trial.channels_opened}. "
                   f"Events received: {self.trial.event_count}. Attachment reported: {live.connected}.")
+            print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
+                  f"Non-interim fragments: {live.final_deltas}.")
             passed, summary = report(live.turns)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "

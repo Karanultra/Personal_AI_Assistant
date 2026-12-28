@@ -13,9 +13,9 @@ from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIP
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _ROUTE = "gemini-rtc"
 _TASK = (
-    "Read the two words on the video panel. Then count slowly from one to eight, "
-    "one number per second. While still counting, immediately say any new pair "
-    "of words you see, in order, then continue counting. Never guess."
+    "Watch the video. Count slowly from one to three, one number per second. "
+    "Check the live video again between numbers. Read the latest two words together "
+    "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 
 
@@ -239,7 +239,9 @@ class GeminiTrial:
 
         @pc.on("connectionstatechange")
         def state():
-            if pc.connectionState in {"closed", "failed", "disconnected"}:
+            if (pc.connectionState in {"closed", "failed", "disconnected"}
+                    and not live.grant.revoked.is_set() and not self.finished):
+                self.failure = self.failure or f"WebRTC peer {pc.connectionState}"
                 failed.set()
 
         channels = []
@@ -281,6 +283,8 @@ class GeminiTrial:
             @channel.on("close")
             def closed():
                 if current() is None:
+                    if not self.terminal and not live.grant.revoked.is_set():
+                        self.failure = self.failure or "All event channels closed"
                     failed.set()
 
             channel.on("message", lambda raw: message(channel, raw))

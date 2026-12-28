@@ -121,6 +121,16 @@ def test_percentile_is_upper_nearest_rank():
     assert p95([3000, 20]) == 3000
 
 
+def test_prior_or_pre_handoff_words_do_not_count_as_an_update():
+    turn = Turn(perf_counter_ns(), words="visible value")
+    turn.changed = turn.start + 1
+    turn.delivered = turn.changed + 1
+    turn.observe("visible value, previous value", turn.delivered + 1,
+                 previous="previous value", eligible="previous value")
+    assert turn.replies == 1 and turn.previous_seen
+    assert not turn.identified
+
+
 def test_assisted_change_requires_pending_interval_and_recent_paint():
     # Arithmetic boundaries only. No capture or provider evidence is generated.
     start = perf_counter_ns()

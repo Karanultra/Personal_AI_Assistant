@@ -52,6 +52,8 @@ class Turn:
     delivered: int = 0
     identified: int = 0
     end: int = 0
+    replies: int = 0
+    previous_seen: bool = False
     paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
 
     def assisted_change_due(self, now: int) -> bool:
@@ -60,11 +62,20 @@ class Turn:
                 and bool(self.paints) and self.start <= self.paints[-1][0]
                 <= self.paints[-1][1] <= now <= self.paints[-1][0] + MAX_AGE)
 
-    def observe(self, text: str, now: int) -> None:
-        if (not self.delivered or self.end or self.identified
+    def observe(self, text: str, now: int, *, previous: str = "", eligible: str | None = None) -> None:
+        if self.end or not text.strip():
+            return
+        self.replies += 1
+        if previous:
+            all_words = " ".join(re.findall(r"[a-z]+", text.lower()))
+            if f" {previous} " in f" {all_words} ":
+                self.previous_seen = True
+        if (not self.delivered or self.identified
                 or not self.start < self.changed <= self.delivered < now):
             return
-        words = " ".join(re.findall(r"[a-z]+", text.lower()))
+        # Only the suffix received after handoff is eligible for a current match.
+        suffix = text if eligible is None else eligible
+        words = " ".join(re.findall(r"[a-z]+", suffix.lower()))
         if self.words and f" {self.words} " in f" {words} ":
             self.identified = now
 
@@ -101,6 +112,8 @@ def report(turns: list[Turn]) -> tuple[bool, str]:
         f"Pending for at least 2s: {overlap}/{LIMIT}. "
         f"Changes: {sum(bool(t.changed) for t in turns)}. "
         f"Video handoffs after change: {sum(bool(t.delivered) for t in turns)}.\n"
+        f"Turns with finalized model speech: {sum(bool(t.replies) for t in turns)}/{len(turns)}. "
+        f"Prior pair mentioned: {sum(t.previous_seen for t in turns)}.\n"
         f"G01: min {rate:.1f} FPS, paint p95 {ms(age)}, largest source/paint gap {ms(gap)}.\n"
         f"G02: {len(delays)}/{LIMIT} recognized before idle, update p95 {ms(delay)}.\n"
         "Per-frame provider acknowledgement unavailable."
@@ -128,7 +141,8 @@ class LiveTransport:
         self.handoffs = self.replaced = 0
         self.connected = False
         self.requested = False
-        self._text: dict[str, tuple[int, str]] = {}
+        self._text: dict[str, tuple[str, str]] = {}
+        self.model_starts = self.final_deltas = self.status_updates = 0
 
     def open(self):
         with self._lock:
@@ -244,6 +258,7 @@ class LiveTransport:
             if kind == "interaction.connected":
                 self.connected = True
             elif kind == "interaction.status_update":
+                self.status_updates += 1
                 status = event.get("status")
                 if status == "in_progress":
                     if self.requested and self._turn is None:
@@ -264,19 +279,24 @@ class LiveTransport:
                 if kind.endswith(".start") and event.get("source") == "model":
                     if len(self._text) >= 8 or key in self._text:
                         raise Blocked("Unexpected transcript count")
-                    self._text[key] = (self._revision, "")
+                    self.model_starts += 1
+                    self._text[key] = ("", "")
                 elif key in self._text:
-                    revision, text = self._text[key]
+                    text, eligible = self._text[key]
                     if kind.endswith(".stop"):
                         del self._text[key]
-                        if revision == self._revision and event.get("transcription_type") != "interim":
-                            self._turn.observe(text, now)
+                        if event.get("transcription_type") != "interim":
+                            prior = self.turns[-1].words if self.turns else ""
+                            self._turn.observe(text, now, previous=prior, eligible=eligible)
                     elif kind.endswith(".delta") and event.get("transcription_type") != "interim":
                         value = event.get("text")
                         if not isinstance(value, str) or len(text) + len(value) > 4096:
                             raise Blocked("Invalid transcript length")
-                        if self._turn.delivered and event.get("source", "model") == "model":
-                            self._text[key] = (self._revision, text + value if revision == self._revision else value)
+                        if event.get("source", "model") == "model":
+                            self.final_deltas += 1
+                            if self._turn.delivered:
+                                eligible += value
+                            self._text[key] = (text + value, eligible)
             elif kind in {"output.interrupted", "interaction.requires_reconnection", "function_call",
                           "interaction.failed", "interaction.cancelled", "interaction.completed", "error"}:
                 raise Blocked(f"Provider ended the trial ({kind})")
