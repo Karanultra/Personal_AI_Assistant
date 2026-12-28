@@ -345,9 +345,13 @@ For the **fixed timer** experiment, run the following from the same folder.
 The same masked prompt, picker and Share approval apply. Each task asks
 Gemini to call one argument-free timer and then read the latest pair. The panel
 changes while the task and timer are pending. The timer reports only
-`elapsed` after 1.25 seconds regardless of the video or the words. It cannot
+`elapsed` after 1.65 seconds regardless of the video or the words. It cannot
 invoke other functions, inspect the screen or control the desktop. There is
 one user request per turn. A later request cannot satisfy the earlier one.
+Timed mode uses minimal thinking and resets the panel to READY between
+requests. It waits for that neutral frame to reach the video track before
+asking again. Each new panel requests a video keyframe. Handoff measures
+local delivery to the encoder and does not confirm remote decoding.
 All 30 changed frames must reach video handoff during their own timers.
 Report this separately from the original uninterrupted counting test. A
 successful timed run would establish awareness during a task with a timer,

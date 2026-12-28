@@ -18,9 +18,9 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = (
-    "Call wait_interval once now, silently. After it returns, read the two words "
-    "in the latest video frame, top to bottom. Say just those two words immediately. "
-    "Do not use earlier frames or guess."
+    "Call wait_interval once now, silently. When it returns, look again at the live "
+    "video. Say just the two current words from top to bottom immediately. "
+    "Ignore READY and all earlier images. Never guess."
 )
 
 
@@ -45,7 +45,7 @@ def turn_input(*, timer=False) -> str:
 def session_config(*, timer=False) -> dict:
     config = {"model": RECIPIENT, "store": False,
               "system_instruction": "Observe only the public video panel. Respond in English.",
-              "generation_config": {"thinking_level": "low",
+              "generation_config": {"thinking_level": "minimal" if timer else "low",
                                     "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
     if timer:
         config["system_instruction"] += (
@@ -218,6 +218,7 @@ class GeminiTrial:
         from aiortc.mediastreams import MediaStreamError
         from aiortc.contrib.media import MediaBlackhole
         from av import VideoFrame
+        from av.video.frame import PictureType
 
         live = self.live
         live.check()
@@ -228,6 +229,8 @@ class GeminiTrial:
         origin = perf_counter_ns()
 
         class PanelTrack(VideoStreamTrack):
+            last_revision = -1
+
             async def recv(self):
                 try:
                     await asyncio.sleep(1 / 18)
@@ -240,9 +243,15 @@ class GeminiTrial:
                             continue
                         frame = VideoFrame(*PANEL, format="bgra")
                         frame.planes[0].update(sample.pixels)
+                        if live.timer and sample.revision != self.last_revision:
+                            # Request an independently decodable frame on each
+                            # transition. This does not prove remote receipt.
+                            frame = frame.reformat(format="yuv420p")
+                            frame.pict_type = PictureType.I
                         frame.pts = (sample.source_ns - origin) * 90000 // 1_000_000_000
                         frame.time_base = Fraction(1, 90000)
                         if live.handoff(sample):
+                            self.last_revision = sample.revision
                             return frame
                 except Blocked:
                     failed.set()
@@ -282,7 +291,7 @@ class GeminiTrial:
                         return
                 live.receive_events(event)
             except Blocked as error:
-                self.failure = str(error)
+                self.failure = self.failure or str(error)
                 live.stop()
                 failed.set()
 
@@ -344,16 +353,32 @@ class GeminiTrial:
                 await asyncio.sleep(.45)
             while len(live.turns) < LIMIT:
                 live.check()
+                if live.timer and live.turns:
+                    self.status("Waiting for neutral panel")
+                    async with asyncio.timeout(2):
+                        while not live.ready_handed_off():
+                            await asyncio.sleep(.02)
+                        await asyncio.sleep(.9)
                 live.begin(channel_open=current() is not None)
-                self.status(f"Turn {len(live.turns)+1}/{LIMIT} - waiting for model")
+                label = f"Turn {len(live.turns)+1}/{LIMIT}"
+                self.status(f"{label} - waiting for model")
                 send(turn_input(timer=live.timer))
-                async with asyncio.timeout(14):
-                    while live.requested:
-                        if live.timer:
-                            call_id = live.take_elapsed()
-                            if call_id is not None:
-                                send(timer_result(call_id))
-                        await asyncio.sleep(.02)
+                try:
+                    async with asyncio.timeout(14):
+                        while live.requested:
+                            if live.timer:
+                                call_id = live.take_elapsed()
+                                if call_id is not None:
+                                    send(timer_result(call_id))
+                            await asyncio.sleep(.02)
+                except TimeoutError:
+                    self.status(f"{label} - {live.timeout_phase()}")
+                    raise
+                if live.timer:
+                    turn = live.turns[-1]
+                    self.status(f"{label} - handoff to timer result "
+                                f"{(turn.timer_returned-turn.delivered)/1e6:.0f} ms, "
+                                f"current {bool(turn.identified)}, prior {turn.previous_seen}")
                 await stats()
                 await asyncio.sleep(.15)
             self.terminal = True

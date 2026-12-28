@@ -37,6 +37,8 @@ def test_fixed_public_prompt_and_no_implicit_authority(tmp_path):
 def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
     config = session_config(timer=True)
     assert config["model"] == RECIPIENT and config["store"] is False
+    assert config["generation_config"]["thinking_level"] == "minimal"
+    assert session_config()["generation_config"]["thinking_level"] == "low"
     tool, = config["tools"]
     assert tool["name"] == TIMER_NAME and tool["type"] == "function"
     assert tool["parameters"] == {"type": "object", "properties": {}}
@@ -49,11 +51,14 @@ def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
 
 def test_fixed_deadline_has_no_dependency_on_words_or_media():
     turn = Turn(1)
+    assert turn.timer_phase() == "awaiting timer call"
     call = {"name": TIMER_NAME, "arguments": {}, "call_id": "a"}
     turn.start_timer(call, 2)
+    assert turn.timer_phase() == "timer running"
     assert turn.take_elapsed(TIMER_NS + 1) is None
     assert turn.take_elapsed(TIMER_NS + 2) == "a"
     assert turn.take_elapsed(TIMER_NS + 3) is None
+    assert turn.timer_phase() == "awaiting finalized speech"
     assert not turn.timer_overlap()
     with pytest.raises(Blocked):
         turn.start_timer(call, TIMER_NS + 4)
@@ -147,7 +152,8 @@ def test_stop_before_open_is_terminal():
     live.stop()
     live.stop()
     assert grant.revoked.is_set()
-    for operation in (live.open, live.take, live.begin, live.take_elapsed):
+    for operation in (live.open, live.take, live.begin, live.take_elapsed,
+                      live.reset_panel, live.ready_handed_off):
         with pytest.raises(Blocked):
             operation()
     assert not live.handoffs and not live.turns

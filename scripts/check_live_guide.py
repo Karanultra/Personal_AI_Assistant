@@ -78,10 +78,10 @@ def network(trial, vault, handle):
     try:
         asyncio.run(trial.run(vault, handle))
     except Blocked as exc:
-        trial.failure = str(exc)
+        trial.failure = trial.failure or str(exc)
     except Exception as exc:
         # Network exceptions may contain SDP, header values and provider text.
-        trial.failure = f"{trial.stage} failed ({type(exc).__name__})"
+        trial.failure = trial.failure or f"{trial.stage} failed ({type(exc).__name__})"
     finally:
         trial.live.stop()
         comtypes.CoUninitialize()
@@ -244,6 +244,11 @@ class Panel(QWidget):
 
     def change_words(self):
         live = self.trial.live
+        if live.timer:
+            reset = live.reset_panel()
+            if reset is not None:
+                self.set_panel("ready", reset)
+                return
         if not live.can_change(assisted=self.assisted):
             return
         pair = " ".join(secrets.SystemRandom().sample(WORDS, 2))
@@ -251,10 +256,13 @@ class Panel(QWidget):
             return
         revision = live.change(pair, assisted=self.assisted)
         if revision != self.revision:
-            self.word, self.revision = pair, revision
-            self.drawings.clear()
-            self.mirror = self.pending_paint = None
-            self.update()
+            self.set_panel(pair, revision)
+
+    def set_panel(self, text, revision):
+        self.word, self.revision = text, revision
+        self.drawings.clear()
+        self.mirror = self.pending_paint = None
+        self.update()
 
     def keyPressEvent(self, event):
         if event.key() == Qt.Key.Key_Escape:

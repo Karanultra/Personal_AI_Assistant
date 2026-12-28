@@ -20,7 +20,7 @@ LIMIT = 30
 MAX_AGE = SECOND // 4
 CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
-TIMER_NS = 1_250_000_000
+TIMER_NS = 1_650_000_000
 
 
 class Blocked(RuntimeError):
@@ -113,6 +113,13 @@ class Turn:
                 < self.timer_returned < self.end
                 and self.timer_returned - self.timer_started >= TIMER_NS)
 
+    def timer_phase(self) -> str:
+        if not self.timer_started:
+            return "awaiting timer call"
+        if not self.timer_returned:
+            return "timer running"
+        return "awaiting idle" if self.replies else "awaiting finalized speech"
+
     def assisted_change_due(self, now: int) -> bool:
         """Wait for motion during this pending turn and a recent local preview."""
         return (not self.changed and not self.end and now - self.start >= CHANGE_DELAY
@@ -199,6 +206,7 @@ class LiveTransport:
         self._opened = 0
         self._latest: Sample | None = None
         self._number = self._source = self._revision = 0
+        self._handoff_revision = -1
         self._turn: Turn | None = None
         self.turns: list[Turn] = []
         self.handoffs = self.replaced = 0
@@ -280,6 +288,7 @@ class LiveTransport:
             if sample.revision != self._revision or now - sample.source_ns > MAX_AGE:
                 return False
             self.handoffs += 1
+            self._handoff_revision = sample.revision
             t = self._turn
             if t and t.changed and not t.delivered and t.revision == sample.revision:
                 t.delivered = now
@@ -296,7 +305,36 @@ class LiveTransport:
             self._check(perf_counter_ns())
             if channel_open is not True or self.requested or self._turn or len(self.turns) >= LIMIT:
                 raise Blocked("No available model turn")
+            if self.timer and not self._ready_handed_off():
+                raise Blocked("Missing neutral panel before request")
             self.requested = True
+
+    def reset_panel(self) -> int | None:
+        """Remove the previous answer between timed requests, never mid-turn."""
+        with self._lock:
+            self._check(perf_counter_ns())
+            if (self.timer and not self.requested and self._turn is None
+                    and 0 < len(self.turns) < LIMIT and self.turns[-1].changed
+                    and self._revision == self.turns[-1].revision):
+                self._revision += 1
+                self._latest = None
+                return self._revision
+            return None
+
+    def _ready_handed_off(self):
+        return (self._handoff_revision == self._revision
+                and (not self.turns or self._revision > self.turns[-1].revision))
+
+    def ready_handed_off(self):
+        with self._lock:
+            self._check(perf_counter_ns())
+            return self._ready_handed_off()
+
+    def timeout_phase(self) -> str:
+        with self._lock:
+            if self._turn is None:
+                return "awaiting in_progress"
+            return self._turn.timer_phase() if self.timer else "awaiting idle"
 
     def take_elapsed(self) -> str | None:
         with self._lock:
@@ -358,6 +396,8 @@ class LiveTransport:
                     if self._turn:
                         if self.timer and not self._turn.timer_returned:
                             raise Blocked("Model went idle before completing the timer")
+                        if self.timer and not self._turn.delivered:
+                            raise Blocked("No changed frame handed off before idle")
                         self._turn.end = now
                         self.turns.append(self._turn)
                         self._turn, self.requested = None, False
