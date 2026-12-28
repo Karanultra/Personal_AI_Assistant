@@ -8,7 +8,7 @@ import json
 import re
 from time import perf_counter_ns
 
-from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIPIENT
+from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIPIENT, TIMER_NAME
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _ROUTE = "gemini-rtc"
@@ -16,6 +16,10 @@ _TASK = (
     "Watch the video. Count slowly from one to three, one number per second. "
     "Check the live video again between numbers. Read the latest two words together "
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
+)
+_TIMED_TASK = (
+    "Call wait_interval once now. Read the new words in the live video, "
+    "top to bottom. Say only those two words immediately, or unknown if unavailable."
 )
 
 
@@ -31,16 +35,44 @@ def key_hint(value: str) -> str:
     return ""
 
 
-def turn_input() -> str:
+def turn_input(*, timer=False) -> str:
     # No title, user text, UIA result, challenge, local timestamps or hints.
-    return json.dumps({"event_type": "input", "content": [{"type": "text", "text": _TASK}]})
+    prompt = _TIMED_TASK if timer else _TASK
+    return json.dumps({"event_type": "input", "content": [{"type": "text", "text": prompt}]})
 
 
-def session_config() -> dict:
-    return {"model": RECIPIENT, "store": False,
-            "system_instruction": "Observe only the public video panel. Respond in English.",
-            "generation_config": {"thinking_level": "low",
-                                  "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
+def session_config(*, timer=False) -> dict:
+    config = {"model": RECIPIENT, "store": False,
+              "system_instruction": "Observe only the public video panel. Respond in English.",
+              "generation_config": {"thinking_level": "minimal" if timer else "low",
+                                    "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
+    if timer:
+        # Test this SDK option only on the dedicated live track. Do not retry
+        # without it or fall back to separate image uploads on rejection.
+        config["generation_config"]["proactivity_config"] = {"proactive_video": True}
+        config["system_instruction"] += (
+            " Each explicit user request has one silent wait. Watch for new words "
+            "during that wait. Never reuse an earlier pair. Stay silent between "
+            "requests. Answer as soon as both words appear, even during the wait. "
+            "Never repeat the wait or narrate."
+        )
+        config["tools"] = [{
+            "type": "function", "name": TIMER_NAME,
+            "description": "Single use per request. Returns elapsed. No access to video.",
+            "parameters": {"type": "object", "properties": {}},
+        }]
+    return config
+
+
+def timer_tools(*, available: bool) -> str:
+    """Restrict the advertised tools independently of the local one-call guard."""
+    tools = session_config(timer=True)["tools"] if available else []
+    return json.dumps({"event_type": "interaction.update", "tools": tools})
+
+
+def timer_result(call_id: str) -> str:
+    return json.dumps({"event_type": "function_result", "name": TIMER_NAME,
+                       "call_id": call_id, "is_error": False, "result": {"status": "elapsed"}})
 
 
 def decode_event(payload):
@@ -156,7 +188,7 @@ async def _negotiate(http, pc, live, vault, handle, status):
 
     from aiortc import RTCSessionDescription
     await pc.setLocalDescription(await pc.createOffer())
-    info = await post("Create interaction", "", session_config())
+    info = await post("Create interaction", "", session_config(timer=live.timer))
     identifier = info.get("id")
     if type(identifier) is not str or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,512}", identifier):
         raise Blocked("Invalid interaction identifier")
@@ -173,7 +205,7 @@ async def _negotiate(http, pc, live, vault, handle, status):
 
 
 class GeminiTrial:
-    """Run once on a dedicated asyncio worker. No retry, tools or audio input."""
+    """One trial. No retry, general function dispatch or audio input."""
 
     def __init__(self, live: LiveTransport):
         self.live = live
@@ -196,6 +228,7 @@ class GeminiTrial:
         from aiortc.mediastreams import MediaStreamError
         from aiortc.contrib.media import MediaBlackhole
         from av import VideoFrame
+        from av.video.frame import PictureType
 
         live = self.live
         live.check()
@@ -206,6 +239,8 @@ class GeminiTrial:
         origin = perf_counter_ns()
 
         class PanelTrack(VideoStreamTrack):
+            last_revision = -1
+
             async def recv(self):
                 try:
                     await asyncio.sleep(1 / 18)
@@ -218,9 +253,15 @@ class GeminiTrial:
                             continue
                         frame = VideoFrame(*PANEL, format="bgra")
                         frame.planes[0].update(sample.pixels)
+                        if live.timer and sample.revision != self.last_revision:
+                            # Request an independently decodable frame on each
+                            # transition. This does not prove remote receipt.
+                            frame = frame.reformat(format="yuv420p")
+                            frame.pict_type = PictureType.I
                         frame.pts = (sample.source_ns - origin) * 90000 // 1_000_000_000
                         frame.time_base = Fraction(1, 90000)
                         if live.handoff(sample):
+                            self.last_revision = sample.revision
                             return frame
                 except Blocked:
                     failed.set()
@@ -260,7 +301,8 @@ class GeminiTrial:
                         return
                 live.receive_events(event)
             except Blocked as error:
-                self.failure = str(error)
+                self.failure = self.failure or str(error)
+                live.stop()
                 failed.set()
 
         def current():
@@ -300,6 +342,10 @@ class GeminiTrial:
                 raise Blocked("WebRTC event channel unavailable")
             channel.send(payload)
 
+        async def wait_for_panel():
+            while not live.ready_for_request():
+                await asyncio.sleep(.02)
+
         async def session():
             async with asyncio.timeout(14):
                 async with aiohttp.ClientSession(
@@ -321,12 +367,37 @@ class GeminiTrial:
                 await asyncio.sleep(.45)
             while len(live.turns) < LIMIT:
                 live.check()
+                if live.timer:
+                    self.status("Waiting for neutral panel and idle")
+                    async with asyncio.timeout(8):
+                        await wait_for_panel()
+                        if live.turns:
+                            send(timer_tools(available=True))
+                            await asyncio.sleep(.65)
+                            await wait_for_panel()
                 live.begin(channel_open=current() is not None)
-                self.status(f"Turn {len(live.turns)+1}/{LIMIT} - waiting for model")
-                send(turn_input())
-                async with asyncio.timeout(14):
-                    while live.requested:
-                        await asyncio.sleep(.04)
+                label = f"Turn {len(live.turns)+1}/{LIMIT}"
+                self.status(f"{label} - waiting for model")
+                send(turn_input(timer=live.timer))
+                try:
+                    async with asyncio.timeout(14):
+                        while live.requested:
+                            if live.timer:
+                                call_id = live.take_elapsed()
+                                if call_id is not None:
+                                    send(timer_tools(available=False))
+                                    send(timer_result(call_id))
+                            await asyncio.sleep(.02)
+                except TimeoutError:
+                    self.status(f"{label} - {live.timeout_phase()}")
+                    raise
+                if live.timer:
+                    turn = live.turns[-1]
+                    self.status(f"{label} - handoff to timer result "
+                                f"{(turn.timer_returned-turn.delivered)/1e6:.0f} ms, "
+                                f"current {bool(turn.identified)}, prior {turn.previous_seen}"
+                                + (f", finalized {(turn.identified-turn.changed)/1e6:.0f} ms"
+                                   if turn.identified else ""))
                 await stats()
                 await asyncio.sleep(.15)
             self.terminal = True
