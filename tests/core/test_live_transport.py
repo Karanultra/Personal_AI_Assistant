@@ -52,6 +52,15 @@ def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
         "is_error": False, "result": {"status": "elapsed"}}
 
 
+def test_required_selection_cannot_expand_the_single_tool_or_change_default():
+    with pytest.raises(Blocked, match="needs the fixed timer"):
+        session_config(require_timer=True)
+    forced = session_config(timer=True, require_timer=True)
+    assert forced["generation_config"].pop("tool_choice") == "any"
+    assert forced == session_config(timer=True)
+    assert "tool_choice" not in session_config()["generation_config"]
+
+
 def test_fixed_deadline_has_no_dependency_on_words_or_media():
     turn = Turn(1)
     assert turn.timer_phase() == "awaiting timer call"

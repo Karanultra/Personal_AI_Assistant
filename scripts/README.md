@@ -366,6 +366,12 @@ Report this separately from the original uninterrupted counting test. A
 successful timed run would establish awareness during a task with a timer,
 leaving uninterrupted mid-speech recognition unverified.
 
+For a separate comparison only, append `--require-timer` to the timed
+command. This requests mandatory function selection with the same single
+timer. WebRTC support is unverified. The client still checks every call
+and requires real timer overlap. Rejection ends the experiment without
+retry. Report the two settings separately.
+
 The [WebRTC trial](https://aistudio.google.com/docs/live-api/live-interactions#webrtc)
 uses a native video track and a fixed text instruction. No microphone is opened.
 Received audio is discarded. WebRTC involves sending connection metadata to
