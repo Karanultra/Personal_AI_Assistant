@@ -19,12 +19,11 @@ _TASK = (
     "Check the live video again between numbers. Read the latest two words together "
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
-_TIMED_TASK = "Call wait_interval once. After elapsed, read the panel aloud."
+_TIMED_TASK = "Call wait_interval once now. After elapsed, read only the two current words."
 _OBSERVE = "Observe only the public video panel. Respond in English."
 _READ_ONLY = (
-    _OBSERVE + " No more tools in this round. After elapsed, immediately read "
-    "the latest video frame. Say only the two words top to bottom, quickly. "
-    "If unreadable say unknown. Never repeat an earlier pair or ask to wait."
+    _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "
+    "the latest two words quickly, top to bottom. Never reuse an earlier pair."
 )
 
 
@@ -297,9 +296,10 @@ class GeminiTrial:
 
         channels = []
         active = None
+        restore_tool = False
 
         def message(channel, raw):
-            nonlocal active
+            nonlocal active, restore_tool
             try:
                 event = decode_event(raw)
                 self.event_count += 1
@@ -309,7 +309,11 @@ class GeminiTrial:
                     completed.set()
                     if self.terminal:
                         return
-                live.receive_events(event)
+                if live.receive_events(event):
+                    # Withdraw immediately, allowing the full fixed interval for
+                    # the configuration to propagate before returning elapsed.
+                    send(timer_tools(available=False))
+                    restore_tool = True
             except Blocked as error:
                 self.failure = self.failure or str(error)
                 live.stop()
@@ -357,6 +361,7 @@ class GeminiTrial:
                 await asyncio.sleep(.02)
 
         async def session():
+            nonlocal restore_tool
             async with asyncio.timeout(14):
                 async with aiohttp.ClientSession(
                         timeout=aiohttp.ClientTimeout(total=5), trust_env=False,
@@ -375,7 +380,6 @@ class GeminiTrial:
                 # The open channel permits a request. Only an actual provider
                 # status update may start a measured interval.
                 await asyncio.sleep(.45)
-            restore_tool = False
             while len(live.turns) < LIMIT:
                 live.check()
                 if live.timer:
@@ -398,8 +402,6 @@ class GeminiTrial:
                             if live.timer:
                                 call_id = live.take_elapsed()
                                 if call_id is not None:
-                                    send(timer_tools(available=False))
-                                    restore_tool = True
                                     send(timer_result(call_id))
                             await asyncio.sleep(.02)
                 except TimeoutError:

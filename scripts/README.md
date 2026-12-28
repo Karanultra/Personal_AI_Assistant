@@ -350,8 +350,10 @@ invoke other functions, inspect the screen or control the desktop. There is
 one numbered user request per turn. The round number carries no information
 about the displayed words. A later request cannot satisfy the earlier one.
 
-The client removes the timer and switches to a fixed reading instruction
-before sending its result. The instruction is independent of the screen.
+On accepting the first timer call, the client immediately requests removal
+of the timer and switches to a fixed reading instruction. It does not wait
+for the timer deadline to send that update. The instruction is independent
+of the screen.
 It restores the timer between requests. A repeat delivery of the same
 call ID during the same turn gets no second result. A distinct second
 call or a call with arguments stops the trial. If the model goes idle without

@@ -443,8 +443,8 @@ class LiveTransport:
             t.words, t.changed, t.revision = words, now, self._revision
             return self._revision
 
-    def receive_events(self, event: dict):
-        """Only a final model transcript from the same pending turn is evidence."""
+    def receive_events(self, event: dict) -> bool:
+        """Return True only when the single allowed timer starts."""
         with self._lock:
             now = perf_counter_ns()
             self._check(now)
@@ -452,7 +452,7 @@ class LiveTransport:
             if self.timer and not self.requested and kind in {
                     "output.transcript.start", "output.transcript.delta", "output.transcript.stop"}:
                 self.between.activity(now)
-                return
+                return False
             if kind == "interaction.connected":
                 self.connected = True
             elif kind == "function_call":
@@ -460,10 +460,11 @@ class LiveTransport:
                     raise Blocked("Unexpected function call")
                 if not self._turn.start_timer(event, now):
                     self.repeated_deliveries += 1
-                    return
+                    return False
                 if self._turn.timer_id in self._calls:
                     raise Blocked("Repeated timer identifier")
                 self._calls.add(self._turn.timer_id)
+                return True
             elif kind == "interaction.status_update":
                 self.status_updates += 1
                 status = event.get("status")
@@ -473,16 +474,16 @@ class LiveTransport:
                         # a measured turn. Discard its transcript and wait for
                         # its own idle boundary before sending the next input.
                         self.between.activity(now, busy=True)
-                        return
+                        return False
                     if self.requested and self._turn is None:
                         self._turn = Turn(now)
                 elif status == "requires_action" and self.timer and self._turn:
                     # Only an actual, validated function_call can start the timer.
-                    return
+                    return False
                 elif status == "idle":
                     if self.timer and not self.requested:
                         self.between.activity(now, busy=False)
-                        return
+                        return False
                     if self._turn:
                         if self.timer and self._turn.empty_start():
                             self.empty_starts += 1
@@ -520,3 +521,4 @@ class LiveTransport:
             elif kind in {"output.interrupted", "interaction.requires_reconnection",
                           "interaction.failed", "interaction.cancelled", "interaction.completed", "error"}:
                 raise Blocked(f"Provider ended the trial ({kind})")
+            return False
