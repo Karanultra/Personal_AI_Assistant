@@ -437,7 +437,7 @@ class GeminiTrial:
         try:
             while not task.done():
                 if failed.is_set():
-                    raise Blocked(self.failure or "Media or data channel closed")
+                    raise Blocked(self.failure or live.stop_reason or "Media or data channel closed")
                 live.check()
                 await asyncio.wait({task}, timeout=.04)
             await task

@@ -265,6 +265,15 @@ def test_stop_before_open_is_terminal():
     assert not live.handoffs and not live.turns
 
 
+def test_closed_grant_reports_the_initial_stop_without_access():
+    live = LiveTransport(Grant(None, 1, RECIPIENT, True, True, Event()),
+                         foreground=forbidden, match=forbidden)
+    for check in (live.check, live.take, live.ready_for_request):
+        with pytest.raises(Blocked, match="Trial has not started"):
+            check()
+    assert live.grant.revoked.is_set()
+
+
 @pytest.mark.parametrize("data", [
     b"", b"\xff", "[]", "null", "{}", '{"event_type":3}', b"x" * 65537,
 ])

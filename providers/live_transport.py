@@ -258,6 +258,7 @@ class LiveTransport:
 
     def __init__(self, grant: Grant, *, foreground, match, timer=False):
         self.grant = grant
+        self.stop_reason = ""
         self.foreground = foreground
         self.match = match
         self._lock = Lock()
@@ -300,11 +301,21 @@ class LiveTransport:
 
     def _check(self, now):
         g = self.grant
-        if (not self._opened or g.revoked.is_set() or now - self._opened > 300 * SECOND
-                or not self.foreground(g.owner)
-                or now - (self._source or self._opened) > SECOND):
-            g.revoked.set()
-            raise Blocked("Stopped, focus lost, session expired or no fresh public frame")
+        if not self._opened:
+            reason = "Trial has not started"
+        elif g.revoked.is_set():
+            reason = "Trial consent revoked"
+        elif now - self._opened >= 300 * SECOND:
+            reason = "Five-minute trial limit reached"
+        elif not self.foreground(g.owner):
+            reason = "Public panel lost focus"
+        elif now - (self._source or self._opened) > SECOND:
+            reason = "No fresh verified public frame for one second"
+        else:
+            return
+        self.stop_reason = self.stop_reason or reason
+        g.revoked.set()
+        raise Blocked(self.stop_reason)
 
     def check(self):
         with self._lock:
