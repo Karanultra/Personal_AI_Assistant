@@ -436,8 +436,9 @@ def prepare(vault, *, assisted, timed):
     info.setWordWrap(True)
     layout.addWidget(info)
     if timed:
-        notice = QLabel("Each request includes a fixed timer. It accepts no arguments and "
-                        "reports only elapsed. Gemini must read the words from the video.")
+        notice = QLabel("Gemini may respond to the live panel while a fixed timer runs. "
+                        "It accepts no arguments and reports only elapsed. Only the "
+                        "video carries the words.")
         notice.setWordWrap(True)
         layout.addWidget(notice)
     if assisted:

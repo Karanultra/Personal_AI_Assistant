@@ -38,6 +38,7 @@ def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
     config = session_config(timer=True)
     assert config["model"] == RECIPIENT and config["store"] is False
     assert config["generation_config"]["thinking_level"] == "minimal"
+    assert config["generation_config"]["proactivity_config"] == {"proactive_video": True}
     assert session_config()["generation_config"]["thinking_level"] == "low"
     tool, = config["tools"]
     assert tool["name"] == TIMER_NAME and tool["type"] == "function"
@@ -60,7 +61,7 @@ def test_fixed_deadline_has_no_dependency_on_words_or_media():
     assert turn.take_elapsed(TIMER_NS + 3) is None
     assert turn.timer_phase() == "awaiting finalized speech"
     assert not turn.timer_overlap()
-    with pytest.raises(Blocked):
+    with pytest.raises(Blocked, match="Second timer call in one turn"):
         turn.start_timer(call, TIMER_NS + 4)
 
 

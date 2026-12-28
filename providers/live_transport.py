@@ -93,10 +93,16 @@ class Turn:
 
     def start_timer(self, event: dict, now: int) -> None:
         key = event.get("call_id")
-        if (self.timer_started or self.end or self.changed or now < self.start
-                or event.get("name") != TIMER_NAME or event.get("arguments") not in (None, {})
-                or not isinstance(key, str) or not re.fullmatch(r"[!-~]{1,256}", key)):
-            raise Blocked("Unexpected timer call")
+        if event.get("name") != TIMER_NAME:
+            raise Blocked("Function other than the timer requested")
+        if event.get("arguments") not in (None, {}):
+            raise Blocked("Timer arguments rejected")
+        if not isinstance(key, str) or not re.fullmatch(r"[!-~]{1,256}", key):
+            raise Blocked("Invalid timer call identifier")
+        if self.timer_started:
+            raise Blocked("Second timer call in one turn")
+        if self.end or self.changed or now < self.start:
+            raise Blocked("Timer call outside the permitted interval")
         self.timer_id, self.timer_started = key, now
 
     def take_elapsed(self, now: int) -> str | None:
@@ -387,6 +393,8 @@ class LiveTransport:
                 self.status_updates += 1
                 status = event.get("status")
                 if status == "in_progress":
+                    if self.timer and not self.requested:
+                        raise Blocked("Unsolicited model turn outside request")
                     if self.requested and self._turn is None:
                         self._turn = Turn(now)
                 elif status == "requires_action" and self.timer and self._turn:

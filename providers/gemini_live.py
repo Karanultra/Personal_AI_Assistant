@@ -18,8 +18,8 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = (
-    "Call wait_interval once now, silently. When it returns, look again at the live "
-    "video. Say just the two current words from top to bottom immediately. "
+    "Call wait_interval once now, silently. Watch the live panel during the wait. "
+    "Read the two new words top to bottom as soon as visible, even during the wait. "
     "Ignore READY and all earlier images. Never guess."
 )
 
@@ -48,9 +48,14 @@ def session_config(*, timer=False) -> dict:
               "generation_config": {"thinking_level": "minimal" if timer else "low",
                                     "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
     if timer:
+        # Test this SDK option only on the dedicated live track. Do not retry
+        # without it or fall back to separate image uploads on rejection.
+        config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
-            " On every request, first call wait_interval exactly once. No preamble or "
-            "narration. Then report only the latest pair from the live video."
+            " Stay silent on READY. On every user request, first call wait_interval "
+            "exactly once. While it runs, watch for the two new words. Report the "
+            "new pair immediately as soon as you see it. Never call the timer again "
+            "for the same request. No narration."
         )
         config["tools"] = [{
             "type": "function", "name": TIMER_NAME,

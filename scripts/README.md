@@ -343,12 +343,14 @@ For the **fixed timer** experiment, run the following from the same folder.
 ```
 
 The same masked prompt, picker and Share approval apply. Each task asks
-Gemini to call one argument-free timer and then read the latest pair. The panel
+Gemini to call one argument-free timer and watch for the latest pair. The panel
 changes while the task and timer are pending. The timer reports only
 `elapsed` after 1.65 seconds regardless of the video or the words. It cannot
 invoke other functions, inspect the screen or control the desktop. There is
 one user request per turn. A later request cannot satisfy the earlier one.
-Timed mode uses minimal thinking and resets the panel to READY between
+Timed mode requests proactive video on the same WebRTC track. Provider
+support is experimental. A rejected setting ends the trial with no fallback.
+It uses minimal thinking and resets the panel to READY between
 requests. It waits for that neutral frame to reach the video track before
 asking again. Each new panel requests a video keyframe. Handoff measures
 local delivery to the encoder and does not confirm remote decoding.
