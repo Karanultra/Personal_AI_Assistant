@@ -103,10 +103,11 @@ def label(painter, rect, text, px, color="#f0f6ff", bold=False):
 
 
 class Panel(QWidget):
-    def __init__(self, vault=None, handle=None, *, assisted=False, timed=False):
+    def __init__(self, vault=None, handle=None, *, assisted=False, timed=False, structured=False):
         super().__init__()
         self.assisted = assisted
         self.timed = timed
+        self.structured = structured
         self.last_stage = ""
         self.setWindowTitle(TITLE)
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
@@ -237,7 +238,8 @@ class Panel(QWidget):
                 self.finish("")
             else:
                 grant = Grant(self.owner, self.generation, RECIPIENT, True, True, Event())
-                live = LiveTransport(grant, foreground=foreground, match=self.match, timer=self.timed)
+                live = LiveTransport(grant, foreground=foreground, match=self.match,
+                                     timer=self.timed, structured=self.structured)
                 live.open()
                 self.trial = GeminiTrial(live)
                 self.worker = Thread(target=network, args=(self.trial, self.vault, self.handle),
@@ -416,7 +418,7 @@ class Panel(QWidget):
                       f"Changes including interrupted turns: {live.challenge_count()}.")
                 print(f"Duplicate same-turn timer deliveries ignored: {live.repeated_deliveries}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
-            passed, summary = report(live.turns, timer=live.timer)
+            passed, summary = report(live.turns, timer=live.timer, structured=live.structured)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "
                   f"Outbound video packets observed: {self.trial.packets}.")
@@ -431,7 +433,7 @@ class Panel(QWidget):
         return 1
 
 
-def prepare(vault, *, assisted, timed):
+def prepare(vault, *, assisted, timed, structured):
     if not assisted and (not sys.stdin.isatty() or sys.stdin is not sys.__stdin__):
         raise Blocked("Use an interactive Windows console")
     print("Use the separate Gemini test key window. Do not paste a key into this console.", flush=True)
@@ -453,6 +455,12 @@ def prepare(vault, *, assisted, timed):
                         "video carries the words.")
         notice.setWordWrap(True)
         layout.addWidget(notice)
+    if structured:
+        report_notice = QLabel("Gemini reports two words to a read-only local checker. "
+                               "It has no desktop access. Google receives only a fixed "
+                               "acknowledgment, never the score or the correct words.")
+        report_notice.setWordWrap(True)
+        layout.addWidget(report_notice)
     if assisted:
         note = QLabel("Assisted trial. After you click Share, this panel changes its own words "
                       "during each pending task. Keep the window in front. Esc stops sharing.")
@@ -501,8 +509,12 @@ def main():
     parser.add_argument("--auto-change", action="store_true",
                         help="after Share, change only the public panel during each pending turn")
     parser.add_argument("--timer", action="store_true",
-                        help="allow only a fixed interval callback during the assisted trial")
+                        help="allow one fixed timer per assisted request")
+    parser.add_argument("--report-pair", action="store_true",
+                        help="score a direct two-word reply instead of speech in timed mode")
     args = parser.parse_args()
+    if args.report_pair and not args.timer:
+        parser.error("--report-pair requires --timer")
     if args.timer and not args.auto_change:
         parser.error("--timer requires --live and --auto-change")
     if args.auto_change and not args.live:
@@ -517,8 +529,9 @@ def main():
         raise Blocked("This trial requires a single 1920 x 1080 display")
     with TemporaryDirectory(prefix="panel-") as directory:
         vault = SecretVault(Path(directory) / "vault")
-        handle = prepare(vault, assisted=args.auto_change, timed=args.timer) if args.live else None
-        panel = Panel(vault, handle, assisted=args.auto_change, timed=args.timer)
+        modes = dict(assisted=args.auto_change, timed=args.timer, structured=args.report_pair)
+        handle = prepare(vault, **modes) if args.live else None
+        panel = Panel(vault, handle, **modes)
         print("Click Choose public window. Select only the Public word panel in the Windows picker.")
         print("Keep your pointer below the white panel. Esc or Stop ends the trial.", flush=True)
         panel.show()

@@ -8,13 +8,13 @@ import pytest
 
 from perception.privacy import Disclosure
 from providers.gemini_live import (
-    answer_error, candidate_foundations, decode_event, key_hint, session_config, timer_result,
+    answer_error, candidate_foundations, decode_event, key_hint, report_ack, session_config, timer_result,
     timer_tools, turn_input,
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
-    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, TIMER_NAME, TIMER_NS,
-    Transcript, Turn, check_start_budget, p95, report,
+    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, REPORT_NAME, TIMER_NAME, TIMER_NS,
+    Transcript, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
 from storage.secrets import SecretVault
@@ -51,6 +51,51 @@ def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
     assert json.loads(timer_result("a")) == {
         "event_type": "function_result", "name": TIMER_NAME, "call_id": "a",
         "is_error": False, "result": {"status": "elapsed"}}
+
+
+def test_structured_mode_is_opt_in_and_does_not_send_an_answer():
+    for payload in (session_config, turn_input):
+        with pytest.raises(Blocked):
+            payload(structured=True)
+    first = session_config(timer=True, structured=True)
+    assert [tool["name"] for tool in first["tools"]] == [TIMER_NAME]
+    after = json.loads(timer_tools(available=False, structured=True))
+    tool, = after["tools"]
+    assert tool["name"] == REPORT_NAME and tool["type"] == "function"
+    assert tool["parameters"]["properties"] == {
+        "top": {"type": "string"}, "bottom": {"type": "string"}}
+    assert tool["parameters"]["required"] == ["top", "bottom"]
+    assert json.loads(report_ack("abc")) == {
+        "event_type": "function_result", "name": REPORT_NAME, "call_id": "abc",
+        "is_error": False, "result": {"status": "received"}}
+    assert REPORT_NAME not in timer_tools(available=False)
+
+
+@pytest.mark.parametrize("args", [
+    None, [], {}, {"top": "a"}, {"top": "a", "bottom": 1},
+    {"top": "two words", "bottom": "word"}, {"top": "A", "bottom": "x" * 25},
+    {"top": "a", "bottom": "b", "extra": "c"}, {"top": "a\n", "bottom": "b"},
+])
+def test_report_parser_rejects_non_word_arguments(args):
+    with pytest.raises(Blocked, match="Invalid two-word"):
+        reported_pair({"name": REPORT_NAME, "arguments": args})
+
+
+def test_only_one_exact_ordered_report_after_handoff_can_score():
+    event = {"name": REPORT_NAME, "call_id": "read",
+             "arguments": {"top": "Blue", "bottom": "Sky"}}
+    turn = Turn(1, words="blue sky", changed=3, delivered=4)
+    with pytest.raises(Blocked):
+        turn.accept_report(event, 5, "")
+    turn.timer_started = 2
+    turn.accept_report(event, 5, "")
+    assert turn.reported == turn.identified == 5
+    for words, at in (("sky blue", 5), ("blue sky", 4)):
+        turn = Turn(1, words=words, timer_started=2, changed=3, delivered=4)
+        turn.accept_report(event, at, "")
+        assert not turn.identified and turn.reported == at
+        with pytest.raises(Blocked):
+            turn.accept_report(dict(event, call_id="retry"), 6, "")
 
 
 def test_round_number_is_the_only_variable_in_a_timed_input():

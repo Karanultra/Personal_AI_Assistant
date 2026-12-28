@@ -22,6 +22,7 @@ MAX_TIMED_STARTS = LIMIT + MAX_EMPTY_STARTS
 MAX_AGE = SECOND // 4
 CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
+REPORT_NAME = "report_pair"
 TIMER_NS = 1_350_000_000
 QUIET_NS = 650_000_000
 
@@ -51,6 +52,24 @@ class Grant:
 def mentions(pair: str, text: str) -> bool:
     words = " ".join(re.findall(r"[a-z]+", text.lower()))
     return bool(pair) and f" {pair} " in f" {words} "
+
+
+def call_key(event: dict) -> str:
+    key = event.get("call_id")
+    if not isinstance(key, str) or not re.fullmatch(r"[!-~]{1,256}", key):
+        raise Blocked("Invalid function call identifier")
+    return key
+
+
+def reported_pair(event: dict) -> str:
+    """Parse two bounded words only. Never interpret them as instructions."""
+    args = event.get("arguments")
+    if (event.get("name") != REPORT_NAME or type(args) is not dict
+            or set(args) != {"top", "bottom"}
+            or any(type(value) is not str or not re.fullmatch(r"[A-Za-z]{1,24}", value)
+                   for value in args.values())):
+        raise Blocked("Invalid two-word report")
+    return (args["top"] + " " + args["bottom"]).lower()
 
 
 @dataclass(slots=True)
@@ -90,18 +109,17 @@ class Turn:
     previous_seen: bool = False
     first_pair: int = 0
     timer_started: int = 0
+    reported: int = 0
     timer_returned: int = 0
     timer_id: str = field(default="", repr=False)
     paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
 
     def start_timer(self, event: dict, now: int) -> bool:
-        key = event.get("call_id")
+        key = call_key(event)
         if event.get("name") != TIMER_NAME:
             raise Blocked("Function other than the timer requested")
         if event.get("arguments") not in (None, {}):
             raise Blocked("Timer arguments rejected")
-        if not isinstance(key, str) or not re.fullmatch(r"[!-~]{1,256}", key):
-            raise Blocked("Invalid timer call identifier")
         if self.timer_started:
             if key == self.timer_id and not self.end:
                 # Ignore redelivery during this turn even if the one permitted
@@ -113,6 +131,18 @@ class Turn:
             raise Blocked("Timer call outside the permitted interval")
         self.timer_id, self.timer_started = key, now
         return True
+
+    def accept_report(self, event: dict, now: int, previous: str) -> None:
+        if (self.end or self.reported or not self.timer_started
+                or now <= self.timer_started or call_key(event) == self.timer_id):
+            raise Blocked("Unexpected two-word report")
+        pair = reported_pair(event)
+        # The first valid report consumes the opportunity even when early
+        # or incorrect. Neither the raw report nor its score goes back.
+        self.reported = now
+        self.previous_seen = bool(previous and previous == pair)
+        if self.timer_started < self.changed <= self.delivered < now and pair == self.words:
+            self.identified = now
 
     def take_elapsed(self, now: int) -> str | None:
         # No dependency on frame contents, a change or model speech.
@@ -138,7 +168,7 @@ class Turn:
         """Only a request without a tool or any challenge can be separated."""
         return not (self.timer_started or self.timer_id or self.timer_returned
                     or self.revision or self.words or self.changed or self.delivered
-                    or self.identified or self.end)
+                    or self.identified or self.reported or self.end)
 
     def finish(self, now: int, *, timer: bool) -> None:
         if timer:
@@ -206,7 +236,7 @@ class BetweenRequests:
         return not self.busy and 0 < self.quiet_since <= now - QUIET_NS
 
 
-def report(turns: list[Turn], *, timer=False) -> tuple[bool, str]:
+def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, str]:
     """Never infer understanding from transport activity or an idle response."""
     delays, ages, rates, gaps = [], [], [], []
     overlap = 0
@@ -214,7 +244,8 @@ def report(turns: list[Turn], *, timer=False) -> tuple[bool, str]:
         if not turn.end or turn.end - turn.start < 2 * SECOND:
             continue
         overlap += 1
-        if (turn.start < turn.changed <= turn.delivered < turn.identified < turn.end):
+        if (turn.start < turn.changed <= turn.delivered < turn.identified < turn.end
+                and (not structured or turn.reported == turn.identified)):
             delays.append((turn.identified - turn.changed) / 1e6)
         paints = [(src, at) for src, at in turn.paints if turn.start <= src <= at <= turn.end]
         rates.append(len(paints) * SECOND / (turn.end - turn.start))
@@ -229,21 +260,26 @@ def report(turns: list[Turn], *, timer=False) -> tuple[bool, str]:
                  if t.changed <= t.delivered < t.first_pair <= t.identified < t.end])
     timed = sum(t.timer_overlap() for t in turns)
     passed = (len(turns) == overlap == LIMIT and all(t.delivered for t in turns)
-              and (not timer or timed == LIMIT)
+              and (not structured or timer) and (not timer or timed == LIMIT)
               and rate >= 15 and age is not None and age < 150 and gap <= 250
               and len(delays) >= ceil(.9 * LIMIT) and delay is not None and delay < 3000)
     def ms(t):
         return "unknown" if t is None else f"{t:.1f} ms"
     timing = f"Changed and handed off during fixed timer: {timed}/{LIMIT}.\n" if timer else ""
+    replies = (f"Turns with direct reports: {sum(bool(t.reported) for t in turns)}/{len(turns)}. "
+               if structured else
+               f"Turns with finalized model speech: {sum(bool(t.replies) for t in turns)}/{len(turns)}. ")
+    detail = ("Only the first complete structured report was scored." if structured else
+              f"First matching fragment p95 {ms(first)} (diagnostic only).")
     return passed, timing + (
         f"Pending for at least 2s: {overlap}/{LIMIT}. "
         f"Changes: {sum(bool(t.changed) for t in turns)}. "
         f"Video handoffs after change: {sum(bool(t.delivered) for t in turns)}.\n"
-        f"Turns with finalized model speech: {sum(bool(t.replies) for t in turns)}/{len(turns)}. "
+        f"{replies}"
         f"Prior pair mentioned: {sum(t.previous_seen for t in turns)}.\n"
         f"G01: min {rate:.1f} FPS, paint p95 {ms(age)}, largest source/paint gap {ms(gap)}.\n"
         f"G02: {len(delays)}/{LIMIT} recognized before idle, update p95 {ms(delay)}.\n"
-        f"First matching fragment p95 {ms(first)} (diagnostic only).\n"
+        f"{detail}\n"
         "Per-frame provider acknowledgement unavailable."
     )
 
@@ -256,7 +292,9 @@ class LiveTransport:
     Only the matching opaque panel can leave this boundary.
     """
 
-    def __init__(self, grant: Grant, *, foreground, match, timer=False):
+    def __init__(self, grant: Grant, *, foreground, match, timer=False, structured=False):
+        if structured and not timer:
+            raise Blocked("Structured replies require timed mode")
         self.grant = grant
         self.stop_reason = ""
         self.foreground = foreground
@@ -271,6 +309,7 @@ class LiveTransport:
         self.handoffs = self.replaced = 0
         self.connected = False
         self.timer = timer
+        self.structured = structured
         self.starts = 0
         self.empty_starts = 0
         self.repeated_deliveries = 0
@@ -454,8 +493,8 @@ class LiveTransport:
             t.words, t.changed, t.revision = words, now, self._revision
             return self._revision
 
-    def receive_events(self, event: dict) -> bool:
-        """Return True only when the single allowed timer starts."""
+    def receive_events(self, event: dict) -> str | None:
+        """Identify only validated, locally permitted calls."""
         with self._lock:
             now = perf_counter_ns()
             self._check(now)
@@ -463,19 +502,26 @@ class LiveTransport:
             if self.timer and not self.requested and kind in {
                     "output.transcript.start", "output.transcript.delta", "output.transcript.stop"}:
                 self.between.activity(now)
-                return False
+                return None
             if kind == "interaction.connected":
                 self.connected = True
             elif kind == "function_call":
                 if not self.timer or not self.requested or not self._turn:
                     raise Blocked("Unexpected function call")
+                if self.structured and event.get("name") == REPORT_NAME:
+                    key = call_key(event)
+                    if key in self._calls:
+                        raise Blocked("Repeated report identifier")
+                    self._turn.accept_report(event, now, self.turns[-1].words if self.turns else "")
+                    self._calls.add(key)
+                    return REPORT_NAME
                 if not self._turn.start_timer(event, now):
                     self.repeated_deliveries += 1
-                    return False
+                    return None
                 if self._turn.timer_id in self._calls:
                     raise Blocked("Repeated timer identifier")
                 self._calls.add(self._turn.timer_id)
-                return True
+                return TIMER_NAME
             elif kind == "interaction.status_update":
                 self.status_updates += 1
                 status = event.get("status")
@@ -485,16 +531,16 @@ class LiveTransport:
                         # a measured turn. Discard its transcript and wait for
                         # its own idle boundary before sending the next input.
                         self.between.activity(now, busy=True)
-                        return False
+                        return None
                     if self.requested and self._turn is None:
                         self._turn = Turn(now)
                 elif status == "requires_action" and self.timer and self._turn:
                     # Only an actual, validated function_call can start the timer.
-                    return False
+                    return None
                 elif status == "idle":
                     if self.timer and not self.requested:
                         self.between.activity(now, busy=False)
-                        return False
+                        return None
                     if self._turn:
                         if self.timer and self._turn.empty_start():
                             self.empty_starts += 1
@@ -507,7 +553,7 @@ class LiveTransport:
                 else:
                     raise Blocked("Unexpected session status")
             elif kind in {"output.transcript.start", "output.transcript.delta",
-                          "output.transcript.stop"} and self._turn:
+                          "output.transcript.stop"} and self._turn and not self.structured:
                 key = event.get("transcript_id")
                 if not isinstance(key, str) or not 0 < len(key) <= 256:
                     raise Blocked("Invalid transcript identifier")
@@ -532,4 +578,4 @@ class LiveTransport:
             elif kind in {"output.interrupted", "interaction.requires_reconnection",
                           "interaction.failed", "interaction.cancelled", "interaction.completed", "error"}:
                 raise Blocked(f"Provider ended the trial ({kind})")
-            return False
+            return None

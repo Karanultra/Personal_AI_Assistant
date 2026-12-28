@@ -378,6 +378,16 @@ Report this separately from the original uninterrupted counting test. A
 successful timed run would establish awareness during a task with a timer,
 leaving uninterrupted mid-speech recognition unverified.
 
+To test a direct reply, append `--report-pair` to the timed command. Review
+the extra consent notice before sharing. After accepting the timer the
+client advertises one report function with two word fields. The function
+cannot read the screen or control Windows. Only the first complete report
+can count. It must match the current pair exactly in visual order after
+handoff and before idle. A wrong or early answer cannot be corrected by
+speech or by another report. Google receives the same fixed acknowledgment
+for every well-formed first report, regardless of correctness. Report this
+run separately from speech. The same timing and accuracy targets apply.
+
 The timer experiment has produced correct individual responses but has
 not met the 30-change requirement. Keep live monitoring unavailable.
 Report incomplete runs separately, including the number of completed
@@ -392,8 +402,8 @@ JPEG fallback, retry, recording, local input automation or authorization to act.
 Stopping cuts local admission. In-flight traffic may arrive later.
 
 Assess only the read-only portions of [G01](../docs/MASTER_PLAN.md#g01) and
-[G02](../docs/MASTER_PLAN.md#g02). Count a correct pair only from a model
-transcript after video handoff and before the same turn goes idle. The first
+[G02](../docs/MASTER_PLAN.md#g02). In speech mode count a correct pair only
+from a model transcript after video handoff and before the same turn goes idle. The first
 matching fragment is diagnostic only. The final transcript determines timing.
 Require 30 distinct changes during at least two seconds of pending work per turn,
 at least 27 correct, p95 update below 3 seconds, at least 15 local frames/s,
