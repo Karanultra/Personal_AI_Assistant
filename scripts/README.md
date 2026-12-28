@@ -16,6 +16,7 @@
 | `check_disclosure.py` | Inspect local pixel and text filtering with two dedicated windows for [#43](https://github.com/Karanultra/Personal_AI_Assistant/issues/43). |
 | `check_contracts.py` | Review the documented proposal and result contracts offline for [#47](https://github.com/Karanultra/Personal_AI_Assistant/issues/47). |
 | `check_secret_vault.py` | Verify Windows credential storage and offline restarts with disposable data for [#51](https://github.com/Karanultra/Personal_AI_Assistant/issues/51). |
+| `check_sampled_guide.py` | Check public sample handling and refusal offline for [#44](https://github.com/Karanultra/Personal_AI_Assistant/issues/44). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -234,6 +235,39 @@ Other software running as the same user can potentially unprotect the data.
 The borrowed mutable buffer is cleared on exit. Python and Windows may hold
 other temporary copies. This check covers the dedicated offline path only.
 Provider consent, billing and credential migration remain separate.
+
+### Check sampled guidance offline on Windows
+
+Use the project environment from the repository root. No AI account, key,
+model download or elevation is needed. Leave the test windows in front.
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_sampled_guide.py
+```
+
+1. Click **1. Preview public** once. The program draws its own native buttons
+   into memory, checks the foreground window and passes only the approved
+   button through the local disclosure filter. Expect the original sample
+   time to survive and cloud guidance to be unavailable.
+2. In the new window, click **2. Decline sharing** once. The request must
+   end before reading the source, with no sample timestamp or proposal.
+3. Look for **PASS #44** after both windows close. Alt+F4 cancels.
+   Each click has a 60-second limit. Keep raw diagnostics private.
+
+The script uses a profile without a credential handle. It guards selected
+Python socket events and attempts to open vault key files. Those checks
+do not provide a system-wide network trace. There is no sender, SDK login,
+desktop input or billing in this check. The sampled mode label explicitly
+says live AI monitoring is unavailable.
+
+The separate offline parser tests use the documented
+[GenerateContent candidate format](https://aistudio.google.com/api-reference/generate-content)
+and [structured output streaming](https://aistudio.google.com/docs/structured-output#streaming).
+They require one text response, a normal `STOP`, clean stream exhaustion and
+a current request before a read-only proposal can be returned. The catalog's
+`gemini-jpeg` profile selects the sampled comparison only. No Live WebSocket
+events are sent or decoded. This check establishes neither provider compatibility
+nor model awareness during a pending decision.
 
 ### Time picker recovery on Windows
 
