@@ -405,6 +405,8 @@ class Panel(QWidget):
                   f"Events received: {self.trial.event_count}. Attachment reported: {live.connected}.")
             print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
                   f"Non-interim fragments: {live.final_deltas}.")
+            if live.timer:
+                print(f"Duplicate pending timer deliveries ignored: {live.repeated_deliveries}.")
             passed, summary = report(live.turns, timer=live.timer)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "

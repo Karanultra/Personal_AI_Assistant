@@ -18,9 +18,8 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = (
-    "Call wait_interval once now, silently. Watch the live panel during the wait. "
-    "Read the two new words top to bottom as soon as visible, even during the wait. "
-    "Ignore READY and all earlier images. Never guess."
+    "Call wait_interval once now. After elapsed, read the current live video "
+    "top to bottom. Say only the two words, or unknown if unavailable."
 )
 
 
@@ -52,17 +51,22 @@ def session_config(*, timer=False) -> dict:
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
-            " Stay silent on READY. On every user request, first call wait_interval "
-            "exactly once. While it runs, watch for the two new words. Report the "
-            "new pair immediately as soon as you see it. Never call the timer again "
-            "for the same request. No narration."
+            " Each request has exactly one silent wait. Watch for new words during "
+            "that wait. Never reuse an earlier pair. READY is not an answer. "
+            "After elapsed, speak immediately. Never repeat the wait or narrate."
         )
         config["tools"] = [{
             "type": "function", "name": TIMER_NAME,
-            "description": "Wait for a fixed interval. Returns elapsed. No access to video.",
+            "description": "Single use per request. Returns elapsed. No access to video.",
             "parameters": {"type": "object", "properties": {}},
         }]
     return config
+
+
+def timer_tools(*, available: bool) -> str:
+    """Restrict the advertised tools independently of the local one-call guard."""
+    tools = session_config(timer=True)["tools"] if available else []
+    return json.dumps({"event_type": "interaction.update", "tools": tools})
 
 
 def timer_result(call_id: str) -> str:
@@ -363,6 +367,7 @@ class GeminiTrial:
                     async with asyncio.timeout(2):
                         while not live.ready_handed_off():
                             await asyncio.sleep(.02)
+                        send(timer_tools(available=True))
                         await asyncio.sleep(.9)
                 live.begin(channel_open=current() is not None)
                 label = f"Turn {len(live.turns)+1}/{LIMIT}"
@@ -374,6 +379,7 @@ class GeminiTrial:
                             if live.timer:
                                 call_id = live.take_elapsed()
                                 if call_id is not None:
+                                    send(timer_tools(available=False))
                                     send(timer_result(call_id))
                             await asyncio.sleep(.02)
                 except TimeoutError:

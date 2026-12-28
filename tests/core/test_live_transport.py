@@ -8,7 +8,8 @@ import pytest
 
 from perception.privacy import Disclosure
 from providers.gemini_live import (
-    answer_error, candidate_foundations, decode_event, key_hint, session_config, timer_result, turn_input,
+    answer_error, candidate_foundations, decode_event, key_hint, session_config, timer_result,
+    timer_tools, turn_input,
 )
 from providers.live_transport import (
     Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, TIMER_NAME, TIMER_NS,
@@ -61,8 +62,29 @@ def test_fixed_deadline_has_no_dependency_on_words_or_media():
     assert turn.take_elapsed(TIMER_NS + 3) is None
     assert turn.timer_phase() == "awaiting finalized speech"
     assert not turn.timer_overlap()
-    with pytest.raises(Blocked, match="Second timer call in one turn"):
+    with pytest.raises(Blocked, match="Second timer call after result"):
         turn.start_timer(call, TIMER_NS + 4)
+
+
+def test_tool_updates_carry_no_user_input_or_additional_authority():
+    for available in (True, False):
+        assert json.loads(timer_tools(available=available)) == {
+            "event_type": "interaction.update",
+            "tools": session_config(timer=True)["tools"] if available else [],
+        }
+
+
+def test_repeated_delivery_cannot_restart_or_extend_a_timer():
+    turn = Turn(1)
+    call = {"name": TIMER_NAME, "arguments": {}, "call_id": "a"}
+    assert turn.start_timer(call, 2)
+    assert not turn.start_timer(call, TIMER_NS)
+    with pytest.raises(Blocked, match="distinct timer call"):
+        turn.start_timer(dict(call, call_id="b"), TIMER_NS)
+    with pytest.raises(Blocked, match="arguments rejected"):
+        turn.start_timer(dict(call, arguments={"new": True}), TIMER_NS)
+    assert turn.take_elapsed(TIMER_NS + 2) == "a"
+    assert turn.take_elapsed(TIMER_NS + 3) is None
 
 
 @pytest.mark.parametrize("bad", [{"name": "another"}, {"arguments": {"duration": 3}},

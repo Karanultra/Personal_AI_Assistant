@@ -91,7 +91,7 @@ class Turn:
     timer_id: str = field(default="", repr=False)
     paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
 
-    def start_timer(self, event: dict, now: int) -> None:
+    def start_timer(self, event: dict, now: int) -> bool:
         key = event.get("call_id")
         if event.get("name") != TIMER_NAME:
             raise Blocked("Function other than the timer requested")
@@ -100,10 +100,16 @@ class Turn:
         if not isinstance(key, str) or not re.fullmatch(r"[!-~]{1,256}", key):
             raise Blocked("Invalid timer call identifier")
         if self.timer_started:
-            raise Blocked("Second timer call in one turn")
+            if key == self.timer_id and not self.timer_returned and not self.end:
+                # Identical pending operation. Never restart the deadline or
+                # enqueue an extra response on a repeated delivery.
+                return False
+            raise Blocked("Second timer call after result" if self.timer_returned
+                          else "Second distinct timer call while pending")
         if self.end or self.changed or now < self.start:
             raise Blocked("Timer call outside the permitted interval")
         self.timer_id, self.timer_started = key, now
+        return True
 
     def take_elapsed(self, now: int) -> str | None:
         # No dependency on frame contents, a change or model speech.
@@ -218,6 +224,7 @@ class LiveTransport:
         self.handoffs = self.replaced = 0
         self.connected = False
         self.timer = timer
+        self.repeated_deliveries = 0
         self._calls: set[str] = set()
         self.requested = False
         self._text: dict[str, Transcript] = {}
@@ -385,7 +392,9 @@ class LiveTransport:
             elif kind == "function_call":
                 if not self.timer or not self.requested or not self._turn:
                     raise Blocked("Unexpected function call")
-                self._turn.start_timer(event, now)
+                if not self._turn.start_timer(event, now):
+                    self.repeated_deliveries += 1
+                    return
                 if self._turn.timer_id in self._calls:
                     raise Blocked("Repeated timer identifier")
                 self._calls.add(self._turn.timer_id)

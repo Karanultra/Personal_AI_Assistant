@@ -348,6 +348,10 @@ changes while the task and timer are pending. The timer reports only
 `elapsed` after 1.65 seconds regardless of the video or the words. It cannot
 invoke other functions, inspect the screen or control the desktop. There is
 one user request per turn. A later request cannot satisfy the earlier one.
+The client removes the timer from the advertised tools before sending its
+result and restores it between requests. It ignores a repeat delivery of
+the same pending call without extending the deadline. A distinct second
+call or a call with arguments stops the trial.
 Timed mode requests proactive video on the same WebRTC track. Provider
 support is experimental. A rejected setting ends the trial with no fallback.
 It uses minimal thinking and resets the panel to READY between
