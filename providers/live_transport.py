@@ -20,7 +20,7 @@ LIMIT = 30
 MAX_AGE = SECOND // 4
 CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
-TIMER_NS = 1_650_000_000
+TIMER_NS = 1_350_000_000
 
 
 class Blocked(RuntimeError):
@@ -225,6 +225,8 @@ class LiveTransport:
         self.connected = False
         self.timer = timer
         self.repeated_deliveries = 0
+        self.outside_turns = 0
+        self._outside_busy = False
         self._calls: set[str] = set()
         self.requested = False
         self._text: dict[str, Transcript] = {}
@@ -316,7 +318,8 @@ class LiveTransport:
     def begin(self, *, channel_open=False):
         with self._lock:
             self._check(perf_counter_ns())
-            if channel_open is not True or self.requested or self._turn or len(self.turns) >= LIMIT:
+            if (channel_open is not True or self.requested or self._outside_busy
+                    or self._turn or len(self.turns) >= LIMIT):
                 raise Blocked("No available model turn")
             if self.timer and not self._ready_handed_off():
                 raise Blocked("Missing neutral panel before request")
@@ -341,7 +344,7 @@ class LiveTransport:
     def ready_handed_off(self):
         with self._lock:
             self._check(perf_counter_ns())
-            return self._ready_handed_off()
+            return not self._outside_busy and self._ready_handed_off()
 
     def timeout_phase(self) -> str:
         with self._lock:
@@ -403,13 +406,22 @@ class LiveTransport:
                 status = event.get("status")
                 if status == "in_progress":
                     if self.timer and not self.requested:
-                        raise Blocked("Unsolicited model turn outside request")
+                        # A proactive reply or a configuration update is not
+                        # a measured turn. Discard its transcript and wait for
+                        # its own idle boundary before sending the next input.
+                        if not self._outside_busy:
+                            self.outside_turns += 1
+                        self._outside_busy = True
+                        return
                     if self.requested and self._turn is None:
                         self._turn = Turn(now)
                 elif status == "requires_action" and self.timer and self._turn:
                     # Only an actual, validated function_call can start the timer.
                     return
                 elif status == "idle":
+                    if self._outside_busy:
+                        self._outside_busy = False
+                        return
                     if self._turn:
                         if self.timer and not self._turn.timer_returned:
                             raise Blocked("Model went idle before completing the timer")

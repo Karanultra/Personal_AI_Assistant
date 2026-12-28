@@ -407,6 +407,7 @@ class Panel(QWidget):
                   f"Non-interim fragments: {live.final_deltas}.")
             if live.timer:
                 print(f"Duplicate pending timer deliveries ignored: {live.repeated_deliveries}.")
+                print(f"Unrequested intervals excluded: {live.outside_turns}.")
             passed, summary = report(live.turns, timer=live.timer)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "

@@ -51,8 +51,8 @@ def session_config(*, timer=False) -> dict:
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
-            " Each request has exactly one silent wait. Watch for new words during "
-            "that wait. Never reuse an earlier pair. READY is not an answer. "
+            " Each explicit user request has one silent wait. Watch for new words "
+            "during that wait. Never reuse an earlier pair. Ignore READY. "
             "After elapsed, speak immediately. Never repeat the wait or narrate."
         )
         config["tools"] = [{
@@ -341,6 +341,10 @@ class GeminiTrial:
                 raise Blocked("WebRTC event channel unavailable")
             channel.send(payload)
 
+        async def wait_for_panel():
+            while not live.ready_handed_off():
+                await asyncio.sleep(.02)
+
         async def session():
             async with asyncio.timeout(14):
                 async with aiohttp.ClientSession(
@@ -362,13 +366,15 @@ class GeminiTrial:
                 await asyncio.sleep(.45)
             while len(live.turns) < LIMIT:
                 live.check()
-                if live.timer and live.turns:
-                    self.status("Waiting for neutral panel")
-                    async with asyncio.timeout(2):
-                        while not live.ready_handed_off():
-                            await asyncio.sleep(.02)
-                        send(timer_tools(available=True))
-                        await asyncio.sleep(.9)
+                if live.timer:
+                    self.status("Waiting for neutral panel and idle")
+                    async with asyncio.timeout(8):
+                        if live.turns:
+                            await asyncio.sleep(.65)
+                            await wait_for_panel()
+                            send(timer_tools(available=True))
+                            await asyncio.sleep(.4)
+                        await wait_for_panel()
                 live.begin(channel_open=current() is not None)
                 label = f"Turn {len(live.turns)+1}/{LIMIT}"
                 self.status(f"{label} - waiting for model")
