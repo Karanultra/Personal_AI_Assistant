@@ -180,6 +180,7 @@ class GeminiTrial:
         self.answer_stage = ""
         self.stage = "Local only"
         self.packets = 0
+        self.channels_opened = self.event_count = 0
         self.terminal = False
         self.failure = ""
         self.finished = False
@@ -241,14 +242,16 @@ class GeminiTrial:
             if pc.connectionState in {"closed", "failed", "disconnected"}:
                 failed.set()
 
-        @events.on("close")
-        def closed():
-            failed.set()
+        channels = []
+        active = None
 
-        @events.on("message")
-        def message(raw):
+        def message(channel, raw):
+            nonlocal active
             try:
                 event = decode_event(raw)
+                self.event_count += 1
+                if event["event_type"] == "interaction.connected":
+                    active = channel
                 if event["event_type"] == "interaction.completed":
                     completed.set()
                     if self.terminal:
@@ -258,6 +261,41 @@ class GeminiTrial:
                 self.failure = str(error)
                 failed.set()
 
+        def current():
+            if active is not None and active.readyState == "open":
+                return active
+            return next((c for c in reversed(channels) if c.readyState == "open"), None)
+
+        @pc.on("datachannel")
+        def attach(channel):
+            if channel.label not in ("", "events") or len(channels) >= 2:
+                self.failure = "Unexpected WebRTC channel"
+                failed.set()
+                return
+            channels.append(channel)
+
+            @channel.on("open")
+            def opened():
+                self.channels_opened += 1
+
+            @channel.on("close")
+            def closed():
+                if current() is None:
+                    failed.set()
+
+            channel.on("message", lambda raw: message(channel, raw))
+            if channel.readyState == "open":
+                opened()
+
+        attach(events)
+
+        def send(payload):
+            live.check()
+            channel = current()
+            if channel is None:
+                raise Blocked("WebRTC event channel unavailable")
+            channel.send(payload)
+
         async def session():
             async with asyncio.timeout(14):
                 async with aiohttp.ClientSession(
@@ -265,17 +303,23 @@ class GeminiTrial:
                         cookie_jar=aiohttp.DummyCookieJar()) as http:
                     await _negotiate(http, pc, live, vault, handle, self.status)
                 await sink.start()
-                self.status("Waiting for native video")
-                while not live.connected or events.readyState != "open" or not live.handoffs:
-                    await asyncio.sleep(.04)
-                while not self.packets:
+                while True:
                     await stats()
+                    if current() is None:
+                        self.status("Waiting for event channel")
+                    elif not live.handoffs or not self.packets:
+                        self.status("Waiting for native video")
+                    else:
+                        break
                     await asyncio.sleep(.04)
+                # The open channel permits a request. Only an actual provider
+                # status update may start a measured interval.
+                await asyncio.sleep(.45)
             while len(live.turns) < LIMIT:
                 live.check()
-                live.begin()
+                live.begin(channel_open=current() is not None)
                 self.status(f"Turn {len(live.turns)+1}/{LIMIT} - waiting for model")
-                events.send(turn_input())
+                send(turn_input())
                 async with asyncio.timeout(14):
                     while live.requested:
                         await asyncio.sleep(.04)
@@ -284,7 +328,7 @@ class GeminiTrial:
             self.terminal = True
             video.stop()
             self.status("Ending session")
-            events.send(json.dumps({"event_type": "interaction.complete"}))
+            send(json.dumps({"event_type": "interaction.complete"}))
             async with asyncio.timeout(3):
                 await completed.wait()
             self.finished = True
@@ -305,13 +349,17 @@ class GeminiTrial:
         finally:
             live.stop()
             video.stop()
-            if not self.finished and events.readyState == "open":
+            channel = current()
+            if not self.finished and channel is not None:
                 try:
-                    events.send(json.dumps({"event_type": "interaction.cancel"}))
+                    channel.send(json.dumps({"event_type": "interaction.cancel"}))
                 except Exception:
                     self.failure = self.failure or "Remote cancellation unconfirmed"
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
             async with asyncio.timeout(3):
-                await sink.stop()
-                await pc.close()
+                try:
+                    await stats()
+                finally:
+                    await sink.stop()
+                    await pc.close()

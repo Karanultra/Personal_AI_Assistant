@@ -209,10 +209,10 @@ class LiveTransport:
             if t and sample.source_ns >= t.start and len(t.paints) < 2000:
                 t.paints.append((sample.source_ns, perf_counter_ns()))
 
-    def begin(self):
+    def begin(self, *, channel_open=False):
         with self._lock:
             self._check(perf_counter_ns())
-            if not self.connected or self.requested or self._turn or len(self.turns) >= LIMIT:
+            if channel_open is not True or self.requested or self._turn or len(self.turns) >= LIMIT:
                 raise Blocked("No available model turn")
             self.requested = True
 

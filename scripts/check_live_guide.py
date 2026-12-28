@@ -392,6 +392,8 @@ class Panel(QWidget):
             print("Panel changes:", "assisted" if self.assisted else "manual")
             if self.trial.answer_stage:
                 print(self.trial.answer_stage)
+            print(f"Event channels opened: {self.trial.channels_opened}. "
+                  f"Events received: {self.trial.event_count}. Attachment reported: {live.connected}.")
             passed, summary = report(live.turns)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "
