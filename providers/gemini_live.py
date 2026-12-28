@@ -55,6 +55,42 @@ def decode_event(payload):
     return event
 
 
+def video_peer(video):
+    """One bundled transport. Receive audio only, send approved video only."""
+    from aiortc import RTCBundlePolicy, RTCConfiguration, RTCPeerConnection
+
+    pc = RTCPeerConnection(RTCConfiguration(iceServers=[], bundlePolicy=RTCBundlePolicy.MAX_BUNDLE))
+    pc.addTransceiver("audio", direction="recvonly")
+    pc.addTransceiver(video, direction="sendonly")
+    return pc, pc.createDataChannel("events", ordered=True)
+
+
+def answer_error(error: ValueError) -> str:
+    """Restrict diagnostics to known names. An exception can contain private SDP."""
+    message = str(error)
+    for name in ("ICE username fragment or password is missing", "RTCP mux is not enabled",
+                 "Media sections in answer do not match offer", "Duplicate MID in description",
+                 "MID in description is too long",
+                 "DTLS setup attribute must be 'active' or 'passive' for an answer"):
+        if message == name:
+            return name
+    for attr in ("candidate attribute", "connection address", "extmap attribute",
+                 "fingerprint attribute", "fmtp attribute", "max-message-size attribute",
+                 "media description", "payload type", "port", "rtpmap attribute",
+                 "setup attribute", "SSRC", "version"):
+        if message.startswith(f"Invalid {attr}:"):
+            return f"Invalid {attr}"
+    # Return library line numbers only, never file paths, values or remote text.
+    tb = error.__traceback__
+    location = ""
+    while tb:
+        module = tb.tb_frame.f_globals.get("__name__")
+        if module in {"aiortc.sdp", "aiortc.rtcpeerconnection", "aioice.ice"}:
+            location = f" at {module} line {tb.tb_lineno}"
+        tb = tb.tb_next
+    return "ValueError" + location
+
+
 async def _negotiate(http, pc, live, vault, handle, status):
     async def post(stage, path, body):
         live.check()
@@ -72,7 +108,10 @@ async def _negotiate(http, pc, live, vault, handle, status):
                         raise Blocked("Oversized negotiation response")
                     raw.extend(block)
         live.check()
-        data = json.loads(raw)
+        try:
+            data = json.loads(raw)
+        except (ValueError, RecursionError):
+            raise Blocked(f"{stage}: invalid JSON response") from None
         if type(data) is not dict:
             raise Blocked("Invalid negotiation response")
         return data
@@ -87,7 +126,11 @@ async def _negotiate(http, pc, live, vault, handle, status):
                         {"offer_sdp": pc.localDescription.sdp})
     if not isinstance(answer.get("answer_sdp"), str):
         raise Blocked("Missing SDP answer")
-    await pc.setRemoteDescription(RTCSessionDescription(answer["answer_sdp"], "answer"))
+    status("Apply video answer")
+    try:
+        await pc.setRemoteDescription(RTCSessionDescription(answer["answer_sdp"], "answer"))
+    except ValueError as exc:
+        raise Blocked(f"Apply video answer: {answer_error(exc)}") from None
 
 
 class GeminiTrial:
@@ -106,7 +149,7 @@ class GeminiTrial:
 
     async def run(self, vault, handle):
         import aiohttp
-        from aiortc import RTCConfiguration, RTCPeerConnection, VideoStreamTrack
+        from aiortc import VideoStreamTrack
         from aiortc.mediastreams import MediaStreamError
         from aiortc.contrib.media import MediaBlackhole
         from av import VideoFrame
@@ -114,9 +157,7 @@ class GeminiTrial:
         live = self.live
         live.check()
         # Use the remote service candidates. No third-party STUN/TURN service.
-        pc = RTCPeerConnection(RTCConfiguration(iceServers=[]))
         sink = MediaBlackhole()
-        events = pc.createDataChannel("events", ordered=True)
         completed = asyncio.Event()
         failed = asyncio.Event()
         origin = perf_counter_ns()
@@ -143,8 +184,7 @@ class GeminiTrial:
                 raise MediaStreamError
 
         video = PanelTrack()
-        pc.addTransceiver(video, direction="sendonly")
-        pc.addTransceiver("audio", direction="recvonly")
+        pc, events = video_peer(video)
 
         @pc.on("track")
         def incoming(track):

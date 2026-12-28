@@ -7,7 +7,7 @@ from time import perf_counter_ns
 import pytest
 
 from perception.privacy import Disclosure
-from providers.gemini_live import decode_event, key_hint, session_config, turn_input
+from providers.gemini_live import answer_error, decode_event, key_hint, session_config, turn_input
 from providers.live_transport import (
     Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, Turn, p95, report,
 )
@@ -44,6 +44,12 @@ def test_paste_warning_never_echoes_input(value):
 def test_paste_validation_trims_only_outer_whitespace():
     for length in (20, 40, 4096):
         assert key_hint("  " + "x" * length + "\r\n") == ""
+
+
+def test_answer_diagnostics_discard_remote_values():
+    assert answer_error(ValueError("RTCP mux is not enabled")) == "RTCP mux is not enabled"
+    assert answer_error(ValueError("Invalid candidate attribute: private")) == "Invalid candidate attribute"
+    assert answer_error(ValueError("RTCP mux is not enabled: private")) == "ValueError"
 
 
 def forbidden(*args):
