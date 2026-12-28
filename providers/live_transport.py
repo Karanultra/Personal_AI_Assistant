@@ -157,11 +157,13 @@ class Turn:
                 < self.timer_returned < self.end
                 and self.timer_returned - self.timer_started >= TIMER_NS)
 
-    def timer_phase(self) -> str:
+    def timer_phase(self, *, structured=False) -> str:
         if not self.timer_started:
             return "awaiting timer call"
         if not self.timer_returned:
             return "timer running"
+        if structured:
+            return "awaiting idle" if self.reported else "awaiting two-word report"
         return "awaiting idle" if self.replies else "awaiting finalized speech"
 
     def empty_start(self) -> bool:
@@ -459,7 +461,7 @@ class LiveTransport:
         with self._lock:
             if self._turn is None:
                 return "awaiting in_progress"
-            return self._turn.timer_phase() if self.timer else "awaiting idle"
+            return self._turn.timer_phase(structured=self.structured) if self.timer else "awaiting idle"
 
     def take_elapsed(self) -> str | None:
         with self._lock:

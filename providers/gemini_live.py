@@ -21,7 +21,7 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = "Call wait_interval once now. After elapsed, read only the two current words."
-_REPORT_TASK = "Call wait_interval once now. After elapsed call report_pair once. No speech."
+_REPORT_TASK = "Call wait_interval once. On elapsed call report_pair once with the latest video words."
 _OBSERVE = "Observe only the public video panel. Respond in English."
 _READ_ONLY = (
     _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "
@@ -64,9 +64,12 @@ def session_config(*, timer=False, structured=False) -> dict:
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
-            " For each numbered round call wait_interval once immediately. Watch "
-            "the video silently. After elapsed report the latest pair using "
-            "report_pair exactly once. Never speak or reuse older words."
+            " Execute exactly two sequential calls per numbered round. First call "
+            "wait_interval immediately, even for a blank panel. Watch the video silently. "
+            "The elapsed result means the wait is over. Immediately call report_pair "
+            "with the top and bottom words in the latest frame. Use unknown if unreadable. "
+            "The received result ends the round. Stop until a new numbered request. "
+            "Never repeat a call, speak or reuse earlier words."
         ) if structured else (
             " Every numbered round begins with exactly one immediate silent "
             "wait_interval call, even when the panel is blank. Watch the live "
@@ -79,26 +82,22 @@ def session_config(*, timer=False, structured=False) -> dict:
             "description": "Start each numbered round once. Returns elapsed. No access to video.",
             "parameters": {"type": "object", "properties": {}},
         }]
+    if structured:
+        # The pending turn may still use the original declarations after an
+        # interaction.update. Keep the protocol fixed and enforce order locally.
+        config["tools"].append({
+            "type": "function", "name": REPORT_NAME,
+            "description": "After elapsed, submit the two observed words once in visual order.",
+            "parameters": {"type": "object", "properties": {
+                "top": {"type": "string"}, "bottom": {"type": "string"}},
+                "required": ["top", "bottom"]},
+        })
     return config
 
 
-def timer_tools(*, available: bool, structured=False) -> str:
-    """Restrict the advertised tools independently of the local one-call guard."""
-    config = session_config(timer=True, structured=structured)
-    if structured and not available:
-        return json.dumps({
-            "event_type": "interaction.update",
-            "system_instruction": _OBSERVE + " After elapsed immediately call report_pair once "
-            "with the top and bottom words from the latest frame. Use unknown if unreadable. "
-            "No speech. After acknowledgment remain silent until a new round.",
-            "tools": [{
-                "type": "function", "name": REPORT_NAME,
-                "description": "Submit the two observed words once in visual order.",
-                "parameters": {"type": "object", "properties": {
-                    "top": {"type": "string"}, "bottom": {"type": "string"}},
-                    "required": ["top", "bottom"]},
-            }],
-        })
+def timer_tools(*, available: bool) -> str:
+    """Withdraw or restore the single timer for spoken replies only."""
+    config = session_config(timer=True)
     return json.dumps({"event_type": "interaction.update",
                        "system_instruction": config["system_instruction"] if available else _READ_ONLY,
                        "tools": config["tools"] if available else []})
@@ -341,10 +340,10 @@ class GeminiTrial:
                     if self.terminal:
                         return
                 permitted = live.receive_events(event)
-                if permitted == TIMER_NAME:
+                if permitted == TIMER_NAME and not live.structured:
                     # Withdraw immediately, allowing the full fixed interval for
                     # the configuration to propagate before returning elapsed.
-                    send(timer_tools(available=False, structured=live.structured))
+                    send(timer_tools(available=False))
                     restore_tool = True
                 elif permitted == REPORT_NAME:
                     send(report_ack(call_key(event)))
@@ -421,7 +420,7 @@ class GeminiTrial:
                     async with asyncio.timeout(8):
                         await wait_for_panel()
                         if restore_tool:
-                            send(timer_tools(available=True, structured=live.structured))
+                            send(timer_tools(available=True))
                             restore_tool = False
                             await asyncio.sleep(.65)
                             await wait_for_panel()

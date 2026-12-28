@@ -58,9 +58,8 @@ def test_structured_mode_is_opt_in_and_does_not_send_an_answer():
         with pytest.raises(Blocked):
             payload(structured=True)
     first = session_config(timer=True, structured=True)
-    assert [tool["name"] for tool in first["tools"]] == [TIMER_NAME]
-    after = json.loads(timer_tools(available=False, structured=True))
-    tool, = after["tools"]
+    timer, tool = first["tools"]
+    assert timer == session_config(timer=True)["tools"][0]
     assert tool["name"] == REPORT_NAME and tool["type"] == "function"
     assert tool["parameters"]["properties"] == {
         "top": {"type": "string"}, "bottom": {"type": "string"}}
@@ -69,6 +68,15 @@ def test_structured_mode_is_opt_in_and_does_not_send_an_answer():
         "event_type": "function_result", "name": REPORT_NAME, "call_id": "abc",
         "is_error": False, "result": {"status": "received"}}
     assert REPORT_NAME not in timer_tools(available=False)
+    assert REPORT_NAME not in timer_tools(available=True)
+
+
+def test_pending_report_and_pending_idle_have_distinct_diagnostics():
+    turn = Turn(1, timer_started=2, timer_returned=TIMER_NS + 2)
+    assert turn.timer_phase(structured=True) == "awaiting two-word report"
+    turn.reported = TIMER_NS + 3
+    assert turn.timer_phase(structured=True) == "awaiting idle"
+    assert turn.timer_phase() == "awaiting finalized speech"
 
 
 @pytest.mark.parametrize("args", [

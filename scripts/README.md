@@ -350,7 +350,7 @@ invoke other functions, inspect the screen or control the desktop. There is
 one numbered user request per turn. The round number carries no information
 about the displayed words. A later request cannot satisfy the earlier one.
 
-On accepting the first timer call, the client immediately requests removal
+In speech mode, on accepting the first timer call, the client requests removal
 of the timer and switches to a fixed reading instruction. It does not wait
 for the timer deadline to send that update. The instruction is independent
 of the screen.
@@ -379,8 +379,9 @@ successful timed run would establish awareness during a task with a timer,
 leaving uninterrupted mid-speech recognition unverified.
 
 To test a direct reply, append `--report-pair` to the timed command. Review
-the extra consent notice before sharing. After accepting the timer the
-client advertises one report function with two word fields. The function
+the extra consent notice before sharing. The client declares both functions
+at session creation so no mid-request configuration change is needed. It
+enforces one timer followed by one report locally. The report function
 cannot read the screen or control Windows. Only the first complete report
 can count. It must match the current pair exactly in visual order after
 handoff and before idle. A wrong or early answer cannot be corrected by
