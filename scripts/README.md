@@ -15,6 +15,7 @@
 | `check_affordances.py` | Compare native editor controls and painted text for [#42](https://github.com/Karanultra/Personal_AI_Assistant/issues/42). |
 | `check_disclosure.py` | Inspect local pixel and text filtering with two dedicated windows for [#43](https://github.com/Karanultra/Personal_AI_Assistant/issues/43). |
 | `check_contracts.py` | Review the documented proposal and result contracts offline for [#47](https://github.com/Karanultra/Personal_AI_Assistant/issues/47). |
+| `check_secret_vault.py` | Verify Windows credential storage and offline restarts with disposable data for [#51](https://github.com/Karanultra/Personal_AI_Assistant/issues/51). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -206,6 +207,33 @@ revisions, deadline and cancellation independently. Keep provider bytes out
 of `Verdict.validate`. That path is for local records and requires a trusted
 resolver that checks evidence provenance, comparison and current identity.
 Keep raw errors private. Contract validation alone never authorizes input.
+
+### Check credential storage offline on Windows
+
+Run this from the project root as an ordinary Windows user with pywin32
+installed. No key, network connection, sign-in or elevation is needed.
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_secret_vault.py
+```
+
+The script creates a disposable credential in a fresh temporary directory.
+It inspects the two persisted files, profile representations and captured
+diagnostics. Four short-lived child processes check normal readback, a route
+change, a damaged record and a missing record. Cloud access stays disabled.
+Look for **PASS #51** after cleanup. Never paste a provider key into this check.
+
+The active settings entry point re-exports `providers.settings`. Keep it
+separate from `legacy/config.py`. Supply a private local directory to
+`SecretVault` from the controller. Settings contain just the route and an
+opaque handle. A failed lookup raises `VaultError`. Export only its
+`report()` and keep the underlying operating system error private.
+
+The vault uses [Windows current-user DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+Other software running as the same user can potentially unprotect the data.
+The borrowed mutable buffer is cleared on exit. Python and Windows may hold
+other temporary copies. This check covers the dedicated offline path only.
+Provider consent, billing and credential migration remain separate.
 
 ### Time picker recovery on Windows
 
