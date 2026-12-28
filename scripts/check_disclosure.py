@@ -32,12 +32,13 @@ W, H = trial.WIDTH, trial.HEIGHT
 BLACK = b"\x00\x00\x00\xff"
 
 
-def render(hwnd, shared):
-    """Ask the two native buttons to paint into a top-down DIB. No desktop DC."""
+def paint_button(child, width, height):
+    """Use a separate zero-origin bitmap for each native control."""
     gdi = ctypes.WinDLL("gdi32", use_last_error=True)
     gdi.CreateDIBSection.restype = wintypes.HBITMAP
     dc = gui.CreateCompatibleDC(0)
-    info = struct.pack("<IiiHHIIiiII", 40, W, -H, 1, 32, 0, W * H * 4, 0, 0, 0, 0)
+    size = width * height * 4
+    info = struct.pack("<IiiHHIIiiII", 40, width, -height, 1, 32, 0, size, 0, 0, 0, 0)
     bits = ctypes.c_void_p()
     try:
         bitmap = gdi.CreateDIBSection(wintypes.HDC(dc), info, 0, ctypes.byref(bits), None, 0)
@@ -45,21 +46,35 @@ def render(hwnd, shared):
             raise ctypes.WinError(ctypes.get_last_error())
         old = gui.SelectObject(dc, bitmap)
         try:
-            ctypes.memset(bits, 0, W * H * 4)
-            stamp = time.perf_counter_ns()
-            for item in (101, 102):
-                child = gui.GetDlgItem(hwnd, item)
-                x, y = gui.ScreenToClient(hwnd, gui.GetWindowRect(child)[:2])
-                require(gdi.SetViewportOrgEx(wintypes.HDC(dc), x, y, None), "DIB origin failed")
-                # WM_PRINTCLIENT with PRF_CLIENT | PRF_ERASEBKGND on our own GUI thread.
-                gui.SendMessage(child, 0x0318, int(dc), 0x0C)
+            ctypes.memset(bits, 0, size)
+            # WM_PRINTCLIENT with PRF_CLIENT | PRF_ERASEBKGND on our own GUI thread.
+            gui.SendMessage(child, 0x0318, int(dc), 0x0C)
             require(gdi.GdiFlush(), "Button paint failed")
-            shared[:] = trial.HEADER.pack(stamp) + ctypes.string_at(bits, W * H * 4)
+            return ctypes.string_at(bits, size)
         finally:
             gui.SelectObject(dc, old)
             gui.DeleteObject(bitmap)
     finally:
         gui.DeleteDC(dc)
+
+
+def render(hwnd, shared):
+    """Place real button images at their measured client offsets. No desktop DC."""
+    stamp = time.perf_counter_ns()
+    pixels = bytearray(W * H * 4)
+    for item in (101, 102):
+        child = gui.GetDlgItem(hwnd, item)
+        left, top, right, bottom = gui.GetWindowRect(child)
+        x, y = gui.ScreenToClient(hwnd, (left, top))
+        w, h = right - left, bottom - top
+        require(0 <= x < x + w <= W and 0 <= y < y + h <= H, "Button outside test client")
+        data = paint_button(child, w, h)
+        require(any(len(set(data[c::4])) > 1 for c in range(3)), "Button paint lacks detail")
+        stride = 4 * w
+        for row in range(h):
+            offset = 4 * ((y + row) * W + x)
+            pixels[offset:offset + stride] = data[row * stride:(row + 1) * stride]
+    shared[:] = trial.HEADER.pack(stamp) + pixels
 
 
 def target(token, shared, ready, stop):
