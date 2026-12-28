@@ -348,29 +348,32 @@ changes while the task and timer are pending. The timer reports only
 `elapsed` after 1.35 seconds regardless of the video or the words. It cannot
 invoke other functions, inspect the screen or control the desktop. There is
 one user request per turn. A later request cannot satisfy the earlier one.
+
 The client removes the timer from the advertised tools before sending its
 result and restores it between requests. It ignores a repeat delivery of
 the same pending call without extending the deadline. A distinct second
-call or a call with arguments stops the trial.
+call or a call with arguments stops the trial. If the model goes idle without
+calling the timer, the trial stops. The client never retries that request
+or counts it as a completed observation.
+
 Timed mode requests proactive video on the same WebRTC track. Provider
 support is experimental. A rejected setting ends the trial with no fallback.
 It uses minimal thinking and clears the words between requests. The blank
 panel still shows the public pattern and motion bar. The trial waits for
 that panel to reach the video track and at least 650 ms of quiet after
 the last idle or transcript event before asking again. Activity outside
-a request is excluded. An unsolicited function call
-stops the trial. Each new panel requests a video keyframe. Handoff measures
+a request is excluded. An unsolicited function call stops the trial.
+Each new panel requests a video keyframe. Handoff measures
 local delivery to the encoder and does not confirm remote decoding.
 All 30 changed frames must reach video handoff during their own timers.
 Report this separately from the original uninterrupted counting test. A
 successful timed run would establish awareness during a task with a timer,
 leaving uninterrupted mid-speech recognition unverified.
 
-For a separate comparison only, append `--require-timer` to the timed
-command. This requests mandatory function selection with the same single
-timer. WebRTC support is unverified. The client still checks every call
-and requires real timer overlap. Rejection ends the experiment without
-retry. Report the two settings separately.
+The timer experiment has produced correct individual responses but has
+not met the 30-change requirement. Keep live monitoring unavailable.
+Report incomplete runs separately, including the number of completed
+changes. Never combine partial runs to reach the target.
 
 The [WebRTC trial](https://aistudio.google.com/docs/live-api/live-interactions#webrtc)
 uses a native video track and a fixed text instruction. No microphone is opened.

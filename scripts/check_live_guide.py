@@ -97,11 +97,10 @@ def label(painter, rect, text, px, color="#f0f6ff", bold=False):
 
 
 class Panel(QWidget):
-    def __init__(self, vault=None, handle=None, *, assisted=False, timed=False, require_timer=False):
+    def __init__(self, vault=None, handle=None, *, assisted=False, timed=False):
         super().__init__()
         self.assisted = assisted
         self.timed = timed
-        self.require_timer = require_timer
         self.last_stage = ""
         self.setWindowTitle(TITLE)
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
@@ -234,7 +233,7 @@ class Panel(QWidget):
                 grant = Grant(self.owner, self.generation, RECIPIENT, True, True, Event())
                 live = LiveTransport(grant, foreground=foreground, match=self.match, timer=self.timed)
                 live.open()
-                self.trial = GeminiTrial(live, require_timer=self.require_timer)
+                self.trial = GeminiTrial(live)
                 self.worker = Thread(target=network, args=(self.trial, self.vault, self.handle),
                                      name="operator-live-trial", daemon=True)
                 self.mode = "live"
@@ -407,7 +406,6 @@ class Panel(QWidget):
             print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
                   f"Non-interim fragments: {live.final_deltas}.")
             if live.timer:
-                print(f"Requested mandatory timer selection: {self.require_timer}.")
                 print(f"Duplicate pending timer deliveries ignored: {live.repeated_deliveries}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
             passed, summary = report(live.turns, timer=live.timer)
@@ -495,11 +493,7 @@ def main():
                         help="after Share, change only the public panel during each pending turn")
     parser.add_argument("--timer", action="store_true",
                         help="allow only a fixed interval callback during the assisted trial")
-    parser.add_argument("--require-timer", action="store_true",
-                        help="also ask the provider to require the sole declared timer")
     args = parser.parse_args()
-    if args.require_timer and not args.timer:
-        parser.error("--require-timer requires --timer")
     if args.timer and not args.auto_change:
         parser.error("--timer requires --live and --auto-change")
     if args.auto_change and not args.live:
@@ -515,8 +509,7 @@ def main():
     with TemporaryDirectory(prefix="panel-") as directory:
         vault = SecretVault(Path(directory) / "vault")
         handle = prepare(vault, assisted=args.auto_change, timed=args.timer) if args.live else None
-        panel = Panel(vault, handle, assisted=args.auto_change, timed=args.timer,
-                      require_timer=args.require_timer)
+        panel = Panel(vault, handle, assisted=args.auto_change, timed=args.timer)
         print("Click Choose public window. Select only the Public word panel in the Windows picker.")
         print("Keep your pointer below the white panel. Esc or Stop ends the trial.", flush=True)
         panel.show()

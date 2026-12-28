@@ -41,9 +41,7 @@ def turn_input(*, timer=False) -> str:
     return json.dumps({"event_type": "input", "content": [{"type": "text", "text": prompt}]})
 
 
-def session_config(*, timer=False, require_timer=False) -> dict:
-    if require_timer and not timer:
-        raise Blocked("Required function mode needs the fixed timer")
+def session_config(*, timer=False) -> dict:
     config = {"model": RECIPIENT, "store": False,
               "system_instruction": "Observe only the public video panel. Respond in English.",
               "generation_config": {"thinking_level": "minimal" if timer else "low",
@@ -52,10 +50,6 @@ def session_config(*, timer=False, require_timer=False) -> dict:
         # Test this SDK option only on the dedicated live track. Do not retry
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
-        if require_timer:
-            # Interactions schema setting. WebRTC enforcement must be measured.
-            # There is only one tool, removed before returning its result.
-            config["generation_config"]["tool_choice"] = "any"
         config["system_instruction"] += (
             " Each explicit user request has one silent wait. Watch for new words "
             "during that wait. Never reuse an earlier pair. Stay silent between "
@@ -167,7 +161,7 @@ def answer_error(error: ValueError) -> str:
     return "ValueError" + location
 
 
-async def _negotiate(http, pc, live, vault, handle, status, *, require_timer):
+async def _negotiate(http, pc, live, vault, handle, status):
     async def post(stage, path, body):
         live.check()
         status(stage)
@@ -194,8 +188,7 @@ async def _negotiate(http, pc, live, vault, handle, status, *, require_timer):
 
     from aiortc import RTCSessionDescription
     await pc.setLocalDescription(await pc.createOffer())
-    info = await post("Create interaction", "", session_config(
-        timer=live.timer, require_timer=require_timer))
+    info = await post("Create interaction", "", session_config(timer=live.timer))
     identifier = info.get("id")
     if type(identifier) is not str or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,512}", identifier):
         raise Blocked("Invalid interaction identifier")
@@ -214,9 +207,8 @@ async def _negotiate(http, pc, live, vault, handle, status, *, require_timer):
 class GeminiTrial:
     """One trial. No retry, general function dispatch or audio input."""
 
-    def __init__(self, live: LiveTransport, *, require_timer=False):
+    def __init__(self, live: LiveTransport):
         self.live = live
-        self.require_timer = require_timer
         self.answer_stage = ""
         self.stage = "Local only"
         self.packets = 0
@@ -359,8 +351,7 @@ class GeminiTrial:
                 async with aiohttp.ClientSession(
                         timeout=aiohttp.ClientTimeout(total=5), trust_env=False,
                         cookie_jar=aiohttp.DummyCookieJar()) as http:
-                    await _negotiate(http, pc, live, vault, handle, self.status,
-                                     require_timer=self.require_timer)
+                    await _negotiate(http, pc, live, vault, handle, self.status)
                 await sink.start()
                 while True:
                     await stats()
