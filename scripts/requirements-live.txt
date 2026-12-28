@@ -1,0 +1,4 @@
+# Opt-in #46 Windows trial only. Never imported by the normal preview.
+-r ../requirements.txt
+aiortc>=1.14,<2
+aiohttp>=3.13,<4

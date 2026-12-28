@@ -1,0 +1,223 @@
+"""Isolated Gemini Live 1 trial. Importing this module starts no connection."""
+
+from __future__ import annotations
+
+import asyncio
+from fractions import Fraction
+import json
+import re
+from time import perf_counter_ns
+
+from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIPIENT
+
+_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
+_ROUTE = "gemini-rtc"
+_TASK = (
+    "Read the two words on the video panel. Then count slowly from one to eight, "
+    "one number per second. While still counting, immediately say any new pair "
+    "of words you see, in order, then continue counting. Never guess."
+)
+
+
+def turn_input() -> str:
+    # No title, user text, UIA result, challenge, local timestamps or hints.
+    return json.dumps({"event_type": "input", "content": [{"type": "text", "text": _TASK}]})
+
+
+def session_config() -> dict:
+    return {"model": RECIPIENT, "store": False,
+            "system_instruction": "Observe only the public video panel. Respond in English.",
+            "generation_config": {"thinking_level": "low",
+                                  "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
+
+
+def decode_event(payload):
+    if type(payload) not in (str, bytes) or len(payload) > 65536:
+        raise Blocked("Invalid event size")
+    try:
+        event = json.loads(payload)
+    except (ValueError, RecursionError):
+        raise Blocked("Malformed provider event") from None
+    if type(event) is not dict or type(event.get("event_type")) is not str:
+        raise Blocked("Missing event type")
+    return event
+
+
+async def _negotiate(http, pc, live, vault, handle, status):
+    async def post(stage, path, body):
+        live.check()
+        status(stage)
+        # One direct TLS request per stage. Never place the key in a URL.
+        with vault.load(_ROUTE, handle) as key:
+            live.check()
+            async with http.post(_ENDPOINT + path, json=body, allow_redirects=False,
+                                 headers={"x-goog-api-key": key.decode("ascii")}) as response:
+                if not 200 <= response.status < 300:
+                    raise Blocked(f"{stage}: HTTP {response.status}")
+                raw = bytearray()
+                async for block in response.content.iter_chunked(16384):
+                    if len(raw) + len(block) > 262144:
+                        raise Blocked("Oversized negotiation response")
+                    raw.extend(block)
+        live.check()
+        data = json.loads(raw)
+        if type(data) is not dict:
+            raise Blocked("Invalid negotiation response")
+        return data
+
+    from aiortc import RTCSessionDescription
+    await pc.setLocalDescription(await pc.createOffer())
+    info = await post("Create interaction", "", session_config())
+    identifier = info.get("id")
+    if type(identifier) is not str or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,512}", identifier):
+        raise Blocked("Invalid interaction identifier")
+    answer = await post("Negotiate video", "/" + identifier + ":webrtc",
+                        {"offer_sdp": pc.localDescription.sdp})
+    if not isinstance(answer.get("answer_sdp"), str):
+        raise Blocked("Missing SDP answer")
+    await pc.setRemoteDescription(RTCSessionDescription(answer["answer_sdp"], "answer"))
+
+
+class GeminiTrial:
+    """Run once on a dedicated asyncio worker. No retry, tools or audio input."""
+
+    def __init__(self, live: LiveTransport):
+        self.live = live
+        self.stage = "Local only"
+        self.packets = 0
+        self.terminal = False
+        self.failure = ""
+        self.finished = False
+
+    def status(self, text):
+        self.stage = text
+
+    async def run(self, vault, handle):
+        import aiohttp
+        from aiortc import RTCConfiguration, RTCPeerConnection, VideoStreamTrack
+        from aiortc.mediastreams import MediaStreamError
+        from aiortc.contrib.media import MediaBlackhole
+        from av import VideoFrame
+
+        live = self.live
+        live.check()
+        # Use the remote service candidates. No third-party STUN/TURN service.
+        pc = RTCPeerConnection(RTCConfiguration(iceServers=[]))
+        sink = MediaBlackhole()
+        events = pc.createDataChannel("events", ordered=True)
+        completed = asyncio.Event()
+        failed = asyncio.Event()
+        origin = perf_counter_ns()
+
+        class PanelTrack(VideoStreamTrack):
+            async def recv(self):
+                try:
+                    await asyncio.sleep(1 / 18)
+                    while self.readyState == "live":
+                        sample = live.take()
+                        if sample is None:
+                            await asyncio.sleep(.008)
+                            continue
+                        if sample.source_ns < origin:
+                            continue
+                        frame = VideoFrame(*PANEL, format="bgra")
+                        frame.planes[0].update(sample.pixels)
+                        frame.pts = (sample.source_ns - origin) * 90000 // 1_000_000_000
+                        frame.time_base = Fraction(1, 90000)
+                        if live.handoff(sample):
+                            return frame
+                except Blocked:
+                    failed.set()
+                raise MediaStreamError
+
+        video = PanelTrack()
+        pc.addTransceiver(video, direction="sendonly")
+        pc.addTransceiver("audio", direction="recvonly")
+
+        @pc.on("track")
+        def incoming(track):
+            if track.kind != "audio":
+                failed.set()
+                return
+            # Consume incoming audio without retaining it or opening a speaker.
+            sink.addTrack(track)
+
+        @pc.on("connectionstatechange")
+        def state():
+            if pc.connectionState in {"closed", "failed", "disconnected"}:
+                failed.set()
+
+        @events.on("close")
+        def closed():
+            failed.set()
+
+        @events.on("message")
+        def message(raw):
+            try:
+                event = decode_event(raw)
+                if event["event_type"] == "interaction.completed":
+                    completed.set()
+                    if self.terminal:
+                        return
+                live.receive_events(event)
+            except Blocked as error:
+                self.failure = str(error)
+                failed.set()
+
+        async def session():
+            async with asyncio.timeout(14):
+                async with aiohttp.ClientSession(
+                        timeout=aiohttp.ClientTimeout(total=5), trust_env=False,
+                        cookie_jar=aiohttp.DummyCookieJar()) as http:
+                    await _negotiate(http, pc, live, vault, handle, self.status)
+                await sink.start()
+                self.status("Waiting for native video")
+                while not live.connected or events.readyState != "open" or not live.handoffs:
+                    await asyncio.sleep(.04)
+                while not self.packets:
+                    await stats()
+                    await asyncio.sleep(.04)
+            while len(live.turns) < LIMIT:
+                live.check()
+                live.begin()
+                self.status(f"Turn {len(live.turns)+1}/{LIMIT} - waiting for model")
+                events.send(turn_input())
+                async with asyncio.timeout(14):
+                    while live.requested:
+                        await asyncio.sleep(.04)
+                await stats()
+                await asyncio.sleep(.15)
+            self.terminal = True
+            video.stop()
+            self.status("Ending session")
+            events.send(json.dumps({"event_type": "interaction.complete"}))
+            async with asyncio.timeout(3):
+                await completed.wait()
+            self.finished = True
+
+        async def stats():
+            records = await pc.getStats()
+            self.packets = sum(s.packetsSent for s in records.values()
+                               if s.type == "outbound-rtp" and s.kind == "video")
+
+        task = asyncio.create_task(session())
+        try:
+            while not task.done():
+                if failed.is_set():
+                    raise Blocked(self.failure or "Media or data channel closed")
+                live.check()
+                await asyncio.wait({task}, timeout=.04)
+            await task
+        finally:
+            live.stop()
+            video.stop()
+            if not self.finished and events.readyState == "open":
+                try:
+                    events.send(json.dumps({"event_type": "interaction.cancel"}))
+                except Exception:
+                    self.failure = self.failure or "Remote cancellation unconfirmed"
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            async with asyncio.timeout(3):
+                await sink.stop()
+                await pc.close()

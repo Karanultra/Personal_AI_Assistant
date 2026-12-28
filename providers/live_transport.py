@@ -1,0 +1,273 @@
+"""Read-only #46 trial. One source, one revocable grant and one video slot."""
+
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass, field
+from math import ceil
+import re
+from threading import Event, Lock
+from time import perf_counter_ns
+
+from perception.privacy import Frame
+from runtime.windows import OwnerKey
+
+PANEL = (640, 360)
+SIZE = (1920, 1080)
+RECIPIENT = "gemini-live-1"
+SECOND = 1_000_000_000
+LIMIT = 30
+MAX_AGE = SECOND // 4
+
+
+class Blocked(RuntimeError):
+    """Only fixed, non-sensitive reasons cross the trial boundary."""
+
+
+@dataclass(frozen=True, slots=True)
+class Sample:
+    number: int
+    source_ns: int
+    revision: int
+    pixels: bytes = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Grant:
+    owner: OwnerKey
+    generation: int
+    recipient: str
+    free_confirmed: bool
+    consent: bool
+    revoked: Event
+
+
+@dataclass(slots=True)
+class Turn:
+    start: int
+    revision: int = 0
+    words: str = field(default="", repr=False)
+    changed: int = 0
+    delivered: int = 0
+    identified: int = 0
+    end: int = 0
+    paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
+
+    def observe(self, text: str, now: int) -> None:
+        if (not self.delivered or self.end or self.identified
+                or not self.start < self.changed <= self.delivered < now):
+            return
+        words = " ".join(re.findall(r"[a-z]+", text.lower()))
+        if self.words and f" {self.words} " in f" {words} ":
+            self.identified = now
+
+
+def p95(values):
+    return sorted(values)[ceil(.95 * len(values)) - 1] if values else None
+
+
+def report(turns: list[Turn]) -> tuple[bool, str]:
+    """Never infer understanding from transport activity or an idle response."""
+    delays, ages, rates, gaps = [], [], [], []
+    overlap = 0
+    for turn in turns:
+        if not turn.end or turn.end - turn.start < 2 * SECOND:
+            continue
+        overlap += 1
+        if (turn.start < turn.changed <= turn.delivered < turn.identified < turn.end):
+            delays.append((turn.identified - turn.changed) / 1e6)
+        paints = [(src, at) for src, at in turn.paints if turn.start <= src <= at <= turn.end]
+        rates.append(len(paints) * SECOND / (turn.end - turn.start))
+        ages.extend((at - src) / 1e6 for src, at in paints)
+        for index in (0, 1):
+            times = [turn.start, *(item[index] for item in paints), turn.end]
+            gaps.extend((b - a) / 1e6 for a, b in zip(times, times[1:]))
+    rate = min(rates, default=0)
+    gap = max(gaps, default=0)
+    age, delay = p95(ages), p95(delays)
+    passed = (len(turns) == overlap == LIMIT and all(t.delivered for t in turns)
+              and rate >= 15 and age is not None and age < 150 and gap <= 250
+              and len(delays) >= ceil(.9 * LIMIT) and delay is not None and delay < 3000)
+    def ms(t):
+        return "unknown" if t is None else f"{t:.1f} ms"
+    return passed, (
+        f"Pending for at least 2s: {overlap}/{LIMIT}. "
+        f"Changes: {sum(bool(t.changed) for t in turns)}. "
+        f"Video handoffs after change: {sum(bool(t.delivered) for t in turns)}.\n"
+        f"G01: min {rate:.1f} FPS, paint p95 {ms(age)}, largest source/paint gap {ms(gap)}.\n"
+        f"G02: {len(delays)}/{LIMIT} recognized before idle, update p95 {ms(delay)}.\n"
+        "Per-frame provider acknowledgement unavailable."
+    )
+
+
+class LiveTransport:
+    """Single-use handoff. The controller admits only the dedicated public drawing.
+
+    No general-purpose behavior is added to the local preview or Disclosure.
+    Native comparison checks the complete panel against a recent local paint.
+    Only the matching opaque panel can leave this boundary.
+    """
+
+    def __init__(self, grant: Grant, *, foreground, match):
+        self.grant = grant
+        self.foreground = foreground
+        self.match = match
+        self._lock = Lock()
+        self._opened = 0
+        self._latest: Sample | None = None
+        self._number = self._source = self._revision = 0
+        self._turn: Turn | None = None
+        self.turns: list[Turn] = []
+        self.handoffs = self.replaced = 0
+        self.connected = False
+        self.requested = False
+        self._text: dict[str, tuple[int, str]] = {}
+
+    def open(self):
+        with self._lock:
+            g = self.grant
+            if (self._opened or g.revoked.is_set() or g.recipient != RECIPIENT
+                    or g.free_confirmed is not True or g.consent is not True
+                    or type(g.generation) is not int or g.generation < 1
+                    or not self.foreground(g.owner)):
+                raise Blocked("No current free-tier grant for this window")
+            self._opened = perf_counter_ns()
+
+    def stop(self):
+        self.grant.revoked.set()
+        with self._lock:
+            self._latest = None
+            self._text.clear()
+
+    def _check(self, now):
+        g = self.grant
+        if (not self._opened or g.revoked.is_set() or now - self._opened > 300 * SECOND
+                or not self.foreground(g.owner)
+                or now - (self._source or self._opened) > SECOND):
+            g.revoked.set()
+            raise Blocked("Stopped, focus lost, session expired or no fresh public frame")
+
+    def check(self):
+        with self._lock:
+            self._check(perf_counter_ns())
+
+    def publish_media(self, frame: Frame, drawings: deque) -> Sample | None:
+        """Runs on the local producer. Never wait for a codec or the network."""
+        with self._lock:
+            now = perf_counter_ns()
+            self._check(now)
+            if (frame.generation != self.grant.generation or (frame.width, frame.height) != SIZE
+                    or frame.number <= self._number or frame.source_ns <= self._source):
+                self.grant.revoked.set()
+                raise Blocked("Source identity, layout or capture order changed")
+            if frame.source_ns < self._opened or not 0 <= now - frame.source_ns <= MAX_AGE:
+                return None
+            for paint_ns, revision, pixels in reversed(drawings):
+                if paint_ns > frame.source_ns or revision != self._revision:
+                    continue
+                if self.match(frame, pixels):
+                    self._check(perf_counter_ns())
+                    sample = Sample(frame.number, frame.source_ns, revision, pixels)
+                    self._number, self._source = sample.number, sample.source_ns
+                    self.replaced += self._latest is not None
+                    self._latest = sample
+                    return sample
+            return None
+
+    def take(self) -> Sample | None:
+        """One newest frame, no retransmission of a previous observation."""
+        with self._lock:
+            now = perf_counter_ns()
+            self._check(now)
+            sample, self._latest = self._latest, None
+            if sample and now - sample.source_ns <= MAX_AGE:
+                return sample
+            return None
+
+    def handoff(self, sample: Sample) -> bool:
+        with self._lock:
+            now = perf_counter_ns()
+            self._check(now)
+            if sample.revision != self._revision or now - sample.source_ns > MAX_AGE:
+                return False
+            self.handoffs += 1
+            t = self._turn
+            if t and t.changed and not t.delivered and t.revision == sample.revision:
+                t.delivered = now
+            return True
+
+    def painted(self, sample: Sample):
+        with self._lock:
+            t = self._turn
+            if t and sample.source_ns >= t.start and len(t.paints) < 2000:
+                t.paints.append((sample.source_ns, perf_counter_ns()))
+
+    def begin(self):
+        with self._lock:
+            self._check(perf_counter_ns())
+            if not self.connected or self.requested or self._turn or len(self.turns) >= LIMIT:
+                raise Blocked("No available model turn")
+            self.requested = True
+
+    def can_change(self):
+        with self._lock:
+            return self._turn is not None and not self._turn.changed
+
+    def change(self, words: str) -> int:
+        """Called by the operator's paint handler. No word goes to a text input."""
+        with self._lock:
+            now = perf_counter_ns()
+            self._check(now)
+            t = self._turn
+            if not t or t.changed:
+                return self._revision
+            self._revision += 1
+            self._latest = None
+            t.words, t.changed, t.revision = words, now, self._revision
+            return self._revision
+
+    def receive_events(self, event: dict):
+        """Only a final model transcript from the same pending turn is evidence."""
+        with self._lock:
+            now = perf_counter_ns()
+            self._check(now)
+            kind = event.get("event_type")
+            if kind == "interaction.connected":
+                self.connected = True
+            elif kind == "interaction.status_update":
+                status = event.get("status")
+                if status == "in_progress":
+                    if self.requested and self._turn is None:
+                        self._turn = Turn(now)
+                elif status == "idle":
+                    if self._turn:
+                        self._turn.end = now
+                        self.turns.append(self._turn)
+                        self._turn, self.requested = None, False
+                        self._text.clear()
+                else:
+                    raise Blocked("Unexpected session status")
+            elif kind in {"output.transcript.start", "output.transcript.delta",
+                          "output.transcript.stop"} and self._turn:
+                key = event.get("transcript_id")
+                if not isinstance(key, str) or not 0 < len(key) <= 256:
+                    raise Blocked("Invalid transcript identifier")
+                if kind.endswith(".start") and event.get("source") == "model":
+                    if len(self._text) >= 8 or key in self._text:
+                        raise Blocked("Unexpected transcript count")
+                    self._text[key] = (self._revision, "")
+                elif key in self._text:
+                    revision, text = self._text[key]
+                    if kind.endswith(".stop"):
+                        del self._text[key]
+                        if revision == self._revision and event.get("transcription_type") != "interim":
+                            self._turn.observe(text, now)
+                    elif kind.endswith(".delta") and event.get("transcription_type") != "interim":
+                        value = event.get("text")
+                        if not isinstance(value, str) or len(text) + len(value) > 4096:
+                            raise Blocked("Invalid transcript length")
+                        if self._turn.delivered and event.get("source", "model") == "model":
+                            self._text[key] = (self._revision, text + value if revision == self._revision else value)
+            elif kind in {"output.interrupted", "interaction.requires_reconnection", "function_call",
+                          "interaction.failed", "interaction.cancelled", "interaction.completed", "error"}:
+                raise Blocked(f"Provider ended the trial ({kind})")
