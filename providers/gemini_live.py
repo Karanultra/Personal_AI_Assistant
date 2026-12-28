@@ -132,6 +132,27 @@ def report_ack(call_id: str) -> str:
                        "call_id": call_id, "is_error": False, "result": {"status": "received"}})
 
 
+def rate_limit_hint(header: str | None, body: bytes | bytearray) -> str:
+    """Only surface a bounded delay. Provider error text can contain private data."""
+    suffix = " Check this project's Free tier limits in AI Studio. No automatic retry."
+    if header and re.fullmatch(r"[0-9]{1,6}", header):
+        return f" Retry-After: {int(header)} s." + suffix
+    try:
+        data = json.loads(body)
+    except (ValueError, RecursionError):
+        return suffix
+    error = data.get("error") if isinstance(data, dict) else None
+    details = error.get("details") if isinstance(error, dict) else None
+    for item in details if isinstance(details, list) else ():
+        if (isinstance(item, dict) and item.get("@type") == "type.googleapis.com/google.rpc.RetryInfo"
+                and isinstance(item.get("retryDelay"), str)):
+            match = re.fullmatch(r"([0-9]{1,6})(?:\.([0-9]{1,9}))?s", item["retryDelay"])
+            if match:
+                seconds = int(match[1]) + bool(int(match[2] or "0"))
+                return f" Provider suggested waiting {seconds} s." + suffix
+    return suffix
+
+
 def decode_event(payload):
     if type(payload) not in (str, bytes) or len(payload) > 65536:
         raise Blocked("Invalid event size")
@@ -219,6 +240,8 @@ def answer_error(error: ValueError) -> str:
 
 
 async def _negotiate(http, pc, live, vault, handle, status):
+    from aiohttp import ClientError
+
     async def post(stage, path, body):
         live.check()
         status(stage)
@@ -227,6 +250,20 @@ async def _negotiate(http, pc, live, vault, handle, status):
             live.check()
             async with http.post(_ENDPOINT + path, json=body, allow_redirects=False,
                                  headers={"x-goog-api-key": key.decode("ascii")}) as response:
+                if response.status == 429:
+                    # Never retry a grant. Read at most a small error envelope,
+                    # and keep the HTTP status even when its body is truncated.
+                    header = response.headers.get("Retry-After")
+                    payload = bytearray()
+                    if not header or not re.fullmatch(r"[0-9]{1,6}", header):
+                        try:
+                            async for block in response.content.iter_chunked(4096):
+                                if len(payload) + len(block) > 16384:
+                                    break
+                                payload.extend(block)
+                        except (ClientError, TimeoutError, OSError):
+                            payload.clear()
+                    raise Blocked(f"{stage}: HTTP 429" + rate_limit_hint(header, payload))
                 if not 200 <= response.status < 300:
                     raise Blocked(f"{stage}: HTTP {response.status}")
                 raw = bytearray()

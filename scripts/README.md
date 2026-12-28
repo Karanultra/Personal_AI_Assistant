@@ -327,6 +327,11 @@ in a local, interactive PowerShell session with transcription disabled.
 4. Report only the aggregate counts, latency, stage and outcome. Keep identifiers,
    transcripts, raw diagnostics and key material private.
 
+If Google returns HTTP 429, the trial stops without reconnecting. Check
+[Rate Limit](https://aistudio.google.com/rate-limit) for the same free-tier
+project. Wait for any reported delay and available quota before starting a
+new authorized trial. A delay is not a guarantee of availability. Keep billing off.
+
 For an assisted run, append `--auto-change` to the live command. Enter the key
 in the masked window, choose only **Public word panel - Windows Agent** and
 inspect the preview before clicking **Share panel with Google Gemini Live 1**.

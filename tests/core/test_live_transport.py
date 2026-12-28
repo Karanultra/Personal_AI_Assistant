@@ -9,7 +9,7 @@ import pytest
 from perception.privacy import Disclosure
 from providers.gemini_live import (
     answer_error, candidate_foundations, decode_event, key_hint, report_ack, session_config, timer_result,
-    structured_tools, timer_tools, turn_input,
+    rate_limit_hint, structured_tools, timer_tools, turn_input,
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
@@ -77,6 +77,19 @@ def test_pending_report_and_pending_idle_have_distinct_diagnostics():
     turn.reported = TIMER_NS + 3
     assert turn.timer_phase(structured=True) == "awaiting idle"
     assert turn.timer_phase() == "awaiting finalized speech"
+
+
+def test_rate_limit_diagnostics_only_disclose_a_bounded_delay():
+    retry = {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "1.015s"}
+    payload = json.dumps({"error": {"message": "private", "details": [retry]}}).encode()
+    assert "waiting 2 s" in rate_limit_hint(None, payload)
+    assert "Retry-After: 8 s" in rate_limit_hint("8", payload)
+    assert "private" not in rate_limit_hint(None, payload)
+    fallback = rate_limit_hint(None, b"")
+    assert "No automatic retry" in fallback
+    for body in (b"private", b"[]", b'{"error":{"details":1}}',
+                 payload.replace(b"1.015s", b"private"), payload.replace(b"RetryInfo", b"Other")):
+        assert rate_limit_hint("private", body) == fallback
 
 
 def test_structured_calls_only_withdraw_permissions_until_idle():
