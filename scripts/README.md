@@ -14,6 +14,7 @@
 | `check_evidence_fusion.py` | Check unique and duplicate names in native controls and a painted canvas for [#41](https://github.com/Karanultra/Personal_AI_Assistant/issues/41). |
 | `check_affordances.py` | Compare native editor controls and painted text for [#42](https://github.com/Karanultra/Personal_AI_Assistant/issues/42). |
 | `check_disclosure.py` | Inspect local pixel and text filtering with two dedicated windows for [#43](https://github.com/Karanultra/Personal_AI_Assistant/issues/43). |
+| `check_contracts.py` | Review the documented proposal and result contracts offline for [#47](https://github.com/Karanultra/Personal_AI_Assistant/issues/47). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -184,6 +185,27 @@ test windows through UI Automation. It never reads the desktop surface,
 records media or contacts a provider. This checks one explicitly approved
 region in a full-size, unrotated client image. Display-wide filtering,
 arbitrary secret detection and transport are outside the trial.
+
+### Review proposal and result contracts offline
+
+Run the following from the project root with the runtime requirements installed.
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_contracts.py
+```
+
+The check reads the [v2 schemas](../docs/planning/06_AGENT_INTELLIGENCE.md#schema).
+It checks all 29 kinds against local denials, rejects truncated responses and
+empty proof, and checks that even a complete JSON object waits for the final
+signal. No provider is contacted and no desktop action is attempted.
+
+Create one `PendingRequest` per operation from local state. Feed bytes to
+`ProposalBuffer` and set `complete=True` only on clean provider completion.
+Cancel the buffer on disconnect. The request must check current scope, owner,
+revisions, deadline and cancellation independently. Keep provider bytes out
+of `Verdict.validate`. That path is for local records and requires a trusted
+resolver that checks evidence provenance, comparison and current identity.
+Keep raw errors private. Contract validation alone never authorizes input.
 
 ### Time picker recovery on Windows
 

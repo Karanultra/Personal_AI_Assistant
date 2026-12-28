@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from runtime.contracts import ActionEnvelope, MAX_PROPOSAL_BYTES
+from runtime.contracts import ActionEnvelope, MAX_PROPOSAL_BYTES, PendingRequest
 
 
 def _schema():
@@ -19,9 +19,10 @@ def wire(kind="stop", **arguments):
                            action=dict(kind=kind, arguments=arguments))).encode()
 
 
-def parse(payload, version=2, current=lambda: True):
-    return ActionEnvelope.parse(payload, version=version, observation_id="observation", goal_id="goal",
-                                known=lambda kind, field, ref: ref == "registered", current=current)
+def parse(payload, version=2, current=lambda: True, complete=True):
+    request = PendingRequest("operation", "observation", "goal", "registered",
+                             lambda kind, field, ref: ref == "registered", current)
+    return ActionEnvelope.parse(payload, version=version, request=request, complete=complete)
 
 
 def test_documented_variants_require_all_fields_and_reject_unknowns():
@@ -44,6 +45,9 @@ def test_documented_variants_require_all_fields_and_reject_unknowns():
                 args[name] = "registered"
         result = parse(wire(kind, **args))
         assert result.kind == kind and result.version == 2
+        assert result.operation_id == "operation"
+        with pytest.raises(ValueError, match="incomplete"):
+            parse(wire(kind, **args), complete=False)
         assert set(result.arguments) == set(args)
         with pytest.raises(TypeError):
             result.arguments["other"] = "x"
@@ -79,6 +83,8 @@ def test_no_downgrade_or_coercion(version):
     wire(reason="\ud800"), wire(reason="x" * 301), wire(reason=""),
     wire("execute", path="unknown"), wire("point", target_id="registered", message=42),
     wire("click", target_id="registered", x=12, y=45),
+    wire("scroll", target_id="registered", axis="vertical", steps=0),
+    wire(reason="x").replace(b'"action"', b'"operation_id": "operation", "action"'),
     wire("press_key", target_id="registered", key="OTHER"),
     wire("type_text", target_id="registered", text="x" * 4097, mode="insert"),
     wire("complete_task", goal_ids=["registered"] * 2), wire("complete_task", goal_ids=[]),
