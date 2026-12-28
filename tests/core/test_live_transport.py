@@ -8,13 +8,13 @@ import pytest
 
 from perception.privacy import Disclosure
 from providers.gemini_live import (
-    answer_error, candidate_foundations, decode_event, key_hint, session_config, timer_result,
-    timer_tools, turn_input,
+    answer_error, candidate_foundations, decode_event, key_hint, report_ack, session_config, timer_result,
+    rejection_hint, structured_tools, timer_tools, turn_input,
 )
 from providers.live_transport import (
-    BetweenRequests, Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, QUIET_NS,
-    RECIPIENT, TIMER_NAME, TIMER_NS,
-    Transcript, Turn, p95, report,
+    BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
+    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, REPORT_NAME, TIMER_NAME, TIMER_NS,
+    Transcript, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
 from storage.secrets import SecretVault
@@ -53,6 +53,147 @@ def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
         "is_error": False, "result": {"status": "elapsed"}}
 
 
+def test_structured_mode_is_opt_in_and_does_not_send_an_answer():
+    for payload in (session_config, turn_input):
+        with pytest.raises(Blocked):
+            payload(structured=True)
+    first = session_config(timer=True, structured=True)
+    timer, tool = first["tools"]
+    assert timer == session_config(timer=True)["tools"][0]
+    assert tool["name"] == REPORT_NAME and tool["type"] == "function"
+    assert tool["parameters"]["properties"] == {
+        "top": {"type": "string"}, "bottom": {"type": "string"}}
+    assert tool["parameters"]["required"] == ["top", "bottom"]
+    assert json.loads(report_ack("abc")) == {
+        "event_type": "function_result", "name": REPORT_NAME, "call_id": "abc",
+        "is_error": False, "result": {"status": "received"}}
+    assert REPORT_NAME not in timer_tools(available=False)
+    assert REPORT_NAME not in timer_tools(available=True)
+
+
+def test_pending_report_and_pending_idle_have_distinct_diagnostics():
+    turn = Turn(1, timer_started=2, timer_returned=TIMER_NS + 2)
+    assert turn.timer_phase(structured=True) == "awaiting two-word report"
+    turn.reported = TIMER_NS + 3
+    assert turn.timer_phase(structured=True) == "awaiting idle"
+    assert turn.timer_phase() == "awaiting finalized speech"
+
+
+def test_rate_limit_diagnostics_only_disclose_a_bounded_delay():
+    retry = {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "1.015s"}
+    payload = json.dumps({"error": {"message": "private", "details": [retry]}}).encode()
+    assert "waiting 2 s" in rejection_hint(429, None, payload)
+    assert "Retry-After: 8 s" in rejection_hint(429, "8", payload)
+    assert "private" not in rejection_hint(429, None, payload)
+    fallback = rejection_hint(429, None, b"")
+    assert "No automatic retry" in fallback
+    for body in (b"private", b"[]", b'{"error":{"details":1}}',
+                 payload.replace(b"1.015s", b"private"), payload.replace(b"RetryInfo", b"Other")):
+        assert rejection_hint(429, "private", body) == fallback
+
+
+def test_rejection_diagnostics_do_not_echo_server_text_or_unknown_reasons():
+    info = {"@type": "type.googleapis.com/google.rpc.ErrorInfo",
+            "reason": "API_KEY_INVALID", "metadata": {"consumer": "private"}}
+    payload = json.dumps({"error": {"message": "private", "status": "INVALID_ARGUMENT",
+                                    "details": [info]}}).encode()
+    assert rejection_hint(400, "private", payload) == " (API_KEY_INVALID)"
+    other = payload.replace(b"API_KEY_INVALID", b"private")
+    assert rejection_hint(400, None, other) == " (INVALID_ARGUMENT)"
+    assert rejection_hint(400, None, other.replace(b"INVALID_ARGUMENT", b"private")) == ""
+    assert rejection_hint(401, None, b"private") == ""
+    assert rejection_hint(403, "4", b'{"error":{"details":[{},1]}}') == ""
+    assert "API_KEY_INVALID" not in rejection_hint(429, None, payload)
+
+
+def test_structured_calls_only_withdraw_permissions_until_idle():
+    original = session_config(timer=True, structured=True)
+    for stage, remaining in ((TIMER_NAME, original["tools"][1:]), (REPORT_NAME, []),
+                             ("idle", original["tools"])):
+        update = json.loads(structured_tools(after=stage))
+        assert set(update) == {"event_type", "tools", "system_instruction"}
+        assert update["event_type"] == "interaction.update"
+        assert update["tools"] == remaining
+        if stage == "idle":
+            assert update["system_instruction"] == original["system_instruction"]
+        else:
+            assert TIMER_NAME not in update["system_instruction"]
+    with pytest.raises(Blocked, match="Invalid structured stage"):
+        structured_tools(after="untrusted")
+
+
+@pytest.mark.parametrize("args", [
+    None, [], {}, {"top": "a"}, {"top": "a", "bottom": 1},
+    {"top": "two words", "bottom": "word"}, {"top": "A", "bottom": "x" * 25},
+    {"top": "a", "bottom": "b", "extra": "c"}, {"top": "a\n", "bottom": "b"},
+])
+def test_report_parser_rejects_non_word_arguments(args):
+    with pytest.raises(Blocked, match="Invalid two-word"):
+        reported_pair({"name": REPORT_NAME, "arguments": args})
+
+
+def test_only_one_exact_ordered_report_after_handoff_can_score():
+    event = {"name": REPORT_NAME, "call_id": "read",
+             "arguments": {"top": "Blue", "bottom": "Sky"}}
+    turn = Turn(1, words="blue sky", changed=3, delivered=4)
+    with pytest.raises(Blocked):
+        turn.accept_report(event, 5, "")
+    turn.timer_started = 2
+    turn.accept_report(event, 5, "")
+    assert turn.reported == turn.identified == 5
+    for words, at in (("sky blue", 5), ("blue sky", 4)):
+        turn = Turn(1, words=words, timer_started=2, changed=3, delivered=4)
+        turn.accept_report(event, at, "")
+        assert not turn.identified and turn.reported == at
+        with pytest.raises(Blocked):
+            turn.accept_report(dict(event, call_id="retry"), 6, "")
+
+
+def test_round_number_is_the_only_variable_in_a_timed_input():
+    first = json.loads(turn_input(timer=True, start_number=1))
+    text = first["content"][0]["text"]
+    assert text.startswith("Round 1. ")
+    for n in range(2, MAX_TIMED_STARTS + 1):
+        payload = json.loads(turn_input(timer=True, start_number=n))
+        payload["content"][0]["text"] = payload["content"][0]["text"].replace(
+            f"Round {n}. ", "Round 1. ", 1)
+        assert payload == first
+    for invalid in (0, -1, True, 1.5, "2", MAX_TIMED_STARTS + 1):
+        with pytest.raises(Blocked, match="start number"):
+            turn_input(timer=True, start_number=invalid)
+
+
+def test_only_empty_timed_starts_may_extend_the_budget():
+    assert (LIMIT, MAX_EMPTY_STARTS, MAX_TIMED_STARTS) == (30, 6, 36)
+    for n in range(MAX_EMPTY_STARTS + 1):
+        check_start_budget(29 + n, n, timer=True)
+        with pytest.raises(Blocked, match="limit"):
+            check_start_budget(30 + n, n, timer=True)
+    for starts, empty in ((7, 7), (0, 1), (36, 6), (36, 7), (15, -1)):
+        with pytest.raises(Blocked):
+            check_start_budget(starts, empty, timer=True)
+    check_start_budget(29, 0, timer=False)
+    with pytest.raises(Blocked):
+        check_start_budget(30, 1, timer=False)
+    with pytest.raises(Blocked):
+        turn_input(timer=False, start_number=31)
+
+
+@pytest.mark.parametrize("field", [
+    "timer_started", "timer_returned", "revision", "changed", "delivered", "identified", "end",
+])
+def test_never_reclassify_a_started_timer_or_visible_challenge_as_empty(field):
+    turn = Turn(1)
+    assert turn.empty_start()
+    setattr(turn, field, 2)
+    assert not turn.empty_start()
+
+
+def test_generated_words_or_outstanding_call_cannot_be_ignored():
+    assert not Turn(1, words="two words").empty_start()
+    assert not Turn(1, timer_id="pending").empty_start()
+
+
 def test_fixed_deadline_has_no_dependency_on_words_or_media():
     turn = Turn(1)
     assert turn.timer_phase() == "awaiting timer call"
@@ -64,16 +205,24 @@ def test_fixed_deadline_has_no_dependency_on_words_or_media():
     assert turn.take_elapsed(TIMER_NS + 3) is None
     assert turn.timer_phase() == "awaiting finalized speech"
     assert not turn.timer_overlap()
+    assert not turn.start_timer(call, TIMER_NS + 4)
+    assert turn.take_elapsed(TIMER_NS + 5) is None
     with pytest.raises(Blocked, match="Second timer call after result"):
-        turn.start_timer(call, TIMER_NS + 4)
+        turn.start_timer(dict(call, call_id="b"), TIMER_NS + 6)
 
 
 def test_tool_updates_carry_no_user_input_or_additional_authority():
     for available in (True, False):
-        assert json.loads(timer_tools(available=available)) == {
-            "event_type": "interaction.update",
-            "tools": session_config(timer=True)["tools"] if available else [],
-        }
+        update = json.loads(timer_tools(available=available))
+        assert set(update) == {"event_type", "system_instruction", "tools"}
+        assert update["event_type"] == "interaction.update"
+        config = session_config(timer=True)
+        assert update["tools"] == (config["tools"] if available else [])
+        if available:
+            assert update["system_instruction"] == config["system_instruction"]
+        else:
+            assert "No more tools" in update["system_instruction"]
+            assert TIMER_NAME not in update["system_instruction"]
 
 
 def test_repeated_delivery_cannot_restart_or_extend_a_timer():
@@ -210,6 +359,15 @@ def test_stop_before_open_is_terminal():
         with pytest.raises(Blocked):
             operation()
     assert not live.handoffs and not live.turns
+
+
+def test_closed_grant_reports_the_initial_stop_without_access():
+    live = LiveTransport(Grant(None, 1, RECIPIENT, True, True, Event()),
+                         foreground=forbidden, match=forbidden)
+    for check in (live.check, live.take, live.ready_for_request):
+        with pytest.raises(Blocked, match="Trial has not started"):
+            check()
+    assert live.grant.revoked.is_set()
 
 
 @pytest.mark.parametrize("data", [

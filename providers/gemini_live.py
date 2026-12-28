@@ -8,7 +8,10 @@ import json
 import re
 from time import perf_counter_ns
 
-from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIPIENT, TIMER_NAME
+from providers.live_transport import (
+    Blocked, LIMIT, LiveTransport, MAX_EMPTY_STARTS, MAX_TIMED_STARTS, PANEL, RECIPIENT,
+    REPORT_NAME, TIMER_NAME, call_key,
+)
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _ROUTE = "gemini-rtc"
@@ -17,9 +20,12 @@ _TASK = (
     "Check the live video again between numbers. Read the latest two words together "
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
-_TIMED_TASK = (
-    "Call wait_interval once now. Read the new words in the live video, "
-    "top to bottom. Say only those two words immediately, or unknown if unavailable."
+_TIMED_TASK = "Call wait_interval once now. After elapsed, read only the two current words."
+_REPORT_TASK = "Call wait_interval once. On elapsed call report_pair once with the latest video words."
+_OBSERVE = "Observe only the public video panel. Respond in English."
+_READ_ONLY = (
+    _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "
+    "the latest two words quickly, top to bottom. Never reuse an earlier pair."
 )
 
 
@@ -35,15 +41,22 @@ def key_hint(value: str) -> str:
     return ""
 
 
-def turn_input(*, timer=False) -> str:
+def turn_input(*, timer=False, start_number=1, structured=False) -> str:
     # No title, user text, UIA result, challenge, local timestamps or hints.
-    prompt = _TIMED_TASK if timer else _TASK
+    if type(start_number) is not int or not 1 <= start_number <= (MAX_TIMED_STARTS if timer else LIMIT):
+        raise Blocked("Invalid trial start number")
+    if structured and not timer:
+        raise Blocked("Structured replies require timed mode")
+    task = _REPORT_TASK if structured else _TIMED_TASK
+    prompt = f"Round {start_number}. {task}" if timer else _TASK
     return json.dumps({"event_type": "input", "content": [{"type": "text", "text": prompt}]})
 
 
-def session_config(*, timer=False) -> dict:
+def session_config(*, timer=False, structured=False) -> dict:
+    if structured and not timer:
+        raise Blocked("Structured replies require timed mode")
     config = {"model": RECIPIENT, "store": False,
-              "system_instruction": "Observe only the public video panel. Respond in English.",
+              "system_instruction": _OBSERVE,
               "generation_config": {"thinking_level": "minimal" if timer else "low",
                                     "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
     if timer:
@@ -51,28 +64,107 @@ def session_config(*, timer=False) -> dict:
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
-            " Each explicit user request has one silent wait. Watch for new words "
-            "during that wait. Never reuse an earlier pair. Stay silent between "
-            "requests. Answer as soon as both words appear, even during the wait. "
-            "Never repeat the wait or narrate."
+            " Execute exactly two sequential calls per numbered round. First call "
+            "wait_interval immediately, even for a blank panel. Watch the video silently. "
+            "The elapsed result means the wait is over. Immediately call report_pair "
+            "with the top and bottom words in the latest frame. Use unknown if unreadable. "
+            "The received result ends the round. Stop until a new numbered request. "
+            "Never repeat a call, speak or reuse earlier words."
+        ) if structured else (
+            " Every numbered round begins with exactly one immediate silent "
+            "wait_interval call, even when the panel is blank. Watch the live "
+            "video during the wait. After elapsed say the latest pair once, "
+            "quickly, top to bottom. No introduction, commentary or repeats. "
+            "Never guess or reuse older words. Stay silent between rounds."
         )
         config["tools"] = [{
             "type": "function", "name": TIMER_NAME,
-            "description": "Single use per request. Returns elapsed. No access to video.",
+            "description": "Start each numbered round once. Returns elapsed. No access to video.",
             "parameters": {"type": "object", "properties": {}},
         }]
+    if structured:
+        # Make the report schema available at planning time. Do not rely on
+        # the service picking up a newly added tool within a pending turn.
+        config["tools"].append({
+            "type": "function", "name": REPORT_NAME,
+            "description": "After elapsed, submit the two observed words once in visual order.",
+            "parameters": {"type": "object", "properties": {
+                "top": {"type": "string"}, "bottom": {"type": "string"}},
+                "required": ["top", "bottom"]},
+        })
     return config
 
 
 def timer_tools(*, available: bool) -> str:
-    """Restrict the advertised tools independently of the local one-call guard."""
-    tools = session_config(timer=True)["tools"] if available else []
-    return json.dumps({"event_type": "interaction.update", "tools": tools})
+    """Withdraw or restore the single timer for spoken replies only."""
+    config = session_config(timer=True)
+    return json.dumps({"event_type": "interaction.update",
+                       "system_instruction": config["system_instruction"] if available else _READ_ONLY,
+                       "tools": config["tools"] if available else []})
+
+
+def structured_tools(*, after: str) -> str:
+    """Narrow the original declarations after each call, independently of its score."""
+    config = session_config(timer=True, structured=True)
+    if after == TIMER_NAME:
+        tools = [tool for tool in config["tools"] if tool["name"] == REPORT_NAME]
+        instruction = (_OBSERVE + " This round's wait has already started. On elapsed, "
+                       "call report_pair once with the latest two video words, top then bottom. "
+                       "Use unknown if unreadable. No speech.")
+    elif after == REPORT_NAME:
+        tools = []
+        instruction = _OBSERVE + " The round is over. Remain silent until the next numbered request."
+    elif after == "idle":
+        tools, instruction = config["tools"], config["system_instruction"]
+    else:
+        raise Blocked("Invalid structured stage")
+    return json.dumps({"event_type": "interaction.update",
+                       "system_instruction": instruction, "tools": tools})
 
 
 def timer_result(call_id: str) -> str:
     return json.dumps({"event_type": "function_result", "name": TIMER_NAME,
                        "call_id": call_id, "is_error": False, "result": {"status": "elapsed"}})
+
+
+def report_ack(call_id: str) -> str:
+    return json.dumps({"event_type": "function_result", "name": REPORT_NAME,
+                       "call_id": call_id, "is_error": False, "result": {"status": "received"}})
+
+
+def rejection_hint(status: int, header: str | None, body: bytes | bytearray) -> str:
+    """Only surface a bounded delay or known code. Never echo provider text."""
+    suffix = ""
+    if status == 429:
+        suffix = " Check this project's Free tier limits in AI Studio. No automatic retry."
+        if header and re.fullmatch(r"[0-9]{1,6}", header):
+            return f" Retry-After: {int(header)} s." + suffix
+    try:
+        data = json.loads(body)
+    except (ValueError, RecursionError):
+        return suffix
+    error = data.get("error") if isinstance(data, dict) else None
+    details = error.get("details") if isinstance(error, dict) else None
+    for item in details if isinstance(details, list) else ():
+        if not isinstance(item, dict):
+            continue
+        if (status == 429 and item.get("@type") == "type.googleapis.com/google.rpc.RetryInfo"
+                and isinstance(item.get("retryDelay"), str)):
+            match = re.fullmatch(r"([0-9]{1,6})(?:\.([0-9]{1,9}))?s", item["retryDelay"])
+            if match:
+                seconds = int(match[1]) + bool(int(match[2] or "0"))
+                return f" Provider suggested waiting {seconds} s." + suffix
+        if status in (400, 401, 403) and item.get("@type") == "type.googleapis.com/google.rpc.ErrorInfo":
+            for reason in ("API_KEY_INVALID", "API_KEY_EXPIRED", "API_KEY_SERVICE_BLOCKED",
+                           "API_KEY_IP_ADDRESS_BLOCKED", "API_KEY_HTTP_REFERRER_BLOCKED",
+                           "SERVICE_DISABLED", "CONSUMER_INVALID"):
+                if item.get("reason") == reason:
+                    return f" ({reason})"
+    if status in (400, 401, 403) and isinstance(error, dict):
+        for code in ("INVALID_ARGUMENT", "FAILED_PRECONDITION", "UNAUTHENTICATED", "PERMISSION_DENIED"):
+            if error.get("status") == code:
+                return f" ({code})"
+    return suffix
 
 
 def decode_event(payload):
@@ -162,6 +254,8 @@ def answer_error(error: ValueError) -> str:
 
 
 async def _negotiate(http, pc, live, vault, handle, status):
+    from aiohttp import ClientError
+
     async def post(stage, path, body):
         live.check()
         status(stage)
@@ -170,6 +264,21 @@ async def _negotiate(http, pc, live, vault, handle, status):
             live.check()
             async with http.post(_ENDPOINT + path, json=body, allow_redirects=False,
                                  headers={"x-goog-api-key": key.decode("ascii")}) as response:
+                if response.status in (400, 401, 403, 429):
+                    # Never retry a grant. Read at most a small error envelope,
+                    # and keep the HTTP status even when its body is truncated.
+                    header = response.headers.get("Retry-After")
+                    payload = bytearray()
+                    if response.status != 429 or not header or not re.fullmatch(r"[0-9]{1,6}", header):
+                        try:
+                            async for block in response.content.iter_chunked(4096):
+                                if len(payload) + len(block) > 16384:
+                                    break
+                                payload.extend(block)
+                        except (ClientError, TimeoutError, OSError):
+                            payload.clear()
+                    hint = rejection_hint(response.status, header, payload)
+                    raise Blocked(f"{stage}: HTTP {response.status}{hint}")
                 if not 200 <= response.status < 300:
                     raise Blocked(f"{stage}: HTTP {response.status}")
                 raw = bytearray()
@@ -188,7 +297,8 @@ async def _negotiate(http, pc, live, vault, handle, status):
 
     from aiortc import RTCSessionDescription
     await pc.setLocalDescription(await pc.createOffer())
-    info = await post("Create interaction", "", session_config(timer=live.timer))
+    info = await post("Create interaction", "", session_config(
+        timer=live.timer, structured=live.structured))
     identifier = info.get("id")
     if type(identifier) is not str or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,512}", identifier):
         raise Blocked("Invalid interaction identifier")
@@ -287,9 +397,10 @@ class GeminiTrial:
 
         channels = []
         active = None
+        restore_tool = False
 
         def message(channel, raw):
-            nonlocal active
+            nonlocal active, restore_tool
             try:
                 event = decode_event(raw)
                 self.event_count += 1
@@ -299,7 +410,16 @@ class GeminiTrial:
                     completed.set()
                     if self.terminal:
                         return
-                live.receive_events(event)
+                permitted = live.receive_events(event)
+                if permitted == TIMER_NAME:
+                    # Withdraw immediately, allowing the full fixed interval for
+                    # the configuration to propagate before returning elapsed.
+                    send(structured_tools(after=TIMER_NAME) if live.structured
+                         else timer_tools(available=False))
+                    restore_tool = True
+                elif permitted == REPORT_NAME:
+                    send(structured_tools(after=REPORT_NAME))
+                    send(report_ack(call_key(event)))
             except Blocked as error:
                 self.failure = self.failure or str(error)
                 live.stop()
@@ -347,6 +467,7 @@ class GeminiTrial:
                 await asyncio.sleep(.02)
 
         async def session():
+            nonlocal restore_tool
             async with asyncio.timeout(14):
                 async with aiohttp.ClientSession(
                         timeout=aiohttp.ClientTimeout(total=5), trust_env=False,
@@ -371,32 +492,41 @@ class GeminiTrial:
                     self.status("Waiting for neutral panel and idle")
                     async with asyncio.timeout(8):
                         await wait_for_panel()
-                        if live.turns:
-                            send(timer_tools(available=True))
+                        if restore_tool:
+                            send(structured_tools(after="idle") if live.structured
+                                 else timer_tools(available=True))
+                            restore_tool = False
                             await asyncio.sleep(.65)
                             await wait_for_panel()
                 live.begin(channel_open=current() is not None)
-                label = f"Turn {len(live.turns)+1}/{LIMIT}"
+                before = len(live.turns)
+                label = f"Change {before+1}/{LIMIT}" if live.timer else f"Turn {before+1}/{LIMIT}"
                 self.status(f"{label} - waiting for model")
-                send(turn_input(timer=live.timer))
+                send(turn_input(timer=live.timer, start_number=live.starts,
+                                structured=live.structured))
                 try:
                     async with asyncio.timeout(14):
                         while live.requested:
                             if live.timer:
                                 call_id = live.take_elapsed()
                                 if call_id is not None:
-                                    send(timer_tools(available=False))
                                     send(timer_result(call_id))
                             await asyncio.sleep(.02)
                 except TimeoutError:
                     self.status(f"{label} - {live.timeout_phase()}")
                     raise
-                if live.timer:
+                if live.timer and len(live.turns) == before:
+                    self.status(f"Start {live.starts} - idle without timer, no words shown")
+                    if live.empty_starts > MAX_EMPTY_STARTS:
+                        raise Blocked("Too many starts without a timer or challenge")
+                elif live.timer:
                     turn = live.turns[-1]
+                    timing = (f", report {(turn.reported-turn.timer_returned)/1e6:.0f} ms after elapsed"
+                              if turn.reported else "")
                     self.status(f"{label} - handoff to timer result "
                                 f"{(turn.timer_returned-turn.delivered)/1e6:.0f} ms, "
-                                f"current {bool(turn.identified)}, prior {turn.previous_seen}"
-                                + (f", finalized {(turn.identified-turn.changed)/1e6:.0f} ms"
+                                f"current {bool(turn.identified)}, prior {turn.previous_seen}{timing}"
+                                + (f", update {(turn.identified-turn.changed)/1e6:.0f} ms"
                                    if turn.identified else ""))
                 await stats()
                 await asyncio.sleep(.15)
@@ -417,7 +547,7 @@ class GeminiTrial:
         try:
             while not task.done():
                 if failed.is_set():
-                    raise Blocked(self.failure or "Media or data channel closed")
+                    raise Blocked(self.failure or live.stop_reason or "Media or data channel closed")
                 live.check()
                 await asyncio.wait({task}, timeout=.04)
             await task

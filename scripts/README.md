@@ -327,6 +327,14 @@ in a local, interactive PowerShell session with transcription disabled.
 4. Report only the aggregate counts, latency, stage and outcome. Keep identifiers,
    transcripts, raw diagnostics and key material private.
 
+On an HTTP 400, 401 or 403 rejection, the trial can show a known error code.
+For `API_KEY_INVALID`, use **Copy API key** for the dedicated test key
+and paste it only in the masked field. Never post the key or raw response.
+If Google returns HTTP 429, the trial stops without reconnecting. Check
+[Rate Limit](https://aistudio.google.com/rate-limit) for the same free-tier
+project. Wait for any reported delay and available quota before starting a
+new authorized trial. A delay is not a guarantee of availability. Keep billing off.
+
 For an assisted run, append `--auto-change` to the live command. Enter the key
 in the masked window, choose only **Public word panel - Windows Agent** and
 inspect the preview before clicking **Share panel with Google Gemini Live 1**.
@@ -347,14 +355,22 @@ Gemini to call one argument-free timer and watch for the latest pair. The panel
 changes while the task and timer are pending. The timer reports only
 `elapsed` after 1.35 seconds regardless of the video or the words. It cannot
 invoke other functions, inspect the screen or control the desktop. There is
-one user request per turn. A later request cannot satisfy the earlier one.
+one numbered user request per turn. The round number carries no information
+about the displayed words. A later request cannot satisfy the earlier one.
 
-The client removes the timer from the advertised tools before sending its
-result and restores it between requests. It ignores a repeat delivery of
-the same pending call without extending the deadline. A distinct second
+In speech mode, on accepting the first timer call, the client requests removal
+of the timer and switches to a fixed reading instruction. It does not wait
+for the timer deadline to send that update. The instruction is independent
+of the screen.
+It restores the timer between requests. A repeat delivery of the same
+call ID during the same turn gets no second result. A distinct second
 call or a call with arguments stops the trial. If the model goes idle without
-calling the timer, the trial stops. The client never retries that request
-or counts it as a completed observation.
+calling the timer and no words were generated or shown, the trial records
+that start separately. Only timed mode permits up to six such replacements.
+It stops at 30 changes, 36 starts, seven empty starts or five minutes,
+whichever comes first. The report also counts any change that
+was interrupted before the pending request completed. An interrupted
+change cannot be replaced, discarded or credited to a later request.
 
 Timed mode requests proactive video on the same WebRTC track. Provider
 support is experimental. A rejected setting ends the trial with no fallback.
@@ -370,6 +386,18 @@ Report this separately from the original uninterrupted counting test. A
 successful timed run would establish awareness during a task with a timer,
 leaving uninterrupted mid-speech recognition unverified.
 
+To test a direct reply, append `--report-pair` to the timed command. Review
+the extra consent notice before sharing. The client declares both functions
+at session creation. It requests removal of each function after one call
+and restores both only between rounds. It enforces one timer followed by
+one report locally even if a remote update takes effect late. The report function
+cannot read the screen or control Windows. Only the first complete report
+can count. It must match the current pair exactly in visual order after
+handoff and before idle. A wrong or early answer cannot be corrected by
+speech or by another report. Google receives the same fixed acknowledgment
+for every well-formed first report, regardless of correctness. Report this
+run separately from speech. The same timing and accuracy targets apply.
+
 The timer experiment has produced correct individual responses but has
 not met the 30-change requirement. Keep live monitoring unavailable.
 Report incomplete runs separately, including the number of completed
@@ -384,8 +412,8 @@ JPEG fallback, retry, recording, local input automation or authorization to act.
 Stopping cuts local admission. In-flight traffic may arrive later.
 
 Assess only the read-only portions of [G01](../docs/MASTER_PLAN.md#g01) and
-[G02](../docs/MASTER_PLAN.md#g02). Count a correct pair only from a model
-transcript after video handoff and before the same turn goes idle. The first
+[G02](../docs/MASTER_PLAN.md#g02). In speech mode count a correct pair only
+from a model transcript after video handoff and before the same turn goes idle. The first
 matching fragment is diagnostic only. The final transcript determines timing.
 Require 30 distinct changes during at least two seconds of pending work per turn,
 at least 27 correct, p95 update below 3 seconds, at least 15 local frames/s,
