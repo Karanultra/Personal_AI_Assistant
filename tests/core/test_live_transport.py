@@ -66,7 +66,14 @@ def test_empty_ice_foundation_preserves_endpoints_and_preference():
     assert candidate_foundations(complete) == (complete, 0)
 
 
-@pytest.mark.parametrize("line", ["1", "0 UDP 1", "1 UDP", "1 UDP 2 junk"])
+@pytest.mark.parametrize("transport", ["udp", "tcp", "ssltcp"])
+def test_empty_label_preserves_transport(transport):
+    candidate = f" 1 {transport} 999 2001:db8::1 443 typ host generation 0\r\n"
+    output, count = candidate_foundations("a=candidate:" + candidate)
+    assert output == "a=candidate:trial1" + candidate and count == 1
+
+
+@pytest.mark.parametrize("line", ["1", "0 UDP 1", "1 UDP", "1 UDP 2 junk", "1 unknown 1"])
 def test_invalid_ice_fields_stay_blocked(line):
     with pytest.raises(Blocked):
         candidate_foundations(f"a=candidate: {line} 192.0.2.1 3478 typ host\r\n")

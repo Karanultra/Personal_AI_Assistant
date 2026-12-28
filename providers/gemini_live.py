@@ -68,6 +68,7 @@ def video_peer(video):
 def candidate_foundations(sdp: str) -> tuple[str, int]:
     """Fill only an empty ICE grouping label. Let aiortc validate the answer."""
     prefix = "a=candidate:"
+    transports = {"udp", "tcp", "ssltcp"}
     lines = sdp.splitlines(keepends=True)
     groups = {}
     taken = set(re.findall(r"^a=candidate:(\S+)", sdp, re.MULTILINE))
@@ -79,11 +80,18 @@ def candidate_foundations(sdp: str) -> tuple[str, int]:
         rest = line[len(prefix):]
         fields = rest.split()
         if (len(fields) >= 8 and fields[6] == "typ" and fields[1] in ("1", "2")
-                and fields[2].lower() in ("udp", "tcp")):
+                and fields[2].lower() in transports):
             continue  # Leading whitespace before a complete candidate.
-        if (len(fields) < 7 or fields[0] not in ("1", "2") or fields[1].lower() not in ("udp", "tcp")
-                or fields[5] != "typ" or fields[6] not in ("host", "srflx", "relay")):
-            raise Blocked("Apply video answer: unrecognized ICE candidate layout")
+        if len(fields) < 7 or fields[5] != "typ":
+            raise Blocked("Apply video answer: incomplete ICE fields")
+        if fields[0] not in ("1", "2"):
+            raise Blocked("Apply video answer: unsupported ICE component")
+        if fields[1].lower() not in transports:
+            raise Blocked("Apply video answer: unsupported ICE transport")
+        if fields[6] not in ("host", "srflx", "relay"):
+            raise Blocked("Apply video answer: unsupported ICE type")
+        # Preserve the transport verbatim. A remote TCP variant cannot pair
+        # with a local UDP socket. Only supply the missing grouping label.
         group = (fields[6], fields[1].lower(), fields[3])
         if group not in groups:
             serial += 1
@@ -169,6 +177,7 @@ class GeminiTrial:
 
     def __init__(self, live: LiveTransport):
         self.live = live
+        self.answer_stage = ""
         self.stage = "Local only"
         self.packets = 0
         self.terminal = False
@@ -176,6 +185,8 @@ class GeminiTrial:
         self.finished = False
 
     def status(self, text):
+        if text.startswith("Apply video answer"):
+            self.answer_stage = text
         self.stage = text
 
     async def run(self, vault, handle):

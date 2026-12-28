@@ -390,6 +390,8 @@ class Panel(QWidget):
         if self.trial:
             live = self.trial.live
             print("Panel changes:", "assisted" if self.assisted else "manual")
+            if self.trial.answer_stage:
+                print(self.trial.answer_stage)
             passed, summary = report(live.turns)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "
