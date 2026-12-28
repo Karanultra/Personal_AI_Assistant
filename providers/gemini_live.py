@@ -8,7 +8,9 @@ import json
 import re
 from time import perf_counter_ns
 
-from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIPIENT, TIMER_NAME
+from providers.live_transport import (
+    Blocked, LIMIT, LiveTransport, MAX_EMPTY_STARTS, MAX_TIMED_STARTS, PANEL, RECIPIENT, TIMER_NAME,
+)
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _ROUTE = "gemini-rtc"
@@ -17,10 +19,7 @@ _TASK = (
     "Check the live video again between numbers. Read the latest two words together "
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
-_TIMED_TASK = (
-    "Call wait_interval once now. Read the new words in the live video, "
-    "top to bottom. Say only those two words immediately, or unknown if unavailable."
-)
+_TIMED_TASK = "Call wait_interval now, once. Read the new pair from the video."
 
 
 def key_hint(value: str) -> str:
@@ -35,9 +34,11 @@ def key_hint(value: str) -> str:
     return ""
 
 
-def turn_input(*, timer=False) -> str:
+def turn_input(*, timer=False, start_number=1) -> str:
     # No title, user text, UIA result, challenge, local timestamps or hints.
-    prompt = _TIMED_TASK if timer else _TASK
+    if type(start_number) is not int or not 1 <= start_number <= (MAX_TIMED_STARTS if timer else LIMIT):
+        raise Blocked("Invalid trial start number")
+    prompt = f"Round {start_number}. {_TIMED_TASK}" if timer else _TASK
     return json.dumps({"event_type": "input", "content": [{"type": "text", "text": prompt}]})
 
 
@@ -51,14 +52,15 @@ def session_config(*, timer=False) -> dict:
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
-            " Each explicit user request has one silent wait. Watch for new words "
-            "during that wait. Never reuse an earlier pair. Stay silent between "
-            "requests. Answer as soon as both words appear, even during the wait. "
-            "Never repeat the wait or narrate."
+            " Every numbered round begins with exactly one immediate silent "
+            "wait_interval call, even when the panel is blank. Watch the live "
+            "video during the wait. As soon as both new words appear, say them "
+            "once, quickly, top to bottom. No introduction, commentary or repeats. "
+            "Never guess or reuse older words. Stay silent between rounds."
         )
         config["tools"] = [{
             "type": "function", "name": TIMER_NAME,
-            "description": "Single use per request. Returns elapsed. No access to video.",
+            "description": "Start each numbered round once. Returns elapsed. No access to video.",
             "parameters": {"type": "object", "properties": {}},
         }]
     return config
@@ -365,20 +367,23 @@ class GeminiTrial:
                 # The open channel permits a request. Only an actual provider
                 # status update may start a measured interval.
                 await asyncio.sleep(.45)
+            restore_tool = False
             while len(live.turns) < LIMIT:
                 live.check()
                 if live.timer:
                     self.status("Waiting for neutral panel and idle")
                     async with asyncio.timeout(8):
                         await wait_for_panel()
-                        if live.turns:
+                        if restore_tool:
                             send(timer_tools(available=True))
+                            restore_tool = False
                             await asyncio.sleep(.65)
                             await wait_for_panel()
                 live.begin(channel_open=current() is not None)
-                label = f"Turn {len(live.turns)+1}/{LIMIT}"
+                before = len(live.turns)
+                label = f"Change {before+1}/{LIMIT}" if live.timer else f"Turn {before+1}/{LIMIT}"
                 self.status(f"{label} - waiting for model")
-                send(turn_input(timer=live.timer))
+                send(turn_input(timer=live.timer, start_number=live.starts))
                 try:
                     async with asyncio.timeout(14):
                         while live.requested:
@@ -386,12 +391,17 @@ class GeminiTrial:
                                 call_id = live.take_elapsed()
                                 if call_id is not None:
                                     send(timer_tools(available=False))
+                                    restore_tool = True
                                     send(timer_result(call_id))
                             await asyncio.sleep(.02)
                 except TimeoutError:
                     self.status(f"{label} - {live.timeout_phase()}")
                     raise
-                if live.timer:
+                if live.timer and len(live.turns) == before:
+                    self.status(f"Start {live.starts} - idle without timer, no words shown")
+                    if live.empty_starts > MAX_EMPTY_STARTS:
+                        raise Blocked("Too many starts without a timer or challenge")
+                elif live.timer:
                     turn = live.turns[-1]
                     self.status(f"{label} - handoff to timer result "
                                 f"{(turn.timer_returned-turn.delivered)/1e6:.0f} ms, "

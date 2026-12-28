@@ -12,9 +12,9 @@ from providers.gemini_live import (
     timer_tools, turn_input,
 )
 from providers.live_transport import (
-    BetweenRequests, Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, QUIET_NS,
-    RECIPIENT, TIMER_NAME, TIMER_NS,
-    Transcript, Turn, p95, report,
+    BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
+    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, TIMER_NAME, TIMER_NS,
+    Transcript, Turn, check_start_budget, p95, report,
 )
 from providers.settings import ProviderSettings
 from storage.secrets import SecretVault
@@ -51,6 +51,51 @@ def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
     assert json.loads(timer_result("a")) == {
         "event_type": "function_result", "name": TIMER_NAME, "call_id": "a",
         "is_error": False, "result": {"status": "elapsed"}}
+
+
+def test_round_number_is_the_only_variable_in_a_timed_input():
+    first = json.loads(turn_input(timer=True, start_number=1))
+    text = first["content"][0]["text"]
+    assert text.startswith("Round 1. ")
+    for n in range(2, MAX_TIMED_STARTS + 1):
+        payload = json.loads(turn_input(timer=True, start_number=n))
+        payload["content"][0]["text"] = payload["content"][0]["text"].replace(
+            f"Round {n}. ", "Round 1. ", 1)
+        assert payload == first
+    for invalid in (0, -1, True, 1.5, "2", MAX_TIMED_STARTS + 1):
+        with pytest.raises(Blocked, match="start number"):
+            turn_input(timer=True, start_number=invalid)
+
+
+def test_only_empty_timed_starts_may_extend_the_budget():
+    assert (LIMIT, MAX_EMPTY_STARTS, MAX_TIMED_STARTS) == (30, 6, 36)
+    for n in range(MAX_EMPTY_STARTS + 1):
+        check_start_budget(29 + n, n, timer=True)
+        with pytest.raises(Blocked, match="limit"):
+            check_start_budget(30 + n, n, timer=True)
+    for starts, empty in ((7, 7), (0, 1), (36, 6), (36, 7), (15, -1)):
+        with pytest.raises(Blocked):
+            check_start_budget(starts, empty, timer=True)
+    check_start_budget(29, 0, timer=False)
+    with pytest.raises(Blocked):
+        check_start_budget(30, 1, timer=False)
+    with pytest.raises(Blocked):
+        turn_input(timer=False, start_number=31)
+
+
+@pytest.mark.parametrize("field", [
+    "timer_started", "timer_returned", "revision", "changed", "delivered", "identified", "end",
+])
+def test_never_reclassify_a_started_timer_or_visible_challenge_as_empty(field):
+    turn = Turn(1)
+    assert turn.empty_start()
+    setattr(turn, field, 2)
+    assert not turn.empty_start()
+
+
+def test_generated_words_or_outstanding_call_cannot_be_ignored():
+    assert not Turn(1, words="two words").empty_start()
+    assert not Turn(1, timer_id="pending").empty_start()
 
 
 def test_fixed_deadline_has_no_dependency_on_words_or_media():

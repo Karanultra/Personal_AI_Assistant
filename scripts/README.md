@@ -347,14 +347,19 @@ Gemini to call one argument-free timer and watch for the latest pair. The panel
 changes while the task and timer are pending. The timer reports only
 `elapsed` after 1.35 seconds regardless of the video or the words. It cannot
 invoke other functions, inspect the screen or control the desktop. There is
-one user request per turn. A later request cannot satisfy the earlier one.
+one numbered user request per turn. The round number carries no information
+about the displayed words. A later request cannot satisfy the earlier one.
 
 The client removes the timer from the advertised tools before sending its
 result and restores it between requests. It ignores a repeat delivery of
 the same pending call without extending the deadline. A distinct second
 call or a call with arguments stops the trial. If the model goes idle without
-calling the timer, the trial stops. The client never retries that request
-or counts it as a completed observation.
+calling the timer and no words were generated or shown, the trial records
+that start separately. Only timed mode permits up to six such replacements.
+It stops at 30 changes, 36 starts, seven empty starts or five minutes,
+whichever comes first. The report also counts any change that
+was interrupted before the pending request completed. An interrupted
+change cannot be replaced, discarded or credited to a later request.
 
 Timed mode requests proactive video on the same WebRTC track. Provider
 support is experimental. A rejected setting ends the trial with no fallback.

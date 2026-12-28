@@ -17,6 +17,8 @@ SIZE = (1920, 1080)
 RECIPIENT = "gemini-live-1"
 SECOND = 1_000_000_000
 LIMIT = 30
+MAX_EMPTY_STARTS = 6
+MAX_TIMED_STARTS = LIMIT + MAX_EMPTY_STARTS
 MAX_AGE = SECOND // 4
 CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
@@ -133,6 +135,12 @@ class Turn:
             return "timer running"
         return "awaiting idle" if self.replies else "awaiting finalized speech"
 
+    def empty_start(self) -> bool:
+        """Only a request without a tool or any challenge can be separated."""
+        return not (self.timer_started or self.timer_id or self.timer_returned
+                    or self.revision or self.words or self.changed or self.delivered
+                    or self.identified or self.end)
+
     def finish(self, now: int, *, timer: bool) -> None:
         if timer:
             if not self.timer_started:
@@ -169,6 +177,14 @@ class Turn:
 
 def p95(values):
     return sorted(values)[ceil(.95 * len(values)) - 1] if values else None
+
+
+def check_start_budget(starts: int, empty: int, *, timer: bool) -> None:
+    """Only a completed empty start permits another numbered request."""
+    if not 0 <= empty <= starts or empty > (MAX_EMPTY_STARTS if timer else 0):
+        raise Blocked("Too many starts without a timer or challenge")
+    if starts - empty >= LIMIT or starts >= MAX_TIMED_STARTS:
+        raise Blocked("Request limit reached")
 
 
 @dataclass(slots=True)
@@ -254,6 +270,8 @@ class LiveTransport:
         self.handoffs = self.replaced = 0
         self.connected = False
         self.timer = timer
+        self.starts = 0
+        self.empty_starts = 0
         self.repeated_deliveries = 0
         self.between = BetweenRequests()
         self._calls: set[str] = set()
@@ -355,7 +373,15 @@ class LiveTransport:
                 raise Blocked("No available model turn")
             if self.timer and not self._settled(now):
                 raise Blocked("Neutral panel or provider not ready before request")
+            check_start_budget(self.starts, self.empty_starts, timer=self.timer)
+            self.starts += 1
             self.requested = True
+
+    def challenge_count(self) -> int:
+        """Include a change in a stopped or invalid turn in the final accounting."""
+        with self._lock:
+            return sum(bool(t.changed) for t in self.turns) + int(
+                self._turn is not None and bool(self._turn.changed))
 
     def reset_panel(self) -> int | None:
         """Remove the previous answer between timed requests, never mid-turn."""
@@ -458,8 +484,12 @@ class LiveTransport:
                         self.between.activity(now, busy=False)
                         return
                     if self._turn:
-                        self._turn.finish(now, timer=self.timer)
-                        self.turns.append(self._turn)
+                        if self.timer and self._turn.empty_start():
+                            self.empty_starts += 1
+                            self.between.activity(now, busy=False)
+                        else:
+                            self._turn.finish(now, timer=self.timer)
+                            self.turns.append(self._turn)
                         self._turn, self.requested = None, False
                         self._text.clear()
                 else:

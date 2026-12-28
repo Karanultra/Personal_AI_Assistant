@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 
 from providers.gemini_live import GeminiTrial, key_hint
 from providers.live_transport import (
-    Blocked, Grant, LIMIT, LiveTransport, PANEL, RECIPIENT, SIZE, Sample, report,
+    Blocked, Grant, LIMIT, LiveTransport, MAX_TIMED_STARTS, PANEL, RECIPIENT, SIZE, Sample, report,
 )
 from runtime.session import SessionController
 from runtime.settings import Settings
@@ -48,6 +48,12 @@ WORDS = ("apple arrow badge beach bell bird boat book bowl bread brick brush cab
 TITLE = "Public word panel - Windows Agent"
 ACTION = QRect(48, 514, 614, 72)
 STOP = QRect(686, 514, 268, 72)
+
+
+def trial_limits(timed):
+    if timed:
+        return f"Up to {MAX_TIMED_STARTS} starts, {LIMIT} changes or 5 minutes."
+    return f"Up to {LIMIT} tasks or 5 minutes."
 
 
 def foreground(owner):
@@ -197,7 +203,7 @@ class Panel(QWidget):
                 label(p, QRect(48, 670, 1400, 52), info, 24)
                 if self.handle:
                     label(p, QRect(48, 726, 1400, 60),
-                          "Google may review free-tier data. Up to 30 tasks or 5 minutes. Stop at any time.", 22)
+                          f"Google may review free-tier data. {trial_limits(self.timed)} Stop at any time.", 22)
                 if self.trial:
                     label(p, QRect(48, 810, 1400, 56), self.trial.stage, 26, "#70e1d0")
             # Keep sustained motion visible outside the video region too.
@@ -406,6 +412,8 @@ class Panel(QWidget):
             print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
                   f"Non-interim fragments: {live.final_deltas}.")
             if live.timer:
+                print(f"Starts: {live.starts}. Idle without timer or words: {live.empty_starts}. "
+                      f"Changes including interrupted turns: {live.challenge_count()}.")
                 print(f"Duplicate pending timer deliveries ignored: {live.repeated_deliveries}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
             passed, summary = report(live.turns, timer=live.timer)
@@ -434,12 +442,13 @@ def prepare(vault, *, assisted, timed):
     layout.setContentsMargins(24, 20, 24, 20)
     layout.setSpacing(14)
     layout.addWidget(QLabel("Gemini Live 1   /   Public panel only   /   Microphone off"))
-    info = QLabel("Google may review free-tier content. Up to 30 tasks or five minutes. "
+    info = QLabel(f"Google may review free-tier content. {trial_limits(timed)} "
                   "Nothing connects until you approve sharing in the next window.")
     info.setWordWrap(True)
     layout.addWidget(info)
     if timed:
-        notice = QLabel("Gemini may respond to the live panel while a fixed timer runs. "
+        notice = QLabel("Only starts without a timer call or words can be replaced. "
+                        "Gemini may respond to the live panel while a fixed timer runs. "
                         "It accepts no arguments and reports only elapsed. Only the "
                         "video carries the words.")
         notice.setWordWrap(True)
