@@ -132,11 +132,13 @@ def report_ack(call_id: str) -> str:
                        "call_id": call_id, "is_error": False, "result": {"status": "received"}})
 
 
-def rate_limit_hint(header: str | None, body: bytes | bytearray) -> str:
-    """Only surface a bounded delay. Provider error text can contain private data."""
-    suffix = " Check this project's Free tier limits in AI Studio. No automatic retry."
-    if header and re.fullmatch(r"[0-9]{1,6}", header):
-        return f" Retry-After: {int(header)} s." + suffix
+def rejection_hint(status: int, header: str | None, body: bytes | bytearray) -> str:
+    """Only surface a bounded delay or known code. Never echo provider text."""
+    suffix = ""
+    if status == 429:
+        suffix = " Check this project's Free tier limits in AI Studio. No automatic retry."
+        if header and re.fullmatch(r"[0-9]{1,6}", header):
+            return f" Retry-After: {int(header)} s." + suffix
     try:
         data = json.loads(body)
     except (ValueError, RecursionError):
@@ -144,12 +146,24 @@ def rate_limit_hint(header: str | None, body: bytes | bytearray) -> str:
     error = data.get("error") if isinstance(data, dict) else None
     details = error.get("details") if isinstance(error, dict) else None
     for item in details if isinstance(details, list) else ():
-        if (isinstance(item, dict) and item.get("@type") == "type.googleapis.com/google.rpc.RetryInfo"
+        if not isinstance(item, dict):
+            continue
+        if (status == 429 and item.get("@type") == "type.googleapis.com/google.rpc.RetryInfo"
                 and isinstance(item.get("retryDelay"), str)):
             match = re.fullmatch(r"([0-9]{1,6})(?:\.([0-9]{1,9}))?s", item["retryDelay"])
             if match:
                 seconds = int(match[1]) + bool(int(match[2] or "0"))
                 return f" Provider suggested waiting {seconds} s." + suffix
+        if status in (400, 401, 403) and item.get("@type") == "type.googleapis.com/google.rpc.ErrorInfo":
+            for reason in ("API_KEY_INVALID", "API_KEY_EXPIRED", "API_KEY_SERVICE_BLOCKED",
+                           "API_KEY_IP_ADDRESS_BLOCKED", "API_KEY_HTTP_REFERRER_BLOCKED",
+                           "SERVICE_DISABLED", "CONSUMER_INVALID"):
+                if item.get("reason") == reason:
+                    return f" ({reason})"
+    if status in (400, 401, 403) and isinstance(error, dict):
+        for code in ("INVALID_ARGUMENT", "FAILED_PRECONDITION", "UNAUTHENTICATED", "PERMISSION_DENIED"):
+            if error.get("status") == code:
+                return f" ({code})"
     return suffix
 
 
@@ -250,12 +264,12 @@ async def _negotiate(http, pc, live, vault, handle, status):
             live.check()
             async with http.post(_ENDPOINT + path, json=body, allow_redirects=False,
                                  headers={"x-goog-api-key": key.decode("ascii")}) as response:
-                if response.status == 429:
+                if response.status in (400, 401, 403, 429):
                     # Never retry a grant. Read at most a small error envelope,
                     # and keep the HTTP status even when its body is truncated.
                     header = response.headers.get("Retry-After")
                     payload = bytearray()
-                    if not header or not re.fullmatch(r"[0-9]{1,6}", header):
+                    if response.status != 429 or not header or not re.fullmatch(r"[0-9]{1,6}", header):
                         try:
                             async for block in response.content.iter_chunked(4096):
                                 if len(payload) + len(block) > 16384:
@@ -263,7 +277,8 @@ async def _negotiate(http, pc, live, vault, handle, status):
                                 payload.extend(block)
                         except (ClientError, TimeoutError, OSError):
                             payload.clear()
-                    raise Blocked(f"{stage}: HTTP 429" + rate_limit_hint(header, payload))
+                    hint = rejection_hint(response.status, header, payload)
+                    raise Blocked(f"{stage}: HTTP {response.status}{hint}")
                 if not 200 <= response.status < 300:
                     raise Blocked(f"{stage}: HTTP {response.status}")
                 raw = bytearray()

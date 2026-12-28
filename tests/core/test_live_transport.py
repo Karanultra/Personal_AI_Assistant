@@ -9,7 +9,7 @@ import pytest
 from perception.privacy import Disclosure
 from providers.gemini_live import (
     answer_error, candidate_foundations, decode_event, key_hint, report_ack, session_config, timer_result,
-    rate_limit_hint, structured_tools, timer_tools, turn_input,
+    rejection_hint, structured_tools, timer_tools, turn_input,
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
@@ -82,14 +82,28 @@ def test_pending_report_and_pending_idle_have_distinct_diagnostics():
 def test_rate_limit_diagnostics_only_disclose_a_bounded_delay():
     retry = {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "1.015s"}
     payload = json.dumps({"error": {"message": "private", "details": [retry]}}).encode()
-    assert "waiting 2 s" in rate_limit_hint(None, payload)
-    assert "Retry-After: 8 s" in rate_limit_hint("8", payload)
-    assert "private" not in rate_limit_hint(None, payload)
-    fallback = rate_limit_hint(None, b"")
+    assert "waiting 2 s" in rejection_hint(429, None, payload)
+    assert "Retry-After: 8 s" in rejection_hint(429, "8", payload)
+    assert "private" not in rejection_hint(429, None, payload)
+    fallback = rejection_hint(429, None, b"")
     assert "No automatic retry" in fallback
     for body in (b"private", b"[]", b'{"error":{"details":1}}',
                  payload.replace(b"1.015s", b"private"), payload.replace(b"RetryInfo", b"Other")):
-        assert rate_limit_hint("private", body) == fallback
+        assert rejection_hint(429, "private", body) == fallback
+
+
+def test_rejection_diagnostics_do_not_echo_server_text_or_unknown_reasons():
+    info = {"@type": "type.googleapis.com/google.rpc.ErrorInfo",
+            "reason": "API_KEY_INVALID", "metadata": {"consumer": "private"}}
+    payload = json.dumps({"error": {"message": "private", "status": "INVALID_ARGUMENT",
+                                    "details": [info]}}).encode()
+    assert rejection_hint(400, "private", payload) == " (API_KEY_INVALID)"
+    other = payload.replace(b"API_KEY_INVALID", b"private")
+    assert rejection_hint(400, None, other) == " (INVALID_ARGUMENT)"
+    assert rejection_hint(400, None, other.replace(b"INVALID_ARGUMENT", b"private")) == ""
+    assert rejection_hint(401, None, b"private") == ""
+    assert rejection_hint(403, "4", b'{"error":{"details":[{},1]}}') == ""
+    assert "API_KEY_INVALID" not in rejection_hint(429, None, payload)
 
 
 def test_structured_calls_only_withdraw_permissions_until_idle():

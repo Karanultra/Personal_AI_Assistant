@@ -327,6 +327,9 @@ in a local, interactive PowerShell session with transcription disabled.
 4. Report only the aggregate counts, latency, stage and outcome. Keep identifiers,
    transcripts, raw diagnostics and key material private.
 
+On an HTTP 400, 401 or 403 rejection, the trial can show a known error code.
+For `API_KEY_INVALID`, use **Copy API key** for the dedicated test key
+and paste it only in the masked field. Never post the key or raw response.
 If Google returns HTTP 429, the trial stops without reconnecting. Check
 [Rate Limit](https://aistudio.google.com/rate-limit) for the same free-tier
 project. Wait for any reported delay and available quota before starting a
