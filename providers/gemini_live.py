@@ -8,7 +8,7 @@ import json
 import re
 from time import perf_counter_ns
 
-from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIPIENT
+from providers.live_transport import Blocked, LIMIT, LiveTransport, PANEL, RECIPIENT, TIMER_NAME
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _ROUTE = "gemini-rtc"
@@ -16,6 +16,11 @@ _TASK = (
     "Watch the video. Count slowly from one to three, one number per second. "
     "Check the live video again between numbers. Read the latest two words together "
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
+)
+_TIMED_TASK = (
+    "Call wait_interval once now, silently. After it returns, read the two words "
+    "in the latest video frame, top to bottom. Say just those two words immediately. "
+    "Do not use earlier frames or guess."
 )
 
 
@@ -31,16 +36,33 @@ def key_hint(value: str) -> str:
     return ""
 
 
-def turn_input() -> str:
+def turn_input(*, timer=False) -> str:
     # No title, user text, UIA result, challenge, local timestamps or hints.
-    return json.dumps({"event_type": "input", "content": [{"type": "text", "text": _TASK}]})
+    prompt = _TIMED_TASK if timer else _TASK
+    return json.dumps({"event_type": "input", "content": [{"type": "text", "text": prompt}]})
 
 
-def session_config() -> dict:
-    return {"model": RECIPIENT, "store": False,
-            "system_instruction": "Observe only the public video panel. Respond in English.",
-            "generation_config": {"thinking_level": "low",
-                                  "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
+def session_config(*, timer=False) -> dict:
+    config = {"model": RECIPIENT, "store": False,
+              "system_instruction": "Observe only the public video panel. Respond in English.",
+              "generation_config": {"thinking_level": "low",
+                                    "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
+    if timer:
+        config["system_instruction"] += (
+            " On every request, first call wait_interval exactly once. No preamble or "
+            "narration. Then report only the latest pair from the live video."
+        )
+        config["tools"] = [{
+            "type": "function", "name": TIMER_NAME,
+            "description": "Wait for a fixed interval. Returns elapsed. No access to video.",
+            "parameters": {"type": "object", "properties": {}},
+        }]
+    return config
+
+
+def timer_result(call_id: str) -> str:
+    return json.dumps({"event_type": "function_result", "name": TIMER_NAME,
+                       "call_id": call_id, "is_error": False, "result": {"status": "elapsed"}})
 
 
 def decode_event(payload):
@@ -156,7 +178,7 @@ async def _negotiate(http, pc, live, vault, handle, status):
 
     from aiortc import RTCSessionDescription
     await pc.setLocalDescription(await pc.createOffer())
-    info = await post("Create interaction", "", session_config())
+    info = await post("Create interaction", "", session_config(timer=live.timer))
     identifier = info.get("id")
     if type(identifier) is not str or not re.fullmatch(r"[a-zA-Z0-9._~-]{1,512}", identifier):
         raise Blocked("Invalid interaction identifier")
@@ -173,7 +195,7 @@ async def _negotiate(http, pc, live, vault, handle, status):
 
 
 class GeminiTrial:
-    """Run once on a dedicated asyncio worker. No retry, tools or audio input."""
+    """One trial. No retry, general function dispatch or audio input."""
 
     def __init__(self, live: LiveTransport):
         self.live = live
@@ -261,6 +283,7 @@ class GeminiTrial:
                 live.receive_events(event)
             except Blocked as error:
                 self.failure = str(error)
+                live.stop()
                 failed.set()
 
         def current():
@@ -323,10 +346,14 @@ class GeminiTrial:
                 live.check()
                 live.begin(channel_open=current() is not None)
                 self.status(f"Turn {len(live.turns)+1}/{LIMIT} - waiting for model")
-                send(turn_input())
+                send(turn_input(timer=live.timer))
                 async with asyncio.timeout(14):
                     while live.requested:
-                        await asyncio.sleep(.04)
+                        if live.timer:
+                            call_id = live.take_elapsed()
+                            if call_id is not None:
+                                send(timer_result(call_id))
+                        await asyncio.sleep(.02)
                 await stats()
                 await asyncio.sleep(.15)
             self.terminal = True

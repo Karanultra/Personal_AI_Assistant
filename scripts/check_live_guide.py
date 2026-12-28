@@ -97,9 +97,10 @@ def label(painter, rect, text, px, color="#f0f6ff", bold=False):
 
 
 class Panel(QWidget):
-    def __init__(self, vault=None, handle=None, *, assisted=False):
+    def __init__(self, vault=None, handle=None, *, assisted=False, timed=False):
         super().__init__()
         self.assisted = assisted
+        self.timed = timed
         self.last_stage = ""
         self.setWindowTitle(TITLE)
         self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
@@ -230,7 +231,7 @@ class Panel(QWidget):
                 self.finish("")
             else:
                 grant = Grant(self.owner, self.generation, RECIPIENT, True, True, Event())
-                live = LiveTransport(grant, foreground=foreground, match=self.match)
+                live = LiveTransport(grant, foreground=foreground, match=self.match, timer=self.timed)
                 live.open()
                 self.trial = GeminiTrial(live)
                 self.worker = Thread(target=network, args=(self.trial, self.vault, self.handle),
@@ -396,7 +397,7 @@ class Panel(QWidget):
                   f"Events received: {self.trial.event_count}. Attachment reported: {live.connected}.")
             print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
                   f"Non-interim fragments: {live.final_deltas}.")
-            passed, summary = report(live.turns)
+            passed, summary = report(live.turns, timer=live.timer)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "
                   f"Outbound video packets observed: {self.trial.packets}.")
@@ -411,7 +412,7 @@ class Panel(QWidget):
         return 1
 
 
-def prepare(vault, *, assisted):
+def prepare(vault, *, assisted, timed):
     if not assisted and (not sys.stdin.isatty() or sys.stdin is not sys.__stdin__):
         raise Blocked("Use an interactive Windows console")
     print("Use the separate Gemini test key window. Do not paste a key into this console.", flush=True)
@@ -426,6 +427,11 @@ def prepare(vault, *, assisted):
                   "Nothing connects until you approve sharing in the next window.")
     info.setWordWrap(True)
     layout.addWidget(info)
+    if timed:
+        notice = QLabel("Each request includes a fixed timer. It accepts no arguments and "
+                        "reports only elapsed. Gemini must read the words from the video.")
+        notice.setWordWrap(True)
+        layout.addWidget(notice)
     if assisted:
         note = QLabel("Assisted trial. After you click Share, this panel changes its own words "
                       "during each pending task. Keep the window in front. Esc stops sharing.")
@@ -473,7 +479,11 @@ def main():
     parser.add_argument("--live", action="store_true", help="require interactive free-tier consent")
     parser.add_argument("--auto-change", action="store_true",
                         help="after Share, change only the public panel during each pending turn")
+    parser.add_argument("--timer", action="store_true",
+                        help="allow only a fixed interval callback during the assisted trial")
     args = parser.parse_args()
+    if args.timer and not args.auto_change:
+        parser.error("--timer requires --live and --auto-change")
     if args.auto_change and not args.live:
         parser.error("--auto-change requires --live and local consent")
     logging.disable(logging.CRITICAL)
@@ -486,8 +496,8 @@ def main():
         raise Blocked("This trial requires a single 1920 x 1080 display")
     with TemporaryDirectory(prefix="panel-") as directory:
         vault = SecretVault(Path(directory) / "vault")
-        handle = prepare(vault, assisted=args.auto_change) if args.live else None
-        panel = Panel(vault, handle, assisted=args.auto_change)
+        handle = prepare(vault, assisted=args.auto_change, timed=args.timer) if args.live else None
+        panel = Panel(vault, handle, assisted=args.auto_change, timed=args.timer)
         print("Click Choose public window. Select only the Public word panel in the Windows picker.")
         print("Keep your pointer below the white panel. Esc or Stop ends the trial.", flush=True)
         panel.show()

@@ -8,10 +8,11 @@ import pytest
 
 from perception.privacy import Disclosure
 from providers.gemini_live import (
-    answer_error, candidate_foundations, decode_event, key_hint, session_config, turn_input,
+    answer_error, candidate_foundations, decode_event, key_hint, session_config, timer_result, turn_input,
 )
 from providers.live_transport import (
-    Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, Turn, p95, report,
+    Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, TIMER_NAME, TIMER_NS,
+    Transcript, Turn, p95, report,
 )
 from providers.settings import ProviderSettings
 from storage.secrets import SecretVault
@@ -31,6 +32,51 @@ def test_fixed_public_prompt_and_no_implicit_authority(tmp_path):
     profile = ProviderSettings("gemini-rtc").resolve(SecretVault(tmp_path))
     assert not profile.credential_available and not profile.cloud_enabled
     assert not Disclosure.export_allowed()
+
+
+def test_timer_authorizes_only_elapsed_without_any_media_or_hints():
+    config = session_config(timer=True)
+    assert config["model"] == RECIPIENT and config["store"] is False
+    tool, = config["tools"]
+    assert tool["name"] == TIMER_NAME and tool["type"] == "function"
+    assert tool["parameters"] == {"type": "object", "properties": {}}
+    assert "tools" not in session_config()
+    assert json.loads(turn_input(timer=True))["event_type"] == "input"
+    assert json.loads(timer_result("a")) == {
+        "event_type": "function_result", "name": TIMER_NAME, "call_id": "a",
+        "is_error": False, "result": {"status": "elapsed"}}
+
+
+def test_fixed_deadline_has_no_dependency_on_words_or_media():
+    turn = Turn(1)
+    call = {"name": TIMER_NAME, "arguments": {}, "call_id": "a"}
+    turn.start_timer(call, 2)
+    assert turn.take_elapsed(TIMER_NS + 1) is None
+    assert turn.take_elapsed(TIMER_NS + 2) == "a"
+    assert turn.take_elapsed(TIMER_NS + 3) is None
+    assert not turn.timer_overlap()
+    with pytest.raises(Blocked):
+        turn.start_timer(call, TIMER_NS + 4)
+
+
+@pytest.mark.parametrize("bad", [{"name": "another"}, {"arguments": {"duration": 3}},
+                                 {"arguments": []}, {"call_id": ""}, {"call_id": "a\nb"},
+                                 {"call_id": 3}, {"call_id": "a" * 257}])
+def test_reject_untrusted_calls(bad):
+    turn = Turn(1)
+    with pytest.raises(Blocked):
+        turn.start_timer({"name": TIMER_NAME, "call_id": "a", **bad}, 2)
+    assert turn.take_elapsed(TIMER_NS + 3) is None
+
+
+def test_timer_cannot_finish_after_idle_or_qualify_late_handoff():
+    turn = Turn(1)
+    turn.start_timer({"name": TIMER_NAME, "call_id": "a"}, 2)
+    turn.end = 3
+    assert turn.take_elapsed(TIMER_NS + 2) is None
+    late = Turn(1, changed=3, delivered=TIMER_NS + 3, end=TIMER_NS + 5,
+                timer_started=2, timer_returned=TIMER_NS + 2)
+    assert not late.timer_overlap()
 
 
 @pytest.mark.parametrize("value", ["", "  ", "short", "a" * 4097, "x" * 22 + "...",
@@ -101,7 +147,7 @@ def test_stop_before_open_is_terminal():
     live.stop()
     live.stop()
     assert grant.revoked.is_set()
-    for operation in (live.open, live.take, live.begin):
+    for operation in (live.open, live.take, live.begin, live.take_elapsed):
         with pytest.raises(Blocked):
             operation()
     assert not live.handoffs and not live.turns
@@ -119,6 +165,33 @@ def test_percentile_is_upper_nearest_rank():
     assert p95([]) is None
     assert p95(range(30)) == 28
     assert p95([3000, 20]) == 3000
+
+
+def test_fragments_are_only_diagnostic_until_finalized():
+    turn = Turn(1, words="purple rose", changed=2)
+    transcript = Transcript()
+    transcript.append("Purple rose. ", turn, 3)
+    turn.delivered = 4
+    transcript.append("Purple, ", turn, 5)
+    assert not transcript.first_pair
+    transcript.append("rose.", turn, 6)
+    assert transcript.first_pair == 6 and not turn.identified
+    turn.observe(transcript.text, 7, eligible=transcript.eligible_text(),
+                 first_pair=transcript.first_pair)
+    assert turn.first_pair == 6 and turn.identified == 7
+    assert "Purple" not in repr(transcript)
+    with pytest.raises(Blocked):
+        transcript.append("x" * 4096, turn, 8)
+
+
+def test_partial_word_in_fragment_cannot_pass():
+    turn = Turn(1, words="purple rose", changed=2, delivered=3)
+    transcript = Transcript()
+    transcript.append("purple rose", turn, 4)
+    transcript.append("mary", turn, 5)
+    turn.observe(transcript.text, 6, eligible=transcript.eligible_text(),
+                 first_pair=transcript.first_pair)
+    assert not turn.identified and not turn.first_pair
 
 
 def test_prior_or_pre_handoff_words_do_not_count_as_an_update():
