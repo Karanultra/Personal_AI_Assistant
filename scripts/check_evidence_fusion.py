@@ -35,9 +35,10 @@ STRIDE = WIDTH * 4
 HEADER = struct.Struct("<Q")
 SIZE = HEADER.size + HEIGHT * STRIDE
 CHECK = "Check evidence"
+LABELS = ("SUNRISE", "MARKET", "MARKET")
 
 
-def draw_canvas(dc, shared, publish):
+def draw_canvas(dc, shared, publish, labels):
     """Draw the actual Win32 bitmap, then share those same bytes only on request."""
     info = struct.pack("<IiiHHIIiiII", 40, WIDTH, -HEIGHT, 1, 32, 0, HEIGHT * STRIDE, 0, 0, 0, 0)
     bits = ctypes.c_void_p()
@@ -56,7 +57,7 @@ def draw_canvas(dc, shared, publish):
         old_font = gui.SelectObject(memory, font)
         try:
             ctypes.memset(bits, 255, STRIDE * HEIGHT)
-            for row, text in enumerate(("SUNRISE", "MARKET", "MARKET")):
+            for row, text in enumerate(labels):
                 bounds = (0, row * 84, WIDTH, (row + 1) * 84)
                 gui.DrawText(memory, text, -1, bounds, wc.DT_CENTER | wc.DT_VCENTER | wc.DT_SINGLELINE)
             stamp = time.perf_counter_ns()
@@ -73,7 +74,7 @@ def draw_canvas(dc, shared, publish):
         gui.DeleteDC(memory)
 
 
-def target(token, shared, ready, stop):
+def target(token, shared, ready, stop, *, labels=LABELS, caption=CHECK):
     started = None
     published = False
 
@@ -90,7 +91,7 @@ def target(token, shared, ready, stop):
         try:
             try:
                 requested = started is not None and not published
-                draw_canvas(dc, shared, requested)
+                draw_canvas(dc, shared, requested, labels)
             finally:
                 gui.EndPaint(hwnd, state)
         except Exception:
@@ -118,7 +119,7 @@ def target(token, shared, ready, stop):
         96, 544, 344, 0, 0, cls.hInstance, None,
     )
     try:
-        for i, label in enumerate((CHECK, "Archive", "Archive")):
+        for i, label in enumerate((caption, "Archive", "Archive")):
             gui.CreateWindowEx(0, "BUTTON", label, wc.WS_VISIBLE | wc.WS_CHILD,
                                10 + i * 176, 15, 168, 46, hwnd, 101 + i, cls.hInstance, None)
         gui.ShowWindow(hwnd, wc.SW_SHOW)
@@ -137,7 +138,7 @@ def target(token, shared, ready, stop):
             gui.DestroyWindow(hwnd)
 
 
-def measure(owner, revision):
+def measure(owner, revision, *, canvas=True):
     hwnd = owner.hwnd
     if (not gui.IsWindow(hwnd) or gui.GetForegroundWindow() != hwnd or gui.IsIconic(hwnd)
             or win32process.GetWindowThreadProcessId(hwnd)[1] != owner.pid
@@ -148,7 +149,8 @@ def measure(owner, revision):
     layout = DisplayLayout(
         source=Rect(x, y, x + w, y + h),
         monitors=tuple(Rect(*r) for _, _, r in win32api.EnumDisplayMonitors()),
-        crop=Rect(X, Y, X + WIDTH, Y + HEIGHT), content=Rect(0, 0, WIDTH, HEIGHT),
+        crop=Rect(X, Y, X + WIDTH, Y + HEIGHT) if canvas else Rect(0, 0, w, h),
+        content=Rect(0, 0, WIDTH, HEIGHT) if canvas else Rect(0, 0, w, h),
         dpi=USER.GetDpiForWindow(wintypes.HWND(hwnd)), generation=1, revision=1,
     )
     return View(owner, layout, revision)
@@ -215,15 +217,15 @@ def verify(host, shared, owner):
         index.invalidate_all()
 
 
-def check(token, shared, ready, stop):
+def check(token, shared, ready, stop, *, verify_result=verify, script=__file__, caption=CHECK):
     host = AutomationHost()
     proc = None
     try:
         host.start()
-        print("Click Check evidence once and keep the test window in front. Alt+F4 cancels.", flush=True)
+        print(f"Click {caption} once and keep the test window in front. Alt+F4 cancels.", flush=True)
         deadline = time.monotonic() + 5
         proc = subprocess.Popen(
-            [sys.executable, "-B", "-X", "utf8", str(Path(__file__).resolve()), "--target", token],
+            [sys.executable, "-B", "-X", "utf8", str(Path(script).resolve()), "--target", token],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
         )
         hwnd, pid = locate(proc, token, deadline)
@@ -232,8 +234,8 @@ def check(token, shared, ready, stop):
         while events.WaitForSingleObject(ready, 50) != events.WAIT_OBJECT_0:
             require(proc.poll() is None, "Dedicated window closed before verification")
             if time.monotonic() >= deadline:
-                raise TimeoutError("No canvas ready within 60 seconds")
-        verify(host, shared, owner)
+                raise TimeoutError("Test window was not ready within 60 seconds")
+        verify_result(host, shared, owner)
     finally:
         events.SetEvent(stop)
         try:
@@ -253,6 +255,22 @@ def check(token, shared, ready, stop):
     require(proc.returncode == 0 and not gui.IsWindow(hwnd), "Target cleanup failed")
 
 
+def run_trial(token, action, *, child):
+    """Share the test drawing buffer under a fresh local name for each trial."""
+    ready = events.CreateEvent(None, False, False, token + "Ready")
+    stop = events.CreateEvent(None, False, False, token + "Stop")
+    try:
+        with mmap.mmap(-1, SIZE, tagname=token + "Canvas") as shared:
+            try:
+                action(token, shared, ready, stop)
+            finally:
+                if not child:
+                    shared[:] = bytes(SIZE)
+    finally:
+        ready.Close()
+        stop.Close()
+
+
 def main():
     child = len(sys.argv) == 3 and sys.argv[1] == "--target"
     if not child and len(sys.argv) != 1:
@@ -260,18 +278,7 @@ def main():
     if not USER.SetProcessDpiAwarenessContext(wintypes.HANDLE(-4)):
         raise ctypes.WinError(ctypes.get_last_error())
     token = sys.argv[2] if child else "EvidenceCheck" + uuid.uuid4().hex
-    ready = events.CreateEvent(None, False, False, token + "Ready")
-    stop = events.CreateEvent(None, False, False, token + "Stop")
-    try:
-        with mmap.mmap(-1, SIZE, tagname=token + "Canvas") as shared:
-            try:
-                (target if child else check)(token, shared, ready, stop)
-            finally:
-                if not child:
-                    shared[:] = bytes(SIZE)
-    finally:
-        ready.Close()
-        stop.Close()
+    run_trial(token, target if child else check, child=child)
     if not child:
         print("PASS #41: unique native and canvas matches, both duplicates rejected, cleanup complete.")
 

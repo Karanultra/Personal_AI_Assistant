@@ -12,6 +12,7 @@
 | `check_window_invalidation.py` | Check real focus changes, stale control IDs and hook cleanup for [#39](https://github.com/Karanultra/Personal_AI_Assistant/issues/39). |
 | `check_display_map.py` | Verify read-only marks against moving native controls for [#40](https://github.com/Karanultra/Personal_AI_Assistant/issues/40). |
 | `check_evidence_fusion.py` | Check unique and duplicate names in native controls and a painted canvas for [#41](https://github.com/Karanultra/Personal_AI_Assistant/issues/41). |
+| `check_affordances.py` | Compare native editor controls and painted text for [#42](https://github.com/Karanultra/Personal_AI_Assistant/issues/42). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -129,6 +130,34 @@ Keep the console output and tested commit. Report any error or missing result.
 The trial uses local English text on a dedicated surface. Other scripts,
 languages and recognition accuracy on unfamiliar applications need separate
 evidence. A match grants no input or export authority.
+
+### Check capability discovery on Windows
+
+Use the [Windows and English OCR setup](#check-native-and-painted-labels-on-windows)
+above. Run this check manually from the repository root.
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_affordances.py
+```
+
+1. Click **1. Check editor**. The test compares a real multiline edit field and
+   a button with their Win32 rectangles. The two **Bookmark** buttons should
+   require clarification. Disabled **Publish** and excluded patterns should
+   produce no target.
+2. When the editor closes, click **2. Check canvas**. The painted **GARDEN**
+   label should resolve to the first row with OCR provenance and no native
+   action. Repeated **RIVER** and **Archive** labels should require clarification.
+
+Keep each window in front. Each prompt allows 60 seconds. Alt+F4 cancels the
+trial. No typing is needed. The test uses two short-lived processes, reads
+only their controls and the canvas drawing buffer, and sends no input.
+Save the tested commit and console result. Expect `PASS #42` after both
+windows close and earlier results are rejected on invalidation and cancellation.
+Report any diagnostics or unexpected behavior even if the last line says PASS.
+
+The index uses the same evidence checks for both windows. Only reported,
+allowed UI Automation patterns are described. A description never authorizes
+input or export. The trial covers these two surfaces and English text only.
 
 ### Time picker recovery on Windows
 
