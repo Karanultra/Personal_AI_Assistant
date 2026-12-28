@@ -36,6 +36,20 @@ Process-local DPI trials and rotation arithmetic cannot qualify those layouts.
 Withdraw marks when ownership, physical geometry or freshness is uncertain.
 Revisit support with evidence for each configuration before release.
 
+## D02 disclosure boundary for ADR-20 and ADR-24
+
+The owner [approved D02](https://github.com/Karanultra/Personal_AI_Assistant/issues/120#issuecomment-8139696058)
+for one explicitly selected window or display. Keep media in memory. Local preview,
+microphone access and sharing with a named cloud recipient require separate consent.
+Cancel pending disclosure before a source or recipient change. Show the new scope
+and recipient and obtain fresh consent. Pause for private authentication and
+payment and require explicit consent to resume.
+
+Exclude unrelated windows, secrets, passwords, private titles and text,
+notifications and overlays from pixels and text. If the mask or ownership is
+uncertain, disclose nothing. This decision grants no live access. The #43
+check inspects a local result only. Provider transport remains disabled.
+
 ## Planning decisions retained
 
 |ID|Decision and reason|Alternatives considered|Revisit condition|

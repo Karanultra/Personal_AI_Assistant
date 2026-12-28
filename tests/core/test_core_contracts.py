@@ -20,10 +20,10 @@ def test_disclosure_filters_revoked_and_mismatched_generation():
         height=2,
         pixels=b"\x00" * 16,
     )
-    assert Disclosure.filter(frame, generation=2, revoked=False) is frame
-    assert Disclosure.filter(frame, generation=2, revoked=True) is None
-    assert Disclosure.filter(frame, generation=1, revoked=False) is None
-    assert Disclosure.filter(frame, generation=0, revoked=False) is None
+    assert Disclosure.preview(frame, generation=2, revoked=False) is frame
+    assert Disclosure.preview(frame, generation=2, revoked=True) is None
+    assert Disclosure.preview(frame, generation=1, revoked=False) is None
+    assert Disclosure.preview(frame, generation=0, revoked=False) is None
 
 
 def test_disclosure_rejects_bad_payload_length():
@@ -36,7 +36,7 @@ def test_disclosure_rejects_bad_payload_length():
         pixels=b"\x00" * 4,
     )
     with pytest.raises(ValueError, match="payload length"):
-        Disclosure.filter(bad, generation=1, revoked=False)
+        Disclosure.preview(bad, generation=1, revoked=False)
 
 
 def test_settings_defaults_and_bounds():

@@ -127,8 +127,8 @@ class FrameReader:
         if self.timing.expired(source_ns, time.perf_counter_ns()):
             self.stale += 1
             return None
-        accepted = Disclosure.filter(frame, generation=channel.generation,
-                                     revoked=channel.cancel.requested.is_set())
+        accepted = Disclosure.preview(frame, generation=channel.generation,
+                                      revoked=channel.cancel.requested.is_set())
         if accepted is not None:
             self.last_timestamp = source_ns
         return accepted
