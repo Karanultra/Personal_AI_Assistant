@@ -11,6 +11,7 @@
 | `check_control_identity.py` | Compare the read-only UIA worker against two dedicated native Windows processes for [#38](https://github.com/Karanultra/Personal_AI_Assistant/issues/38). |
 | `check_window_invalidation.py` | Check real focus changes, stale control IDs and hook cleanup for [#39](https://github.com/Karanultra/Personal_AI_Assistant/issues/39). |
 | `check_display_map.py` | Verify read-only marks against moving native controls for [#40](https://github.com/Karanultra/Personal_AI_Assistant/issues/40). |
+| `check_evidence_fusion.py` | Check unique and duplicate names in native controls and a painted canvas for [#41](https://github.com/Karanultra/Personal_AI_Assistant/issues/41). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -89,6 +90,45 @@ The UIA timestamp supplies the source time. The surface generation is held
 constant across each move. This is a local geometry check with no input
 injection or export. Process DPI can be the same in both trials. Physical
 mixed-DPI movement and monitor rotation need separate hardware evidence.
+
+### Check native and painted labels on Windows
+
+Use a Windows x64 CPython 3.12 virtual environment with the project dependencies.
+The normal UI Automation path has no OCR dependency. The operator check also
+uses the [tesserocr wheel](https://pypi.org/project/tesserocr/2.13.0/) and
+[English language data](https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd).
+Install these once from the repository root. Keep the data under the ignored
+virtual environment.
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install --only-binary=:all: tesserocr==2.13.0
+New-Item -ItemType Directory -Force -Path .\.venv\tessdata | Out-Null
+$file = '.\.venv\tessdata\eng.traineddata'
+Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata' -OutFile $file -ErrorAction Stop
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash -ne '7D4322BD2A7749724879683FC3912CB542F19906C83BCC1A52132556427170B2') {
+    throw 'Unexpected English language data digest'
+}
+```
+
+Run the check manually from the same directory.
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_evidence_fusion.py
+```
+
+Click **Check evidence** within 60 seconds. Leave the window visible until it
+closes. Alt+F4 cancels the trial. Look for the following results.
+
+1. The unique button matches Win32. The two **Archive** buttons are ambiguous.
+2. OCR locates **SUNRISE** inside the top painted row. The two **MARKET**
+   lines are ambiguous. The script reads only the bitmap it draws itself.
+3. Cancellation and invalidation reject earlier results. The target closes
+   without callback errors before the controller prints `PASS #41`.
+
+Keep the console output and tested commit. Report any error or missing result.
+The trial uses local English text on a dedicated surface. Other scripts,
+languages and recognition accuracy on unfamiliar applications need separate
+evidence. A match grants no input or export authority.
 
 ### Time picker recovery on Windows
 
