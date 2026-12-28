@@ -8,7 +8,7 @@ import pytest
 
 from perception.privacy import Disclosure
 from providers.gemini_live import (
-    answer_error, candidate_priorities, decode_event, key_hint, session_config, turn_input,
+    answer_error, candidate_foundations, decode_event, key_hint, session_config, turn_input,
 )
 from providers.live_transport import (
     Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, Turn, p95, report,
@@ -54,21 +54,22 @@ def test_answer_diagnostics_discard_remote_values():
     assert answer_error(ValueError("RTCP mux is not enabled: private")) == "ValueError"
 
 
-@pytest.mark.parametrize("priority,expected", [(0, 1), (1, 1), (999, 999), (2**31-1, 2**31-1),
-                                               (2**32-1, 2**31-1)])
-def test_ice_preference_bounds_change_no_other_fields(priority, expected):
-    prefix = "a=ice-options:trickle\r\na=candidate:1 1 UDP "
-    suffix = " 192.0.2.1 3478 typ host\r\na=end-of-candidates\r\n"
-    output, count = candidate_priorities(prefix + str(priority) + suffix)
-    assert output == prefix + str(expected) + suffix
-    assert count == int(priority != expected)
-    assert candidate_priorities(output) == (output, 0)
+def test_empty_ice_foundation_preserves_endpoints_and_preference():
+    prefix = "a=ice-options:trickle\r\na=candidate:trial1 1 UDP 99 192.0.2.1 3478 typ host\r\n"
+    empty = "a=candidate: 1 udp 999 192.0.2.2 3478 typ host\r\n"
+    suffix = "a=end-of-candidates\r\n"
+    output, count = candidate_foundations(prefix + empty * 2 + suffix)
+    assert output == prefix + empty.replace("candidate:", "candidate:trial2") * 2 + suffix
+    assert count == 2
+    assert candidate_foundations(output) == (output, 0)
+    complete = empty.replace("candidate:", "candidate: abc")
+    assert candidate_foundations(complete) == (complete, 0)
 
 
-@pytest.mark.parametrize("line", ["1", "1 0 UDP 0", "1 1 UDP -1", "1 1 UDP 4294967296"])
+@pytest.mark.parametrize("line", ["1", "0 UDP 1", "1 UDP", "1 UDP 2 junk"])
 def test_invalid_ice_fields_stay_blocked(line):
     with pytest.raises(Blocked):
-        candidate_priorities(f"a=candidate:{line} 192.0.2.1 3478 typ host\r\n")
+        candidate_foundations(f"a=candidate: {line} 192.0.2.1 3478 typ host\r\n")
 
 
 def forbidden(*args):

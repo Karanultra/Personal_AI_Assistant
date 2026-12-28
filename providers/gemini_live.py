@@ -65,28 +65,33 @@ def video_peer(video):
     return pc, pc.createDataChannel("events", ordered=True)
 
 
-def candidate_priorities(sdp: str) -> tuple[str, int]:
-    """Adapt unsigned ICE preference bounds. Leave endpoints and security fields intact."""
-    maximum = (1 << 31) - 1
+def candidate_foundations(sdp: str) -> tuple[str, int]:
+    """Fill only an empty ICE grouping label. Let aiortc validate the answer."""
+    prefix = "a=candidate:"
     lines = sdp.splitlines(keepends=True)
+    groups = {}
+    taken = set(re.findall(r"^a=candidate:(\S+)", sdp, re.MULTILINE))
+    serial = 0
     changed = 0
     for index, line in enumerate(lines):
-        if not line.startswith("a=candidate:"):
+        if not line.startswith(prefix + " "):
             continue
-        fields = list(re.finditer(r"\S+", line))
-        if len(fields) < 8 or fields[6].group() != "typ":
-            raise Blocked("Apply video answer: incomplete ICE candidate")
-        if fields[1].group() not in ("1", "2"):
-            raise Blocked("Apply video answer: unsupported ICE component")
-        priority = fields[3]
-        if (not re.fullmatch(r"[0-9]{1,10}", priority.group())
-                or int(priority.group()) > 0xFFFFFFFF):
-            raise Blocked("Apply video answer: invalid ICE priority")
-        value = int(priority.group())
-        bounded = max(1, min(maximum, value))
-        if value != bounded:
-            lines[index] = line[:priority.start()] + str(bounded) + line[priority.end():]
-            changed += 1
+        rest = line[len(prefix):]
+        fields = rest.split()
+        if (len(fields) >= 8 and fields[6] == "typ" and fields[1] in ("1", "2")
+                and fields[2].lower() in ("udp", "tcp")):
+            continue  # Leading whitespace before a complete candidate.
+        if (len(fields) < 7 or fields[0] not in ("1", "2") or fields[1].lower() not in ("udp", "tcp")
+                or fields[5] != "typ" or fields[6] not in ("host", "srflx", "relay")):
+            raise Blocked("Apply video answer: unrecognized ICE candidate layout")
+        group = (fields[6], fields[1].lower(), fields[3])
+        if group not in groups:
+            serial += 1
+            while f"trial{serial}" in taken:
+                serial += 1
+            groups[group] = f"trial{serial}"
+        lines[index] = prefix + groups[group] + rest
+        changed += 1
     return "".join(lines), changed
 
 
@@ -151,8 +156,8 @@ async def _negotiate(http, pc, live, vault, handle, status):
                         {"offer_sdp": pc.localDescription.sdp})
     if not isinstance(answer.get("answer_sdp"), str):
         raise Blocked("Missing SDP answer")
-    sdp, adapted = candidate_priorities(answer["answer_sdp"])
-    status(f"Apply video answer ({adapted} ICE priorities adjusted)")
+    sdp, adapted = candidate_foundations(answer["answer_sdp"])
+    status(f"Apply video answer ({adapted} empty ICE foundations supplied)")
     try:
         await pc.setRemoteDescription(RTCSessionDescription(sdp, "answer"))
     except ValueError as exc:
