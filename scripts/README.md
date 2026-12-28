@@ -354,10 +354,11 @@ the same pending call without extending the deadline. A distinct second
 call or a call with arguments stops the trial.
 Timed mode requests proactive video on the same WebRTC track. Provider
 support is experimental. A rejected setting ends the trial with no fallback.
-It uses minimal thinking and resets the panel to READY between
-requests. It waits for that neutral frame to reach the video track before
-asking again. Activity outside a request is excluded. The next request
-waits for the provider to return to idle. An unsolicited function call
+It uses minimal thinking and clears the words between requests. The blank
+panel still shows the public pattern and motion bar. The trial waits for
+that panel to reach the video track and at least 650 ms of quiet after
+the last idle or transcript event before asking again. Activity outside
+a request is excluded. An unsolicited function call
 stops the trial. Each new panel requests a video keyframe. Handoff measures
 local delivery to the encoder and does not confirm remote decoding.
 All 30 changed frames must reach video handoff during their own timers.

@@ -111,7 +111,7 @@ class Panel(QWidget):
         self.vault, self.handle = vault, handle
         self.capture = SessionController(Settings())
         self.drawings = deque(maxlen=10)
-        self.word = "ready"
+        self.word = "" if timed else "ready"
         self.marker = secrets.randbits(48)
         self.sequence = self.revision = self.last = self.matches = 0
         self.generation = None
@@ -247,7 +247,7 @@ class Panel(QWidget):
         if live.timer:
             reset = live.reset_panel()
             if reset is not None:
-                self.set_panel("ready", reset)
+                self.set_panel("", reset)
                 return
         if not live.can_change(assisted=self.assisted):
             return
@@ -407,7 +407,7 @@ class Panel(QWidget):
                   f"Non-interim fragments: {live.final_deltas}.")
             if live.timer:
                 print(f"Duplicate pending timer deliveries ignored: {live.repeated_deliveries}.")
-                print(f"Unrequested intervals excluded: {live.outside_turns}.")
+                print(f"Unrequested intervals excluded: {live.between.excluded}.")
             passed, summary = report(live.turns, timer=live.timer)
             print(summary)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "

@@ -21,6 +21,7 @@ MAX_AGE = SECOND // 4
 CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
 TIMER_NS = 1_350_000_000
+QUIET_NS = 650_000_000
 
 
 class Blocked(RuntimeError):
@@ -132,6 +133,16 @@ class Turn:
             return "timer running"
         return "awaiting idle" if self.replies else "awaiting finalized speech"
 
+    def finish(self, now: int, *, timer: bool) -> None:
+        if timer:
+            if not self.timer_started:
+                raise Blocked("Model went idle without calling the timer")
+            if not self.timer_returned:
+                raise Blocked("Model went idle while the timer was pending")
+            if not self.delivered or self.delivered >= self.timer_returned:
+                raise Blocked("No changed frame handed off during the timer")
+        self.end = now
+
     def assisted_change_due(self, now: int) -> bool:
         """Wait for motion during this pending turn and a recent local preview."""
         return (not self.changed and not self.end and now - self.start >= CHANGE_DELAY
@@ -158,6 +169,25 @@ class Turn:
 
 def p95(values):
     return sorted(values)[ceil(.95 * len(values)) - 1] if values else None
+
+
+@dataclass(slots=True)
+class BetweenRequests:
+    """Require continuous quiet after a neutral handoff or provider activity."""
+
+    quiet_since: int = 0
+    busy: bool = False
+    excluded: int = 0
+
+    def activity(self, now: int, *, busy: bool | None = None) -> None:
+        self.quiet_since = now
+        if busy is not None:
+            if busy and not self.busy:
+                self.excluded += 1
+            self.busy = busy
+
+    def settled(self, now: int) -> bool:
+        return not self.busy and 0 < self.quiet_since <= now - QUIET_NS
 
 
 def report(turns: list[Turn], *, timer=False) -> tuple[bool, str]:
@@ -225,8 +255,7 @@ class LiveTransport:
         self.connected = False
         self.timer = timer
         self.repeated_deliveries = 0
-        self.outside_turns = 0
-        self._outside_busy = False
+        self.between = BetweenRequests()
         self._calls: set[str] = set()
         self.requested = False
         self._text: dict[str, Transcript] = {}
@@ -303,6 +332,8 @@ class LiveTransport:
             if sample.revision != self._revision or now - sample.source_ns > MAX_AGE:
                 return False
             self.handoffs += 1
+            if self.timer and self._handoff_revision != sample.revision and not self.requested:
+                self.between.activity(now)
             self._handoff_revision = sample.revision
             t = self._turn
             if t and t.changed and not t.delivered and t.revision == sample.revision:
@@ -317,12 +348,13 @@ class LiveTransport:
 
     def begin(self, *, channel_open=False):
         with self._lock:
-            self._check(perf_counter_ns())
-            if (channel_open is not True or self.requested or self._outside_busy
+            now = perf_counter_ns()
+            self._check(now)
+            if (channel_open is not True or self.requested or self.between.busy
                     or self._turn or len(self.turns) >= LIMIT):
                 raise Blocked("No available model turn")
-            if self.timer and not self._ready_handed_off():
-                raise Blocked("Missing neutral panel before request")
+            if self.timer and not self._settled(now):
+                raise Blocked("Neutral panel or provider not ready before request")
             self.requested = True
 
     def reset_panel(self) -> int | None:
@@ -337,14 +369,15 @@ class LiveTransport:
                 return self._revision
             return None
 
-    def _ready_handed_off(self):
-        return (self._handoff_revision == self._revision
+    def _settled(self, now):
+        return (self.between.settled(now) and self._handoff_revision == self._revision
                 and (not self.turns or self._revision > self.turns[-1].revision))
 
-    def ready_handed_off(self):
+    def ready_for_request(self):
         with self._lock:
-            self._check(perf_counter_ns())
-            return not self._outside_busy and self._ready_handed_off()
+            now = perf_counter_ns()
+            self._check(now)
+            return self._settled(now)
 
     def timeout_phase(self) -> str:
         with self._lock:
@@ -390,6 +423,10 @@ class LiveTransport:
             now = perf_counter_ns()
             self._check(now)
             kind = event.get("event_type")
+            if self.timer and not self.requested and kind in {
+                    "output.transcript.start", "output.transcript.delta", "output.transcript.stop"}:
+                self.between.activity(now)
+                return
             if kind == "interaction.connected":
                 self.connected = True
             elif kind == "function_call":
@@ -409,9 +446,7 @@ class LiveTransport:
                         # A proactive reply or a configuration update is not
                         # a measured turn. Discard its transcript and wait for
                         # its own idle boundary before sending the next input.
-                        if not self._outside_busy:
-                            self.outside_turns += 1
-                        self._outside_busy = True
+                        self.between.activity(now, busy=True)
                         return
                     if self.requested and self._turn is None:
                         self._turn = Turn(now)
@@ -419,15 +454,11 @@ class LiveTransport:
                     # Only an actual, validated function_call can start the timer.
                     return
                 elif status == "idle":
-                    if self._outside_busy:
-                        self._outside_busy = False
+                    if self.timer and not self.requested:
+                        self.between.activity(now, busy=False)
                         return
                     if self._turn:
-                        if self.timer and not self._turn.timer_returned:
-                            raise Blocked("Model went idle before completing the timer")
-                        if self.timer and not self._turn.delivered:
-                            raise Blocked("No changed frame handed off before idle")
-                        self._turn.end = now
+                        self._turn.finish(now, timer=self.timer)
                         self.turns.append(self._turn)
                         self._turn, self.requested = None, False
                         self._text.clear()

@@ -18,8 +18,8 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = (
-    "Call wait_interval once now. After elapsed, read the current live video "
-    "top to bottom. Say only the two words, or unknown if unavailable."
+    "Call wait_interval once now. Read the new words in the live video, "
+    "top to bottom. Say only those two words immediately, or unknown if unavailable."
 )
 
 
@@ -52,8 +52,9 @@ def session_config(*, timer=False) -> dict:
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
             " Each explicit user request has one silent wait. Watch for new words "
-            "during that wait. Never reuse an earlier pair. Ignore READY. "
-            "After elapsed, speak immediately. Never repeat the wait or narrate."
+            "during that wait. Never reuse an earlier pair. Stay silent between "
+            "requests. Answer as soon as both words appear, even during the wait. "
+            "Never repeat the wait or narrate."
         )
         config["tools"] = [{
             "type": "function", "name": TIMER_NAME,
@@ -342,7 +343,7 @@ class GeminiTrial:
             channel.send(payload)
 
         async def wait_for_panel():
-            while not live.ready_handed_off():
+            while not live.ready_for_request():
                 await asyncio.sleep(.02)
 
         async def session():
@@ -369,12 +370,11 @@ class GeminiTrial:
                 if live.timer:
                     self.status("Waiting for neutral panel and idle")
                     async with asyncio.timeout(8):
+                        await wait_for_panel()
                         if live.turns:
+                            send(timer_tools(available=True))
                             await asyncio.sleep(.65)
                             await wait_for_panel()
-                            send(timer_tools(available=True))
-                            await asyncio.sleep(.4)
-                        await wait_for_panel()
                 live.begin(channel_open=current() is not None)
                 label = f"Turn {len(live.turns)+1}/{LIMIT}"
                 self.status(f"{label} - waiting for model")
@@ -395,7 +395,9 @@ class GeminiTrial:
                     turn = live.turns[-1]
                     self.status(f"{label} - handoff to timer result "
                                 f"{(turn.timer_returned-turn.delivered)/1e6:.0f} ms, "
-                                f"current {bool(turn.identified)}, prior {turn.previous_seen}")
+                                f"current {bool(turn.identified)}, prior {turn.previous_seen}"
+                                + (f", finalized {(turn.identified-turn.changed)/1e6:.0f} ms"
+                                   if turn.identified else ""))
                 await stats()
                 await asyncio.sleep(.15)
             self.terminal = True

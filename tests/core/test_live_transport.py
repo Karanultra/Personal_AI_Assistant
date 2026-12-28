@@ -12,7 +12,8 @@ from providers.gemini_live import (
     timer_tools, turn_input,
 )
 from providers.live_transport import (
-    Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, TIMER_NAME, TIMER_NS,
+    BetweenRequests, Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, QUIET_NS,
+    RECIPIENT, TIMER_NAME, TIMER_NS,
     Transcript, Turn, p95, report,
 )
 from providers.settings import ProviderSettings
@@ -107,6 +108,34 @@ def test_timer_cannot_finish_after_idle_or_qualify_late_handoff():
     assert not late.timer_overlap()
 
 
+def test_quiet_period_restarts_on_activity_and_requires_idle():
+    quiet = BetweenRequests()
+    assert not quiet.settled(QUIET_NS)
+    quiet.activity(1)
+    assert not quiet.settled(QUIET_NS)
+    assert quiet.settled(QUIET_NS + 1)
+    quiet.activity(2 * QUIET_NS, busy=True)
+    quiet.activity(3 * QUIET_NS, busy=True)
+    assert quiet.excluded == 1 and not quiet.settled(5 * QUIET_NS)
+    quiet.activity(6 * QUIET_NS, busy=False)
+    quiet.activity(7 * QUIET_NS - 1)
+    assert not quiet.settled(7 * QUIET_NS)
+    assert quiet.settled(8 * QUIET_NS)
+
+
+def test_idle_cannot_close_an_incomplete_timer_as_an_observation():
+    turn = Turn(1)
+    with pytest.raises(Blocked, match="without calling"):
+        turn.finish(2, timer=True)
+    turn.start_timer({"name": TIMER_NAME, "call_id": "a"}, 3)
+    with pytest.raises(Blocked, match="pending"):
+        turn.finish(4, timer=True)
+    turn.take_elapsed(TIMER_NS + 3)
+    with pytest.raises(Blocked, match="No changed frame"):
+        turn.finish(TIMER_NS + 4, timer=True)
+    assert not turn.end
+
+
 @pytest.mark.parametrize("value", ["", "  ", "short", "a" * 4097, "x" * 22 + "...",
                                   "multiple words pasted here", "x" * 25 + "\x00",
                                   "x" * 20 + "\u2026", "x" * 20 + "\ny"])
@@ -176,7 +205,7 @@ def test_stop_before_open_is_terminal():
     live.stop()
     assert grant.revoked.is_set()
     for operation in (live.open, live.take, live.begin, live.take_elapsed,
-                      live.reset_panel, live.ready_handed_off):
+                      live.reset_panel, live.ready_for_request):
         with pytest.raises(Blocked):
             operation()
     assert not live.handoffs and not live.turns
