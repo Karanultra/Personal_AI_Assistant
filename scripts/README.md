@@ -327,6 +327,15 @@ in a local, interactive PowerShell session with transcription disabled.
 4. Report only the aggregate counts, latency, stage and outcome. Keep identifiers,
    transcripts, raw diagnostics and key material private.
 
+For an assisted run, append `--auto-change` to the live command. Enter the key
+in the masked window, choose only **Public word panel - Windows Agent** and
+inspect the preview before clicking **Share panel with Google Gemini Live 1**.
+Keep the panel in front. The trial changes the visible words once per pending
+turn after at least half a second and a fresh preview. It sends no mouse or
+keyboard input. Stop or Esc remains available. The report labels assisted
+changes separately and returns directly to the caller. No manual change clicks
+are needed. Report this as an assisted trial, never as hand-operated changes.
+
 The [WebRTC trial](https://aistudio.google.com/docs/live-api/live-interactions#webrtc)
 uses a native video track and a fixed text instruction. No microphone is opened.
 Received audio is discarded. WebRTC involves sending connection metadata to

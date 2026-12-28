@@ -18,6 +18,7 @@ RECIPIENT = "gemini-live-1"
 SECOND = 1_000_000_000
 LIMIT = 30
 MAX_AGE = SECOND // 4
+CHANGE_DELAY = SECOND // 2
 
 
 class Blocked(RuntimeError):
@@ -52,6 +53,12 @@ class Turn:
     identified: int = 0
     end: int = 0
     paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
+
+    def assisted_change_due(self, now: int) -> bool:
+        """Wait for motion during this pending turn and a recent local preview."""
+        return (not self.changed and not self.end and now - self.start >= CHANGE_DELAY
+                and bool(self.paints) and self.start <= self.paints[-1][0]
+                <= self.paints[-1][1] <= now <= self.paints[-1][0] + MAX_AGE)
 
     def observe(self, text: str, now: int) -> None:
         if (not self.delivered or self.end or self.identified
@@ -209,17 +216,19 @@ class LiveTransport:
                 raise Blocked("No available model turn")
             self.requested = True
 
-    def can_change(self):
+    def can_change(self, *, assisted=False):
         with self._lock:
-            return self._turn is not None and not self._turn.changed
+            t = self._turn
+            return (t is not None and not t.changed and not self.grant.revoked.is_set()
+                    and (not assisted or t.assisted_change_due(perf_counter_ns())))
 
-    def change(self, words: str) -> int:
-        """Called by the operator's paint handler. No word goes to a text input."""
+    def change(self, words: str, *, assisted=False) -> int:
+        """Change the real panel only. No word goes to a text input."""
         with self._lock:
             now = perf_counter_ns()
             self._check(now)
             t = self._turn
-            if not t or t.changed:
+            if not t or t.changed or (assisted and not t.assisted_change_due(now)):
                 return self._revision
             self._revision += 1
             self._latest = None

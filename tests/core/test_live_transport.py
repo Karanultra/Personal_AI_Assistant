@@ -9,7 +9,7 @@ import pytest
 from perception.privacy import Disclosure
 from providers.gemini_live import decode_event, key_hint, session_config, turn_input
 from providers.live_transport import (
-    Blocked, Grant, LiveTransport, RECIPIENT, Turn, p95, report,
+    Blocked, CHANGE_DELAY, Grant, LiveTransport, MAX_AGE, RECIPIENT, Turn, p95, report,
 )
 from providers.settings import ProviderSettings
 from storage.secrets import SecretVault
@@ -86,6 +86,23 @@ def test_percentile_is_upper_nearest_rank():
     assert p95([]) is None
     assert p95(range(30)) == 28
     assert p95([3000, 20]) == 3000
+
+
+def test_assisted_change_requires_pending_interval_and_recent_paint():
+    # Arithmetic boundaries only. No capture or provider evidence is generated.
+    start = perf_counter_ns()
+    due = start + CHANGE_DELAY
+    turn = Turn(start)
+    assert not turn.assisted_change_due(due)
+    turn.paints.append((due - 2, due - 1))
+    assert not turn.assisted_change_due(due - 1)
+    assert turn.assisted_change_due(due)
+    assert not turn.assisted_change_due(due + MAX_AGE)
+    turn.changed = due
+    assert not turn.assisted_change_due(due + 1)
+    turn.changed = 0
+    turn.end = due
+    assert not turn.assisted_change_due(due + 1)
 
 
 def test_no_pending_interval_or_absent_media_cannot_pass():
