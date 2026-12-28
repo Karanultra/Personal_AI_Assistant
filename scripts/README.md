@@ -17,6 +17,7 @@
 | `check_contracts.py` | Review the documented proposal and result contracts offline for [#47](https://github.com/Karanultra/Personal_AI_Assistant/issues/47). |
 | `check_secret_vault.py` | Verify Windows credential storage and offline restarts with disposable data for [#51](https://github.com/Karanultra/Personal_AI_Assistant/issues/51). |
 | `check_sampled_guide.py` | Check public sample handling and refusal offline for [#44](https://github.com/Karanultra/Personal_AI_Assistant/issues/44). |
+| `check_live_guide.py` | Verify the dedicated public panel offline, then optionally test Gemini Live 1 for [#46](https://github.com/Karanultra/Personal_AI_Assistant/issues/46). |
 | `run_random_live_tasks.py` | Generates randomized unseen prompts with expected safety invariants for manual user verification. |
 | `run_live_manual_tests.py` | Legacy manual desktop test script (do **not** use to validate P01–P02 preview). |
 | `run_final_real_world_acceptance.py` | Legacy acceptance script (do **not** use to validate P01–P02 preview). |
@@ -268,6 +269,81 @@ a current request before a read-only proposal can be returned. The catalog's
 `gemini-jpeg` profile selects the sampled comparison only. No Live WebSocket
 events are sent or decoded. This check establishes neither provider compatibility
 nor model awareness during a pending decision.
+
+### Check visual updates during a pending task on Windows
+
+This operator trial requires a single 1920 × 1080 SDR display. Use the project
+virtual environment from the repository root. The native build also requires
+Visual Studio 2022 C++ tools and the Windows SDK. Run these setup commands once.
+
+```powershell
+& .\.venv\Scripts\python.exe -B -m pip install --only-binary=:all: -r scripts\requirements-live.txt
+cmake -S native/capture_host -B build/capture -G "Visual Studio 17 2022" -A x64
+cmake --build build/capture --config Release --target public_panel capture_host
+```
+
+#### Check the panel without a key
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_live_guide.py
+```
+
+1. Click **Choose public window**. In the Windows picker use window mode and
+   select only **Public word panel - Windows Agent**. Do not select a display.
+2. Keep that window in front and the pointer below the white panel. The trial
+   checks the window at its initial size and again at full screen. The preview
+   should show the approved public panel. A mismatched image cannot be shared.
+3. Wait two seconds or click **Finish offline check**. Confirm cleanup in PowerShell. This step
+   uses no credentials or Google connection. Stop here if it fails.
+
+#### Optional operator-authorized connection
+
+Check the [Projects page](https://aistudio.google.com/projects) for **Free tier**
+with billing disabled on the exact project used for the key. The script relies on
+your confirmation. It cannot verify a project's billing state from the key.
+Cancel if unsure. Do not link billing or upgrade. Google may use unpaid content
+for product improvement and human review under its
+[terms](https://aistudio.google.com/docs/terms#unpaid-services).
+
+Use a dedicated [Gemini API key](https://aistudio.google.com/api-keys) for
+this test. Never send it to chat, logs, screenshots or GitHub. Run this command
+in a local, interactive PowerShell session with transcription disabled.
+
+```powershell
+& .\.venv\Scripts\python.exe -B .\scripts\check_live_guide.py --live
+```
+
+1. In the separate **Gemini test key** dialog, paste the full key in the masked
+   field, confirm the project tier and choose **Continue to local preview**.
+   Never paste a key in the console. Cancel if the field stays empty.
+   The trial uses a temporary current-user DPAPI vault. Normal exit removes
+   the protected record. Revoke the dedicated key in AI Studio after use.
+2. Choose the same public window again. Review the local preview before clicking
+   **Share panel with Google Gemini Live 1**. Only that click allows a connection.
+   Stop or Esc cancels. Focus loss, a layout change or stale media ends sharing.
+3. Click **Change words now** once when it lights up during each pending task.
+   Keep the pointer away from the white area. Do not type or read out the words.
+   Observe the updated local preview. The trial stops at 30 turns or five minutes.
+4. Report only the aggregate counts, latency, stage and outcome. Keep identifiers,
+   transcripts, raw diagnostics and key material private.
+
+The [WebRTC trial](https://aistudio.google.com/docs/live-api/live-interactions#webrtc)
+uses a native video track and a fixed text instruction. No microphone is opened.
+Received audio is discarded. WebRTC involves sending connection metadata to
+Google. Only the opaque 640 × 360 public drawing matched against the selected
+capture may be supplied to the encoder. There is no general desktop export,
+JPEG fallback, retry, recording, local input automation or authorization to act.
+Stopping cuts local admission. In-flight traffic may arrive later.
+
+Assess only the read-only portions of [G01](../docs/MASTER_PLAN.md#g01) and
+[G02](../docs/MASTER_PLAN.md#g02). Count a correct pair only from a model
+transcript after video handoff and before the same turn goes idle.
+Require 30 distinct changes during at least two seconds of pending work per turn,
+at least 27 correct, p95 update below 3 seconds, at least 15 local frames/s,
+p95 paint below 150 ms and no source or paint gap over 250 ms. A missing overlap,
+incomplete trial or failed target keeps live qualification blocked. RTP packet
+counts do not identify which frames the model used. This trial cannot establish
+awareness during desktop actions or authorize a release.
 
 ### Time picker recovery on Windows
 
