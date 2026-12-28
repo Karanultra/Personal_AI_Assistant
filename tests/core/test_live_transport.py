@@ -9,7 +9,7 @@ import pytest
 from perception.privacy import Disclosure
 from providers.gemini_live import (
     answer_error, candidate_foundations, decode_event, key_hint, report_ack, session_config, timer_result,
-    timer_tools, turn_input,
+    structured_tools, timer_tools, turn_input,
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
@@ -77,6 +77,22 @@ def test_pending_report_and_pending_idle_have_distinct_diagnostics():
     turn.reported = TIMER_NS + 3
     assert turn.timer_phase(structured=True) == "awaiting idle"
     assert turn.timer_phase() == "awaiting finalized speech"
+
+
+def test_structured_calls_only_withdraw_permissions_until_idle():
+    original = session_config(timer=True, structured=True)
+    for stage, remaining in ((TIMER_NAME, original["tools"][1:]), (REPORT_NAME, []),
+                             ("idle", original["tools"])):
+        update = json.loads(structured_tools(after=stage))
+        assert set(update) == {"event_type", "tools", "system_instruction"}
+        assert update["event_type"] == "interaction.update"
+        assert update["tools"] == remaining
+        if stage == "idle":
+            assert update["system_instruction"] == original["system_instruction"]
+        else:
+            assert TIMER_NAME not in update["system_instruction"]
+    with pytest.raises(Blocked, match="Invalid structured stage"):
+        structured_tools(after="untrusted")
 
 
 @pytest.mark.parametrize("args", [

@@ -83,8 +83,8 @@ def session_config(*, timer=False, structured=False) -> dict:
             "parameters": {"type": "object", "properties": {}},
         }]
     if structured:
-        # The pending turn may still use the original declarations after an
-        # interaction.update. Keep the protocol fixed and enforce order locally.
+        # Make the report schema available at planning time. Do not rely on
+        # the service picking up a newly added tool within a pending turn.
         config["tools"].append({
             "type": "function", "name": REPORT_NAME,
             "description": "After elapsed, submit the two observed words once in visual order.",
@@ -101,6 +101,25 @@ def timer_tools(*, available: bool) -> str:
     return json.dumps({"event_type": "interaction.update",
                        "system_instruction": config["system_instruction"] if available else _READ_ONLY,
                        "tools": config["tools"] if available else []})
+
+
+def structured_tools(*, after: str) -> str:
+    """Narrow the original declarations after each call, independently of its score."""
+    config = session_config(timer=True, structured=True)
+    if after == TIMER_NAME:
+        tools = [tool for tool in config["tools"] if tool["name"] == REPORT_NAME]
+        instruction = (_OBSERVE + " This round's wait has already started. On elapsed, "
+                       "call report_pair once with the latest two video words, top then bottom. "
+                       "Use unknown if unreadable. No speech.")
+    elif after == REPORT_NAME:
+        tools = []
+        instruction = _OBSERVE + " The round is over. Remain silent until the next numbered request."
+    elif after == "idle":
+        tools, instruction = config["tools"], config["system_instruction"]
+    else:
+        raise Blocked("Invalid structured stage")
+    return json.dumps({"event_type": "interaction.update",
+                       "system_instruction": instruction, "tools": tools})
 
 
 def timer_result(call_id: str) -> str:
@@ -340,12 +359,14 @@ class GeminiTrial:
                     if self.terminal:
                         return
                 permitted = live.receive_events(event)
-                if permitted == TIMER_NAME and not live.structured:
+                if permitted == TIMER_NAME:
                     # Withdraw immediately, allowing the full fixed interval for
                     # the configuration to propagate before returning elapsed.
-                    send(timer_tools(available=False))
+                    send(structured_tools(after=TIMER_NAME) if live.structured
+                         else timer_tools(available=False))
                     restore_tool = True
                 elif permitted == REPORT_NAME:
+                    send(structured_tools(after=REPORT_NAME))
                     send(report_ack(call_key(event)))
             except Blocked as error:
                 self.failure = self.failure or str(error)
@@ -420,7 +441,8 @@ class GeminiTrial:
                     async with asyncio.timeout(8):
                         await wait_for_panel()
                         if restore_tool:
-                            send(timer_tools(available=True))
+                            send(structured_tools(after="idle") if live.structured
+                                 else timer_tools(available=True))
                             restore_tool = False
                             await asyncio.sleep(.65)
                             await wait_for_panel()
@@ -447,9 +469,11 @@ class GeminiTrial:
                         raise Blocked("Too many starts without a timer or challenge")
                 elif live.timer:
                     turn = live.turns[-1]
+                    timing = (f", report {(turn.reported-turn.timer_returned)/1e6:.0f} ms after elapsed"
+                              if turn.reported else "")
                     self.status(f"{label} - handoff to timer result "
                                 f"{(turn.timer_returned-turn.delivered)/1e6:.0f} ms, "
-                                f"current {bool(turn.identified)}, prior {turn.previous_seen}"
+                                f"current {bool(turn.identified)}, prior {turn.previous_seen}{timing}"
                                 + (f", update {(turn.identified-turn.changed)/1e6:.0f} ms"
                                    if turn.identified else ""))
                 await stats()
