@@ -81,6 +81,42 @@ def reported_pair(event: dict) -> str:
 
 
 @dataclass(slots=True)
+class RequestOutput:
+    """Per-start nonblank fragment counts. Never retain text or provider labels."""
+
+    model: int = 0
+    user: int = 0
+    other: int = 0
+    interim: int = 0
+    before_progress: int = 0
+
+    def note(self, event: dict, *, in_progress: bool) -> None:
+        text = event.get("text")
+        if text is not None and not isinstance(text, str):
+            raise Blocked("Invalid transcript text")
+        if not text or not text.strip():
+            return
+        source = event.get("source")
+        if source == "model":
+            self.model += 1
+        elif source == "user":
+            self.user += 1
+        else:
+            self.other += 1
+        self.interim += event.get("transcription_type") == "interim"
+        self.before_progress += not in_progress
+
+    @property
+    def seen(self) -> bool:
+        return bool(self.model or self.user or self.other)
+
+    def summary(self) -> str:
+        return (f"Last start nonblank transcript fragments: model={self.model}, "
+                f"user={self.user}, other={self.other}. Interim={self.interim}, "
+                f"before in_progress={self.before_progress}.")
+
+
+@dataclass(slots=True)
 class Transcript:
     """Keep only a bounded in-progress transcript. Drop it when the turn ends."""
 
@@ -322,6 +358,7 @@ class BetweenRequests:
     late_reports: int = 0
     missing_report: bool = False
     receipt_pending_idle: bool = False
+    needs_restore: bool = False
 
     def activity(self, now: int, *, busy: bool | None = None) -> None:
         self.quiet_since = now
@@ -335,8 +372,16 @@ class BetweenRequests:
     def close_structured(self, turn: Turn, now: int) -> str | None:
         """Close tool access at idle even on an empty start or missing reply."""
         self.activity(now, busy=False)
+        self.needs_restore = True
         self.missing_report = bool(turn.end and turn.timer_overlap() and not turn.reported)
         return None if turn.reported else WITHDRAW_TOOLS
+
+    def restored(self, now: int) -> None:
+        """Start a fresh quiet interval after sending the next tool setup."""
+        if not self.needs_restore or not self.settled(now):
+            raise Blocked("Structured setup outside a quiet interval")
+        self.needs_restore = False
+        self.activity(now)
 
     def discard_late(self, event: dict, now: int, seen: set[str]) -> str:
         """Acknowledge at most one missing report. Never reopen a measured turn."""
@@ -453,7 +498,7 @@ class LiveTransport:
         self.between = BetweenRequests()
         self._calls: set[str] = set()
         self.requested = False
-        self._transcript_seen = False
+        self.request_output = RequestOutput()
         self._text: dict[str, Transcript] = {}
         self.model_starts = self.final_deltas = self.status_updates = 0
 
@@ -560,6 +605,14 @@ class LiveTransport:
             if t and sample.source_ns >= t.start and len(t.paints) < 2000:
                 t.paints.append((sample.source_ns, perf_counter_ns()))
 
+    def structured_setup_sent(self):
+        with self._lock:
+            now = perf_counter_ns()
+            self._check(now)
+            if not self.structured or self.requested or self._turn or not self._settled(now):
+                raise Blocked("Unexpected structured setup")
+            self.between.restored(now)
+
     def begin(self, *, channel_open=False):
         with self._lock:
             now = perf_counter_ns()
@@ -567,12 +620,12 @@ class LiveTransport:
             if (channel_open is not True or self.requested or self.between.busy
                     or self._turn or len(self.turns) >= LIMIT):
                 raise Blocked("No available model turn")
-            if self.timer and not self._settled(now):
+            if self.timer and (self.between.needs_restore or not self._settled(now)):
                 raise Blocked("Neutral panel or provider not ready before request")
             check_start_budget(self.starts, self.empty_starts, timer=self.timer)
             self.between.missing_report = False
             self.starts += 1
-            self._transcript_seen = False
+            self.request_output = RequestOutput()
             self.requested = True
 
     def challenge_count(self) -> int:
@@ -658,13 +711,9 @@ class LiveTransport:
             self._check(now)
             kind = event.get("event_type")
             if self.timer and self.requested and kind == "output.transcript.delta":
-                # Even interim speech or output before in_progress rules out
-                # an empty start. Structured mode keeps only this one bit.
-                text = event.get("text")
-                if text is not None and not isinstance(text, str):
-                    raise Blocked("Invalid transcript text")
-                if text and text.strip():
-                    self._transcript_seen = True
+                # Every nonblank delta disqualifies an empty start, even if
+                # it is interim, unlabelled or arrived before in_progress.
+                self.request_output.note(event, in_progress=self._turn is not None)
             if self.timer and not self.requested and kind in {
                     "output.transcript.start", "output.transcript.delta", "output.transcript.stop"}:
                 self.between.activity(now)
@@ -724,7 +773,7 @@ class LiveTransport:
                     if self._turn:
                         completed = self._turn
                         if self.timer and self._turn.empty_start(
-                                transcript_seen=self._transcript_seen):
+                                transcript_seen=self.request_output.seen):
                             self.empty_starts += 1
                             self.between.activity(now, busy=False)
                         else:

@@ -16,7 +16,7 @@ from providers.gemini_live import (
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
     MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
-    REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS, WITHDRAW_TOOLS,
+    REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS, WITHDRAW_TOOLS, RequestOutput,
     Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
@@ -109,15 +109,15 @@ def test_rejection_diagnostics_do_not_echo_server_text_or_unknown_reasons():
     assert "API_KEY_INVALID" not in rejection_hint(429, None, payload)
 
 
-def test_structured_calls_stay_withdrawn_until_next_request():
+def test_structured_calls_stay_withdrawn_until_explicit_preparation():
     original = session_config(timer=True, structured=True)
     for stage, remaining in ((TIMER_NAME, original["tools"][1:]), (REPORT_NAME, []),
-                             (WITHDRAW_TOOLS, []), ("begin", original["tools"])):
+                             (WITHDRAW_TOOLS, []), ("prepare", original["tools"])):
         update = json.loads(structured_tools(after=stage))
         assert set(update) == {"event_type", "tools", "system_instruction"}
         assert update["event_type"] == "interaction.update"
         assert update["tools"] == remaining
-        if stage == "begin":
+        if stage == "prepare":
             assert update["system_instruction"] == original["system_instruction"]
         else:
             assert TIMER_NAME not in update["system_instruction"]
@@ -125,6 +125,8 @@ def test_structured_calls_stay_withdrawn_until_next_request():
         structured_tools(after="untrusted")
     with pytest.raises(Blocked, match="Invalid structured stage"):
         structured_tools(after="idle")
+    with pytest.raises(Blocked, match="Invalid structured stage"):
+        structured_tools(after="begin")
 
 
 @pytest.mark.parametrize("args", [
@@ -281,6 +283,28 @@ def test_output_without_a_timer_is_not_an_empty_start():
     assert turn.replies == 1 and not turn.empty_start()
     with pytest.raises(Blocked, match="without calling the timer"):
         turn.finish(3, timer=True)
+
+
+@pytest.mark.parametrize("source,category", [
+    ("model", "model"), ("user", "user"), ("untrusted", "other"), (None, "other"),
+])
+def test_pre_timer_fragments_block_replacement_without_retaining_text(source, category):
+    output = RequestOutput()
+    for value in (None, "", " \n"):
+        output.note({"text": value}, in_progress=False)
+    assert Turn(1).empty_start(transcript_seen=output.seen)
+    output.note({"source": source, "text": "private", "transcription_type": "interim"},
+                in_progress=False)
+    assert not Turn(1).empty_start(transcript_seen=output.seen)
+    output.note({"source": source, "text": "private", "transcription_type": "final"},
+                in_progress=True)
+    assert getattr(output, category) == 2
+    assert output.before_progress == output.interim == 1
+    assert f"{category}=2" in output.summary()
+    assert all(word not in output.summary() + repr(output) for word in ("private", "untrusted"))
+    with pytest.raises(Blocked, match="Invalid transcript text"):
+        output.note({"text": ["private"]}, in_progress=True)
+    assert not RequestOutput().seen
 
 
 def test_fixed_deadline_has_no_dependency_on_words_or_media():
@@ -489,6 +513,31 @@ def test_quiet_period_restarts_on_activity_and_requires_idle():
     assert quiet.settled(8 * QUIET_NS)
 
 
+def test_structured_setup_separates_neutral_and_post_update_quiet_periods():
+    gap = BetweenRequests()
+    gap.activity(1)
+    with pytest.raises(Blocked, match="outside a quiet interval"):
+        gap.restored(1 + QUIET_NS)
+    # Even a replaceable empty start withdraws the tools.
+    idle = 2 * QUIET_NS
+    assert gap.close_structured(Turn(1), idle) == WITHDRAW_TOOLS
+    assert gap.needs_restore
+    with pytest.raises(Blocked, match="outside a quiet interval"):
+        gap.restored(idle + QUIET_NS - 1)
+    prepared = idle + QUIET_NS
+    gap.restored(prepared)
+    assert not gap.needs_restore
+    assert not gap.settled(prepared + QUIET_NS - 1)
+    assert gap.settled(prepared + QUIET_NS)
+    with pytest.raises(Blocked, match="outside a quiet interval"):
+        gap.restored(prepared + QUIET_NS)
+    gap.activity(prepared + QUIET_NS, busy=True)
+    assert not gap.settled(prepared + 3 * QUIET_NS)
+    gap.activity(prepared + 3 * QUIET_NS, busy=False)
+    assert not gap.settled(prepared + 4 * QUIET_NS - 1)
+    assert gap.settled(prepared + 4 * QUIET_NS)
+
+
 def test_after_idle_even_an_exact_report_is_discarded_and_requires_fresh_idle():
     turn = Turn(1, words="blue sky", timer_started=2, timer_id="wait", changed=3, delivered=4)
     assert turn.elapsed_calls(TIMER_NS + 2) == ("wait",)
@@ -634,7 +683,7 @@ def test_stop_before_open_is_terminal():
     live.stop()
     live.stop()
     assert grant.revoked.is_set()
-    for operation in (live.open, live.take, live.begin, live.take_elapsed,
+    for operation in (live.open, live.take, live.begin, live.structured_setup_sent, live.take_elapsed,
                       live.reset_panel, live.ready_for_request):
         with pytest.raises(Blocked):
             operation()

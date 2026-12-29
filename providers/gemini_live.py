@@ -23,10 +23,11 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = "Call wait_interval once now. After elapsed, read only the two current words."
-_REPORT_TASK = "Call wait_interval once now. Read the new video lines silently until elapsed."
+_REPORT_TASK = "Call wait_interval once now, silently. The panel starts blank. Do not speak."
 _OBSERVE = "Observe only the public video panel. Respond in English."
 _REPORT_AFTER_WAIT = (
-    " Read the two large uppercase lines silently as they appear. Ignore the moving bar and dots. "
+    " Read only the two white words on the dark rectangle that appears during this wait. "
+    "Ignore the moving bar and dots. Never guess from previous rounds. "
     "Only the function result with status elapsed authorizes a reply. "
     "On elapsed immediately call report_pair once with the latest top and bottom lines in order. "
     "Use unknown for an unreadable line. No speech or repeated calls."
@@ -117,7 +118,7 @@ def structured_tools(*, after: str) -> str:
     elif after in (REPORT_NAME, WITHDRAW_TOOLS):
         tools = []
         instruction = _OBSERVE + " The round is over. Remain silent until the next numbered request."
-    elif after == "begin":
+    elif after == "prepare":
         tools, instruction = config["tools"], config["system_instruction"]
     else:
         raise Blocked("Invalid structured stage")
@@ -542,20 +543,21 @@ class GeminiTrial:
                     self.status("Waiting for neutral panel and idle")
                     async with asyncio.timeout(8):
                         await wait_for_panel()
-                        if restore_spoken_timer or (live.structured and live.starts):
-                            if restore_spoken_timer:
-                                send(timer_tools(available=True))
-                                restore_spoken_timer = False
-                            # Preserve the settling interval with structured tools off.
+                        if live.structured and live.starts:
+                            # Separate setup from input. Sending the update is
+                            # not evidence the service has applied it yet.
+                            send(structured_tools(after="prepare"))
+                            live.structured_setup_sent()
+                            await wait_for_panel()
+                        elif restore_spoken_timer:
+                            send(timer_tools(available=True))
+                            restore_spoken_timer = False
                             await asyncio.sleep(.65)
                             await wait_for_panel()
                 live.begin(channel_open=current() is not None)
                 before = len(live.turns)
                 label = f"Change {before+1}/{LIMIT}" if live.timer else f"Turn {before+1}/{LIMIT}"
                 self.status(f"{label} - waiting for model")
-                # Restore just before input, with no intervening await.
-                if live.structured and live.starts > 1:
-                    send(structured_tools(after="begin"))
                 send(turn_input(timer=live.timer, start_number=live.starts,
                                 structured=live.structured))
                 try:
