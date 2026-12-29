@@ -1,5 +1,7 @@
 # Interface and interaction plan
 
+The [approved D09 controls and user checks](../validation/SESSION_CONTROLS.md) cover shortcut conflicts, visible Stop, voice, focus, accessibility, pacing and takeover. The design decision leaves live verification pending.
+
 ## Mandatory live status
 
 Display local capture, model input, current-screen understanding, correction handling, target freshness and local control as separate capabilities. A preview never earns a live-AI badge. Use the exact mode labels in [the provider plan](05_AI_MODEL_COMPARISON.md#user-visible-modes), including “Sampled AI mode — live AI monitoring unavailable.”

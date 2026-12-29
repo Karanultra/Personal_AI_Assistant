@@ -119,7 +119,7 @@ Separate trusted local window. **No preselected approval, no auto-approve on tim
 - Every control is keyboard-reachable with visible focus outline and explicit `accessibleName` / `accessibleDescription`.
 - Status indicators always pair **text + icon/shape + colour** (never colour alone).
 - Support scalable text, system light/dark or high-contrast theme, and reduced motion.
-- Primary shortcut proposal (`D09`, pending `@Karanultra` approval): `Ctrl+Alt+Q` (conflict-checked; disables `Act` mode on conflict) + `Double Escape` supplementary + always-visible `Stop` button.
+- [D09 defaults and user checks](../validation/SESSION_CONTROLS.md) specify configurable `Ctrl+Shift+Space` to open and `Ctrl+Alt+Q` to Stop. Show only working bindings. An activation conflict preserves taskbar access. Emergency shortcut failure disables Act. Guide then requires a warning and a working visible Stop. Double Escape is supplementary only.
 
 ---
 
@@ -140,8 +140,8 @@ Plain immutable dataclasses/tuples emitted across the Qt boundary (zero COM, net
 
 ---
 
-## 5. Open Decisions Tied to These Screens
+## 5. Decisions Tied to These Screens
 
-1. **`D09` (`#126`):** Confirm default emergency hotkey (`Ctrl+Alt+Q`), Push-to-Talk default, and whether hotkey conflict check also blocks anything in Guide mode.
+1. **[D09](../validation/SESSION_CONTROLS.md)** was approved for design on 29 December 2026. Start with microphone and speech output off. Default to push-to-talk after consent. Keep focus in the user's app during status updates and require explicit Resume after takeover. Runtime verification remains pending.
 2. **`D02` (`#120`):** Confirm exact disclosure wording and private takeover transitions.
 3. **Contract sign-off:** `@Karanultra` confirms or adjusts the Section 4 event fields before `P04-T03` / `P09` coding begins.
