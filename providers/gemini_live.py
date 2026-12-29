@@ -554,8 +554,8 @@ class GeminiTrial:
                     async with asyncio.timeout(14):
                         while live.requested:
                             if live.timer:
-                                call_id = live.take_elapsed()
-                                if call_id is not None:
+                                for call_id in live.take_elapsed():
+                                    # send() checks the grant before each receipt.
                                     send(timer_result(call_id))
                             await asyncio.sleep(.02)
                 except TimeoutError:

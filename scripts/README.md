@@ -370,8 +370,9 @@ of the timer and switches to a fixed reading instruction. It does not wait
 for the timer deadline to send that update. The instruction is independent
 of the screen.
 It restores the timer between requests. A repeat delivery of the same
-call ID during the same turn gets no second result. A distinct second
-call or a call with arguments stops the trial. If the model goes idle without
+call ID during the same turn gets no second result. In speech mode a
+distinct second call stops the trial. Arguments are rejected in both modes.
+If the model goes idle without
 calling the timer, a start is replaceable only when no challenge appeared
 and no transcript content arrived during the request. Even an interim fragment
 or speech during structured mode rules out replacement. Only timed mode
@@ -403,7 +404,16 @@ successful timed run would establish awareness during a task with a timer,
 leaving uninterrupted mid-speech recognition unverified.
 
 To test a direct reply, append `--report-pair` to the timed command. Review
-the extra consent notice before sharing. The client declares both functions
+the extra consent notice before sharing. In this mode only, a second
+argument-free timer request with a fresh ID can share the original timer
+before its 1.35-second deadline and before the first report. Both IDs receive
+the same fixed `elapsed` status when that timer expires. This never restarts
+the timer, reveals screen data, changes the panel again or extends the turn.
+The summary counts shared timers separately from repeat deliveries. A third
+distinct timer ID, reuse from a previous turn, or a new timer request after
+the deadline or first report stops the trial.
+
+The client declares both functions
 at session creation. It requests removal of each function after one call
 and restores both only between rounds. It enforces one timer followed by
 one scored answer even if a remote update takes effect late. The report function
