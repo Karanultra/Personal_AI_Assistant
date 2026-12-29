@@ -24,6 +24,7 @@ CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
 REPORT_NAME = "report_pair"
 RECEIPT_ONLY = "receipt_only"  # Local disposition, never a provider tool.
+SHARED_TIMER = "shared_timer"  # A waiter on the same deadline, no new tool.
 TIMER_NS = 1_350_000_000
 QUIET_NS = 650_000_000
 
@@ -124,30 +125,48 @@ class Turn:
     extra_report: bool = False
     timer_returned: int = 0
     timer_id: str = field(default="", repr=False)
+    waiter_id: str = field(default="", repr=False)
     paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
 
-    def start_timer(self, event: dict, now: int) -> bool:
+    def start_timer(self, event: dict, now: int, *, structured=False,
+                    seen: set[str] | None = None) -> str | None:
+        """Register a call without ever resetting a running timer."""
         key = call_key(event)
         if event.get("name") != TIMER_NAME:
             raise Blocked("Function other than the timer requested")
         if event.get("arguments") not in (None, {}):
             raise Blocked("Timer arguments rejected")
-        if self.timer_started:
-            if key == self.timer_id and not self.end:
-                # Ignore redelivery during this turn even if the one permitted
-                # result is already on the wire. Never execute or reply twice.
-                return False
-            raise Blocked("Second timer call after result" if self.timer_returned
-                          else "Second distinct timer call while pending")
-        if self.end or self.changed or now < self.start:
+        if self.end or now < self.start:
             raise Blocked("Timer call outside the permitted interval")
-        self.timer_id, self.timer_started = key, now
-        return True
+        if self.timer_started and key in (self.timer_id, self.waiter_id):
+            return None  # Same-turn redelivery, including after elapsed.
+        if seen is not None and key in seen:
+            raise Blocked("Repeated timer identifier")
+        if self.timer_started:
+            if self.timer_returned:
+                raise Blocked("Second timer call after result")
+            if not structured:
+                raise Blocked("Second distinct timer call while pending")
+            if (self.waiter_id or self.reported or not self.timer_id
+                    or not self.timer_started <= now < self.timer_started + TIMER_NS):
+                raise Blocked("Extra timer call outside the permitted pending interval")
+            # A second ID can await the same result even after the panel
+            # changes. No additional challenge, timer or tool update.
+            self.waiter_id = key
+            disposition = SHARED_TIMER
+        else:
+            if self.changed:
+                raise Blocked("Timer call outside the permitted interval")
+            self.timer_id, self.timer_started = key, now
+            disposition = TIMER_NAME
+        if seen is not None:
+            seen.add(key)
+        return disposition
 
     def route_report(self, event: dict, now: int, previous: str, seen: set[str]) -> str:
         """Score only the first answer. Discard at most one extra call before idle."""
         key = call_key(event)
-        if key in seen or key == self.timer_id:
+        if key in seen or key in (self.timer_id, self.waiter_id):
             raise Blocked("Repeated report identifier")
         if not self.reported:
             self.accept_report(event, now, previous)
@@ -167,7 +186,7 @@ class Turn:
 
     def accept_report(self, event: dict, now: int, previous: str) -> None:
         if (self.end or self.reported or not self.timer_started
-                or now <= self.timer_started or call_key(event) == self.timer_id):
+                or now <= self.timer_started or call_key(event) in (self.timer_id, self.waiter_id)):
             raise Blocked("Unexpected two-word report")
         pair = reported_pair(event)
         # The first valid report consumes the opportunity even when early
@@ -184,6 +203,13 @@ class Turn:
             return None
         self.timer_returned = now
         return self.timer_id
+
+    def elapsed_calls(self, now: int) -> tuple[str, ...]:
+        """Take the original timer result once for all current waiters."""
+        primary = self.take_elapsed(now)
+        if primary is None:
+            return ()
+        return (primary, self.waiter_id) if self.waiter_id else (primary,)
 
     def delivered_during_timer(self) -> bool:
         return (self.start <= self.timer_started < self.changed <= self.delivered
@@ -218,7 +244,7 @@ class Turn:
     def empty_start(self, *, transcript_seen: bool = False) -> bool:
         """Only a request without a tool, transcript content or challenge can be replaced."""
         return not (transcript_seen or self.replies
-                    or self.timer_started or self.timer_id or self.timer_returned
+                    or self.timer_started or self.timer_id or self.waiter_id or self.timer_returned
                     or self.revision or self.words or self.changed or self.delivered
                     or self.identified or self.reported or self.extra_report or self.end)
 
@@ -230,7 +256,7 @@ class Turn:
                 raise Blocked("Model went idle while the timer was pending")
             if not self.delivered or self.delivered >= self.timer_returned:
                 raise Blocked("No changed frame handed off during the timer")
-        self.timer_id = ""
+        self.timer_id = self.waiter_id = ""
         self.end = now
 
     def assisted_change_due(self, now: int) -> bool:
@@ -369,6 +395,7 @@ class LiveTransport:
         self.starts = 0
         self.empty_starts = 0
         self.repeated_deliveries = 0
+        self.shared_timers = 0
         self.discarded_reports = 0
         self.between = BetweenRequests()
         self._calls: set[str] = set()
@@ -402,7 +429,7 @@ class LiveTransport:
             self._text.clear()
             self._calls.clear()
             if self._turn:
-                self._turn.timer_id = ""
+                self._turn.timer_id = self._turn.waiter_id = ""
 
     def _check(self, now):
         g = self.grant
@@ -538,13 +565,13 @@ class LiveTransport:
                 return "awaiting in_progress"
             return self._turn.timer_phase(structured=self.structured) if self.timer else "awaiting idle"
 
-    def take_elapsed(self) -> str | None:
+    def take_elapsed(self) -> tuple[str, ...]:
         with self._lock:
             now = perf_counter_ns()
             self._check(now)
             if self.timer and self.requested and self._turn:
-                return self._turn.take_elapsed(now)
-            return None
+                return self._turn.elapsed_calls(now)
+            return ()
 
     def _change_allowed(self, now, assisted):
         t = self._turn
@@ -599,12 +626,14 @@ class LiveTransport:
                     if disposition == RECEIPT_ONLY:
                         self.discarded_reports += 1
                     return disposition
-                if not self._turn.start_timer(event, now):
+                disposition = self._turn.start_timer(
+                    event, now, structured=self.structured, seen=self._calls)
+                if disposition == SHARED_TIMER:
+                    self.shared_timers += 1
+                    return None
+                if disposition is None:
                     self.repeated_deliveries += 1
                     return None
-                if self._turn.timer_id in self._calls:
-                    raise Blocked("Repeated timer identifier")
-                self._calls.add(self._turn.timer_id)
                 return TIMER_NAME
             elif kind == "interaction.status_update":
                 self.status_updates += 1

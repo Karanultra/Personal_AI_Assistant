@@ -420,6 +420,7 @@ class Panel(QWidget):
                       f"Changes including interrupted turns: {live.challenge_count()}.")
                 print(f"Duplicate same-turn timer deliveries ignored: {live.repeated_deliveries}.")
                 if live.structured:
+                    print(f"Extra calls sharing the original timer: {live.shared_timers}.")
                     print(f"Extra reports discarded without scoring: {live.discarded_reports}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
             interrupted = live.interrupted_phase()
@@ -469,9 +470,9 @@ def prepare(vault, *, assisted, timed, structured):
         notice.setWordWrap(True)
         layout.addWidget(notice)
     if structured:
-        report_notice = QLabel("Only the first two-word report can score. The read-only checker "
-                               "discards up to one extra report per turn. Its fixed receipt "
-                               "reveals no words or score. It cannot control your desktop.")
+        report_notice = QLabel("One extra timer request can share the same elapsed result. "
+                               "Only the first two-word report can score. One extra report is "
+                               "discarded. Fixed receipts reveal no words or score.")
         report_notice.setWordWrap(True)
         layout.addWidget(report_notice)
     if assisted:
