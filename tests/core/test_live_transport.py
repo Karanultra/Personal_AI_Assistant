@@ -1,5 +1,6 @@
 """Offline parsing, timing and consent boundaries. No simulated Windows sources or model."""
 
+import asyncio
 import json
 from threading import Event
 from time import perf_counter_ns
@@ -7,6 +8,7 @@ from time import perf_counter_ns
 import pytest
 
 from perception.privacy import Disclosure
+from providers import gemini_live
 from providers.gemini_live import (
     answer_error, candidate_foundations, decode_event, key_hint, report_ack, session_config, timer_result,
     rejection_hint, structured_tools, timer_tools, turn_input,
@@ -390,6 +392,59 @@ def test_stop_before_open_is_terminal():
         with pytest.raises(Blocked):
             operation()
     assert not live.handoffs and not live.turns
+
+
+def test_startup_timeout_reports_last_stage_without_revealing_exception(monkeypatch):
+    live = LiveTransport(Grant(None, 1, RECIPIENT, False, False, Event()),
+                         foreground=forbidden, match=forbidden)
+    trial = gemini_live.GeminiTrial(live)
+
+    async def check():
+        assert gemini_live._STARTUP_SECONDS == 14
+        with pytest.raises(Blocked) as failure:
+            async with trial._startup_deadline():
+                trial.status("Create interaction")
+                async with asyncio.timeout(0):
+                    await asyncio.sleep(0)
+        assert "Create interaction failed (TimeoutError)" in str(failure.value)
+
+        monkeypatch.setattr(gemini_live, "_STARTUP_SECONDS", 0)
+        with pytest.raises(Blocked) as failure:
+            async with trial._startup_deadline():
+                trial.status("Negotiate video: awaiting response headers")
+                await asyncio.sleep(0)
+        assert str(failure.value).startswith(
+            "Negotiate video: awaiting response headers failed (startup deadline) after ")
+        assert str(failure.value).endswith(" s of startup")
+
+    asyncio.run(check())
+
+
+def test_startup_cancellation_propagates():
+    live = LiveTransport(Grant(None, 1, RECIPIENT, False, False, Event()),
+                         foreground=forbidden, match=forbidden)
+    trial = gemini_live.GeminiTrial(live)
+
+    async def check():
+        async with trial._startup_deadline():
+            asyncio.current_task().cancel()
+            await asyncio.sleep(0)
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(check())
+
+
+def test_signaling_reserves_remaining_startup_time_for_response():
+    aiohttp = pytest.importorskip("aiohttp")
+
+    async def check():
+        async with gemini_live._signaling_http(forbidden) as http:
+            assert http.timeout.total is None
+            assert http.timeout.connect == 5 < http.timeout.ceil_threshold
+            assert not http.trust_env and isinstance(http.cookie_jar, aiohttp.DummyCookieJar)
+        assert http.closed
+
+    asyncio.run(check())
 
 
 def test_closed_grant_reports_the_initial_stop_without_access():

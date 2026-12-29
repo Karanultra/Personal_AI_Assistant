@@ -327,6 +327,13 @@ in a local, interactive PowerShell session with transcription disabled.
 4. Report only the aggregate counts, latency, stage and outcome. Keep identifiers,
    transcripts, raw diagnostics and key material private.
 
+Video startup has one 14-second deadline for the offer, both HTTP requests,
+the event channel and initial video packets. Each HTTP connection has up to
+five seconds within that budget. A timeout stops the trial without retrying.
+Report the last stage and elapsed startup time. Waiting for response headers
+does not prove that Google received the request. If no turn started, G01 and
+G02 remain unmeasured. Check quota before authorizing another attempt.
+
 On an HTTP 400, 401 or 403 rejection, the trial can show a known error code.
 For `API_KEY_INVALID`, use **Copy API key** for the dedicated test key
 and paste it only in the masked field. Never post the key or raw response.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import asynccontextmanager
 from fractions import Fraction
 import json
 import re
@@ -15,6 +16,7 @@ from providers.live_transport import (
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 _ROUTE = "gemini-rtc"
+_STARTUP_SECONDS = 14
 _TASK = (
     "Watch the video. Count slowly from one to three, one number per second. "
     "Check the live video again between numbers. Read the latest two words together "
@@ -253,17 +255,38 @@ def answer_error(error: ValueError) -> str:
     return "ValueError" + location
 
 
+def _signaling_http(status):
+    """Use only inside the trial's single startup deadline."""
+    import aiohttp
+
+    trace = aiohttp.TraceConfig()
+
+    async def writing_body(_session, context, _params):
+        # Only the fixed stage name may leave the transport. The trace
+        # parameters include the interaction URL and local offer.
+        status(f"{context.trace_request_ctx}: awaiting response headers")
+
+    trace.on_request_chunk_sent.append(writing_body)
+    return aiohttp.ClientSession(
+        # Bound connection setup separately. Waiting for a response consumes
+        # the remaining startup time, shared by both requests and WebRTC.
+        timeout=aiohttp.ClientTimeout(total=None, connect=5, ceil_threshold=6),
+        trust_env=False, cookie_jar=aiohttp.DummyCookieJar(), trace_configs=[trace])
+
+
 async def _negotiate(http, pc, live, vault, handle, status):
     from aiohttp import ClientError
 
     async def post(stage, path, body):
         live.check()
-        status(stage)
+        status(f"{stage}: preparing request")
         # One direct TLS request per stage. Never place the key in a URL.
         with vault.load(_ROUTE, handle) as key:
             live.check()
             async with http.post(_ENDPOINT + path, json=body, allow_redirects=False,
+                                 trace_request_ctx=stage,
                                  headers={"x-goog-api-key": key.decode("ascii")}) as response:
+                status(f"{stage}: HTTP {response.status}, reading response")
                 if response.status in (400, 401, 403, 429):
                     # Never retry a grant. Read at most a small error envelope,
                     # and keep the HTTP status even when its body is truncated.
@@ -296,6 +319,7 @@ async def _negotiate(http, pc, live, vault, handle, status):
         return data
 
     from aiortc import RTCSessionDescription
+    status("Create video offer")
     await pc.setLocalDescription(await pc.createOffer())
     info = await post("Create interaction", "", session_config(
         timer=live.timer, structured=live.structured))
@@ -332,8 +356,19 @@ class GeminiTrial:
             self.answer_stage = text
         self.stage = text
 
+    @asynccontextmanager
+    async def _startup_deadline(self):
+        started = perf_counter_ns()
+        deadline = asyncio.timeout(_STARTUP_SECONDS)
+        try:
+            async with deadline:
+                yield
+        except TimeoutError as exc:
+            elapsed = (perf_counter_ns() - started) / 1e9
+            reason = "startup deadline" if deadline.expired() else type(exc).__name__
+            raise Blocked(f"{self.stage} failed ({reason}) after {elapsed:.2f} s of startup") from None
+
     async def run(self, vault, handle):
-        import aiohttp
         from aiortc import VideoStreamTrack
         from aiortc.mediastreams import MediaStreamError
         from aiortc.contrib.media import MediaBlackhole
@@ -468,11 +503,10 @@ class GeminiTrial:
 
         async def session():
             nonlocal restore_tool
-            async with asyncio.timeout(14):
-                async with aiohttp.ClientSession(
-                        timeout=aiohttp.ClientTimeout(total=5), trust_env=False,
-                        cookie_jar=aiohttp.DummyCookieJar()) as http:
+            async with self._startup_deadline():
+                async with _signaling_http(self.status) as http:
                     await _negotiate(http, pc, live, vault, handle, self.status)
+                self.status("Starting media receiver")
                 await sink.start()
                 while True:
                     await stats()
@@ -485,6 +519,7 @@ class GeminiTrial:
                     await asyncio.sleep(.04)
                 # The open channel permits a request. Only an actual provider
                 # status update may start a measured interval.
+                self.status("Waiting for video to settle")
                 await asyncio.sleep(.45)
             while len(live.turns) < LIMIT:
                 live.check()
