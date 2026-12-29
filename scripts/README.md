@@ -405,13 +405,14 @@ leaving uninterrupted mid-speech recognition unverified.
 
 To test a direct reply, append `--report-pair` to the timed command. Review
 the extra consent notice before sharing. In this mode only, a second
-argument-free timer request with a fresh ID can share the original timer
-before its 1.35-second deadline and before the first report. Both IDs receive
-the same fixed `elapsed` status when that timer expires. This never restarts
-the timer, reveals screen data, changes the panel again or extends the turn.
-The summary counts shared timers separately from repeat deliveries. A third
-distinct timer ID, reuse from a previous turn, or a new timer request after
-the deadline or first report stops the trial.
+argument-free timer request with a fresh ID can share the original result
+before the first report. If the 1.35-second timer is still pending, both IDs
+receive the same fixed `elapsed` status together. If the result was already
+sent, the extra ID receives that status immediately. Both cases use the
+same single extra slot. Neither changes the original start, elapsed time,
+panel or turn deadline. The summary counts pending and late requests
+separately from repeat deliveries. A third distinct timer ID, reuse from a
+previous turn or a new timer request after the first report stops the trial.
 
 The client declares both functions
 at session creation. It requests removal of each function after one call
@@ -421,8 +422,13 @@ cannot read the screen or control Windows. Only the first complete report
 can count. The changed panel must reach video handoff during the timer.
 The report must arrive after the timer returns `elapsed` and before idle.
 It must match the current pair exactly in visual order.
-The summary counts reports at or before elapsed separately. A wrong or early
-answer cannot be corrected by speech or another report.
+The structured panel draws the two words in separate high-contrast rows.
+The summary counts early reports separately. For incorrect first answers
+after elapsed, it counts responses containing `unknown` first, then reversed
+pairs, then one correct position and finally other misses. These local
+counts and the number of recognized updates taking at least three seconds
+reveal no words and never change the score. A wrong or early answer cannot
+be corrected by speech or another report.
 Before idle, the client can discard one extra well-formed report with a fresh
 call ID. It sends the same fixed receipt as for the first report. The extra
 pair is never compared with the panel. It cannot replace the first answer or timestamp,

@@ -141,8 +141,13 @@ class Panel(QWidget):
         image = QImage(*PANEL, QImage.Format.Format_RGB32)
         image.fill(QColor("#f7faf9"))
         with QPainter(image) as p:
-            label(p, QRect(0, 0, 640, 350), self.word.replace(" ", "\n").upper(),
-                  84, "#102e38", True)
+            if self.structured:
+                # Separate, high-contrast rows between the marker and motion bar.
+                for row, word in enumerate(self.word.split()):
+                    label(p, QRect(0, 24 + row * 154, 640, 154), word.upper(), 100, "#000000", True)
+            else:
+                label(p, QRect(0, 0, 640, 350), self.word.replace(" ", "\n").upper(),
+                      84, "#102e38", True)
             for i in range(48):
                 if self.marker & (1 << i):
                     p.fillRect(32 + i * 12, 12, 8, 8, QColor("#acd5d4"))
@@ -421,6 +426,7 @@ class Panel(QWidget):
                 print(f"Duplicate same-turn timer deliveries ignored: {live.repeated_deliveries}.")
                 if live.structured:
                     print(f"Extra calls sharing the original timer: {live.shared_timers}.")
+                    print(f"Extra calls receiving the existing elapsed result: {live.reused_results}.")
                     print(f"Extra reports discarded without scoring: {live.discarded_reports}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
             interrupted = live.interrupted_phase()
@@ -470,7 +476,8 @@ def prepare(vault, *, assisted, timed, structured):
         notice.setWordWrap(True)
         layout.addWidget(notice)
     if structured:
-        report_notice = QLabel("One extra timer request can share the same elapsed result. "
+        report_notice = QLabel("Before the first report, one extra timer request can share the "
+                               "pending or completed result without restarting the timer. "
                                "Only the first two-word report can score. One extra report is "
                                "discarded. Fixed receipts reveal no words or score.")
         report_notice.setWordWrap(True)
