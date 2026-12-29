@@ -365,8 +365,10 @@ of the screen.
 It restores the timer between requests. A repeat delivery of the same
 call ID during the same turn gets no second result. A distinct second
 call or a call with arguments stops the trial. If the model goes idle without
-calling the timer and no words were generated or shown, the trial records
-that start separately. Only timed mode permits up to six such replacements.
+calling the timer, a start is replaceable only when no challenge appeared
+and no transcript content arrived during the request. Even an interim fragment
+or speech during structured mode rules out replacement. Only timed mode
+permits up to six such replacements.
 It stops at 30 changes, 36 starts, seven empty starts or five minutes,
 whichever comes first. The report also counts any change that
 was interrupted before the pending request completed. An interrupted
@@ -392,9 +394,12 @@ at session creation. It requests removal of each function after one call
 and restores both only between rounds. It enforces one timer followed by
 one report locally even if a remote update takes effect late. The report function
 cannot read the screen or control Windows. Only the first complete report
-can count. It must match the current pair exactly in visual order after
-handoff and before idle. A wrong or early answer cannot be corrected by
-speech or by another report. Google receives the same fixed acknowledgment
+can count. The changed panel must reach video handoff during the timer.
+The report must arrive after the timer returns `elapsed` and before idle.
+It must match the current pair exactly in visual order.
+The summary counts reports at or before elapsed separately. A wrong or early
+answer cannot be corrected by speech or another report.
+Google receives the same fixed acknowledgment
 for every well-formed first report, regardless of correctness. Report this
 run separately from speech. The same timing and accuracy targets apply.
 
@@ -413,7 +418,9 @@ Stopping cuts local admission. In-flight traffic may arrive later.
 
 Assess only the read-only portions of [G01](../docs/MASTER_PLAN.md#g01) and
 [G02](../docs/MASTER_PLAN.md#g02). In speech mode count a correct pair only
-from a model transcript after video handoff and before the same turn goes idle. The first
+from a model transcript after video handoff and before the same turn goes idle.
+Both words must start after handoff. A fragment that finishes a word
+started before handoff cannot supply a new word. The first
 matching fragment is diagnostic only. The final transcript determines timing.
 Require 30 distinct changes during at least two seconds of pending work per turn,
 at least 27 correct, p95 update below 3 seconds, at least 15 local frames/s,

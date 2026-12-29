@@ -93,7 +93,13 @@ class Transcript:
     def eligible_text(self) -> str:
         if self.eligible_offset is None:
             return ""
-        return self.text[self.eligible_offset:]
+        offset = self.eligible_offset
+        suffix = self.text[offset:]
+        # Handoff can split a word across deltas. Slicing "ever|green" must
+        # not manufacture an eligible "green" token from the old transcript.
+        if offset and self.text[offset - 1].isalpha():
+            return re.sub(r"^[A-Za-z]+", "", suffix)
+        return suffix
 
 
 @dataclass(slots=True)
@@ -141,7 +147,7 @@ class Turn:
         # or incorrect. Neither the raw report nor its score goes back.
         self.reported = now
         self.previous_seen = bool(previous and previous == pair)
-        if self.timer_started < self.changed <= self.delivered < now and pair == self.words:
+        if self.report_in_order() and pair == self.words:
             self.identified = now
 
     def take_elapsed(self, now: int) -> str | None:
@@ -152,10 +158,16 @@ class Turn:
         self.timer_returned = now
         return self.timer_id
 
-    def timer_overlap(self) -> bool:
+    def delivered_during_timer(self) -> bool:
         return (self.start <= self.timer_started < self.changed <= self.delivered
-                < self.timer_returned < self.end
+                < self.timer_returned
                 and self.timer_returned - self.timer_started >= TIMER_NS)
+
+    def timer_overlap(self) -> bool:
+        return self.delivered_during_timer() and self.timer_returned < self.end
+
+    def report_in_order(self) -> bool:
+        return self.delivered_during_timer() and self.timer_returned < self.reported
 
     def timer_phase(self, *, structured=False) -> str:
         if not self.timer_started:
@@ -166,9 +178,10 @@ class Turn:
             return "awaiting idle" if self.reported else "awaiting two-word report"
         return "awaiting idle" if self.replies else "awaiting finalized speech"
 
-    def empty_start(self) -> bool:
-        """Only a request without a tool or any challenge can be separated."""
-        return not (self.timer_started or self.timer_id or self.timer_returned
+    def empty_start(self, *, transcript_seen: bool = False) -> bool:
+        """Only a request without a tool, transcript content or challenge can be replaced."""
+        return not (transcript_seen or self.replies
+                    or self.timer_started or self.timer_id or self.timer_returned
                     or self.revision or self.words or self.changed or self.delivered
                     or self.identified or self.reported or self.end)
 
@@ -246,8 +259,8 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
         if not turn.end or turn.end - turn.start < 2 * SECOND:
             continue
         overlap += 1
-        if (turn.start < turn.changed <= turn.delivered < turn.identified < turn.end
-                and (not structured or turn.reported == turn.identified)):
+        eligible = not structured or (turn.reported == turn.identified and turn.report_in_order())
+        if eligible and turn.start < turn.changed <= turn.delivered < turn.identified < turn.end:
             delays.append((turn.identified - turn.changed) / 1e6)
         paints = [(src, at) for src, at in turn.paints if turn.start <= src <= at <= turn.end]
         rates.append(len(paints) * SECOND / (turn.end - turn.start))
@@ -271,8 +284,11 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
     replies = (f"Turns with direct reports: {sum(bool(t.reported) for t in turns)}/{len(turns)}. "
                if structured else
                f"Turns with finalized model speech: {sum(bool(t.replies) for t in turns)}/{len(turns)}. ")
-    detail = ("Only the first complete structured report was scored." if structured else
-              f"First matching fragment p95 {ms(first)} (diagnostic only).")
+    if structured:
+        early = sum(0 < t.reported <= t.timer_returned for t in turns)
+        detail = f"First reports at or before elapsed (excluded): {early}."
+    else:
+        detail = f"First matching fragment p95 {ms(first)} (diagnostic only)."
     return passed, timing + (
         f"Pending for at least 2s: {overlap}/{LIMIT}. "
         f"Changes: {sum(bool(t.changed) for t in turns)}. "
@@ -318,6 +334,7 @@ class LiveTransport:
         self.between = BetweenRequests()
         self._calls: set[str] = set()
         self.requested = False
+        self._transcript_seen = False
         self._text: dict[str, Transcript] = {}
         self.model_starts = self.final_deltas = self.status_updates = 0
 
@@ -427,6 +444,7 @@ class LiveTransport:
                 raise Blocked("Neutral panel or provider not ready before request")
             check_start_budget(self.starts, self.empty_starts, timer=self.timer)
             self.starts += 1
+            self._transcript_seen = False
             self.requested = True
 
     def challenge_count(self) -> int:
@@ -501,6 +519,14 @@ class LiveTransport:
             now = perf_counter_ns()
             self._check(now)
             kind = event.get("event_type")
+            if self.timer and self.requested and kind == "output.transcript.delta":
+                # Even interim speech or output before in_progress rules out
+                # an empty start. Structured mode keeps only this one bit.
+                text = event.get("text")
+                if text is not None and not isinstance(text, str):
+                    raise Blocked("Invalid transcript text")
+                if text and text.strip():
+                    self._transcript_seen = True
             if self.timer and not self.requested and kind in {
                     "output.transcript.start", "output.transcript.delta", "output.transcript.stop"}:
                 self.between.activity(now)
@@ -544,7 +570,8 @@ class LiveTransport:
                         self.between.activity(now, busy=False)
                         return None
                     if self._turn:
-                        if self.timer and self._turn.empty_start():
+                        if self.timer and self._turn.empty_start(
+                                transcript_seen=self._transcript_seen):
                             self.empty_starts += 1
                             self.between.activity(now, busy=False)
                         else:
