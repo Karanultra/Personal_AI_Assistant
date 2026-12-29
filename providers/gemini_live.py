@@ -11,7 +11,7 @@ from time import perf_counter_ns
 
 from providers.live_transport import (
     Blocked, LIMIT, LiveTransport, MAX_EMPTY_STARTS, MAX_TIMED_STARTS, PANEL, RECIPIENT,
-    RECEIPT_ONLY, REPORT_NAME, REUSE_ELAPSED, TIMER_NAME, call_key,
+    RECEIPT_ONLY, REPORT_NAME, REUSE_ELAPSED, TIMER_NAME, WITHDRAW_TOOLS, call_key,
 )
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
@@ -114,10 +114,10 @@ def structured_tools(*, after: str) -> str:
     if after == TIMER_NAME:
         tools = [tool for tool in config["tools"] if tool["name"] == REPORT_NAME]
         instruction = _OBSERVE + " The timer is already running. Wait silently." + _REPORT_AFTER_WAIT
-    elif after == REPORT_NAME:
+    elif after in (REPORT_NAME, WITHDRAW_TOOLS):
         tools = []
         instruction = _OBSERVE + " The round is over. Remain silent until the next numbered request."
-    elif after == "idle":
+    elif after == "begin":
         tools, instruction = config["tools"], config["system_instruction"]
     else:
         raise Blocked("Invalid structured stage")
@@ -443,10 +443,10 @@ class GeminiTrial:
 
         channels = []
         active = None
-        restore_tool = False
+        restore_spoken_timer = False
 
         def message(channel, raw):
-            nonlocal active, restore_tool
+            nonlocal active, restore_spoken_timer
             if live.grant.revoked.is_set():
                 return
             try:
@@ -458,13 +458,17 @@ class GeminiTrial:
                     completed.set()
                     if self.terminal:
                         return
+                if self.terminal and event["event_type"] == "function_call":
+                    raise Blocked("Function call during session shutdown")
                 permitted = live.receive_events(event)
                 if permitted == TIMER_NAME:
                     # Withdraw immediately, allowing the full fixed interval for
                     # the configuration to propagate before returning elapsed.
                     send(structured_tools(after=TIMER_NAME) if live.structured
                          else timer_tools(available=False))
-                    restore_tool = True
+                    restore_spoken_timer = not live.structured
+                elif permitted == WITHDRAW_TOOLS:
+                    send(structured_tools(after=WITHDRAW_TOOLS))
                 elif permitted == REUSE_ELAPSED:
                     send(timer_result(call_key(event)))
                 elif permitted in (REPORT_NAME, RECEIPT_ONLY):
@@ -513,7 +517,7 @@ class GeminiTrial:
                 await asyncio.sleep(.02)
 
         async def session():
-            nonlocal restore_tool
+            nonlocal restore_spoken_timer
             async with self._startup_deadline():
                 async with _signaling_http(self.status) as http:
                     await _negotiate(http, pc, live, vault, handle, self.status)
@@ -538,16 +542,20 @@ class GeminiTrial:
                     self.status("Waiting for neutral panel and idle")
                     async with asyncio.timeout(8):
                         await wait_for_panel()
-                        if restore_tool:
-                            send(structured_tools(after="idle") if live.structured
-                                 else timer_tools(available=True))
-                            restore_tool = False
+                        if restore_spoken_timer or (live.structured and live.starts):
+                            if restore_spoken_timer:
+                                send(timer_tools(available=True))
+                                restore_spoken_timer = False
+                            # Preserve the settling interval with structured tools off.
                             await asyncio.sleep(.65)
                             await wait_for_panel()
                 live.begin(channel_open=current() is not None)
                 before = len(live.turns)
                 label = f"Change {before+1}/{LIMIT}" if live.timer else f"Turn {before+1}/{LIMIT}"
                 self.status(f"{label} - waiting for model")
+                # Restore just before input, with no intervening await.
+                if live.structured and live.starts > 1:
+                    send(structured_tools(after="begin"))
                 send(turn_input(timer=live.timer, start_number=live.starts,
                                 structured=live.structured))
                 try:

@@ -395,7 +395,7 @@ It uses minimal thinking and clears the words between requests. The blank
 panel still shows the public pattern and motion bar. The trial waits for
 that panel to reach the video track and at least 650 ms of quiet after
 the last idle or transcript event before asking again. Activity outside
-a request is excluded. An unsolicited function call stops the trial.
+a request is excluded. An unsolicited timer or unknown function stops the trial.
 Each new panel requests a video keyframe. Handoff measures
 local delivery to the encoder and does not confirm remote decoding.
 All 30 changed frames must reach video handoff during their own timers.
@@ -414,9 +414,11 @@ panel or turn deadline. The summary counts pending and late requests
 separately from repeat deliveries. A third distinct timer ID, reuse from a
 previous turn or a new timer request after the first report stops the trial.
 
-The client declares both functions
-at session creation. It requests removal of each function after one call
-and restores both only between rounds. It enforces one timer followed by
+The client declares both functions at session creation. It requests removal
+of each function after one call. Idle without an answer also withdraws both
+functions, including on an empty start. They stay withdrawn during the neutral
+wait. The client restores them immediately before the next numbered input.
+It enforces one timer followed by
 one scored answer even if a remote update takes effect late. The report function
 cannot read the screen or control Windows. Only the first complete report
 can count. The changed panel must reach video handoff during the timer.
@@ -433,10 +435,17 @@ Before idle, the client can discard one extra well-formed report with a fresh
 call ID. It sends the same fixed receipt as for the first report. The extra
 pair is never compared with the panel. It cannot replace the first answer or timestamp,
 restart the timer, or create a new request. The summary counts discarded
-reports separately, including any from interrupted turns. A repeated report
-ID, malformed report, third call to report a pair, or call outside a pending
-request stops the trial. No report can substitute for an idle event. Report this
-run separately from speech. The same timing and accuracy targets apply.
+reports separately, including any from interrupted turns.
+
+If a completed change reached idle without an answer, it remains a miss.
+Before the next numbered request, the client may validate and discard one
+late report with a fresh ID. It sends only the fixed `received` receipt,
+counts the discard separately and waits for another idle event and quiet
+period within the original timeout. No report can reopen a turn or score
+against the next one. Reused IDs, malformed arguments, further reports,
+calls before the requested turn begins and calls during shutdown stop the
+trial. Report this run separately from speech. The same timing and accuracy
+targets apply.
 
 The timer experiment has produced correct individual responses but has
 not met the 30-change requirement. Keep live monitoring unavailable.

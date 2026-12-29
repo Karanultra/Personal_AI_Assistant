@@ -16,7 +16,7 @@ from providers.gemini_live import (
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
     MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
-    REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS,
+    REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS, WITHDRAW_TOOLS,
     Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
@@ -109,20 +109,22 @@ def test_rejection_diagnostics_do_not_echo_server_text_or_unknown_reasons():
     assert "API_KEY_INVALID" not in rejection_hint(429, None, payload)
 
 
-def test_structured_calls_only_withdraw_permissions_until_idle():
+def test_structured_calls_stay_withdrawn_until_next_request():
     original = session_config(timer=True, structured=True)
     for stage, remaining in ((TIMER_NAME, original["tools"][1:]), (REPORT_NAME, []),
-                             ("idle", original["tools"])):
+                             (WITHDRAW_TOOLS, []), ("begin", original["tools"])):
         update = json.loads(structured_tools(after=stage))
         assert set(update) == {"event_type", "tools", "system_instruction"}
         assert update["event_type"] == "interaction.update"
         assert update["tools"] == remaining
-        if stage == "idle":
+        if stage == "begin":
             assert update["system_instruction"] == original["system_instruction"]
         else:
             assert TIMER_NAME not in update["system_instruction"]
     with pytest.raises(Blocked, match="Invalid structured stage"):
         structured_tools(after="untrusted")
+    with pytest.raises(Blocked, match="Invalid structured stage"):
+        structured_tools(after="idle")
 
 
 @pytest.mark.parametrize("args", [
@@ -485,6 +487,70 @@ def test_quiet_period_restarts_on_activity_and_requires_idle():
     quiet.activity(7 * QUIET_NS - 1)
     assert not quiet.settled(7 * QUIET_NS)
     assert quiet.settled(8 * QUIET_NS)
+
+
+def test_after_idle_even_an_exact_report_is_discarded_and_requires_fresh_idle():
+    turn = Turn(1, words="blue sky", timer_started=2, timer_id="wait", changed=3, delivered=4)
+    assert turn.elapsed_calls(TIMER_NS + 2) == ("wait",)
+    end = 2 * SECOND + 1
+    turn.finish(end, timer=True)
+    original = report([turn], timer=True, structured=True)
+    gap = BetweenRequests()
+    assert gap.close_structured(turn, end) == WITHDRAW_TOOLS
+    seen = {"wait"}
+    answer = {"name": REPORT_NAME, "call_id": "late", "arguments": {"top": "blue", "bottom": "sky"}}
+    gap.activity(end + 1, busy=True)
+    assert gap.discard_late(answer, end + 2, seen) == RECEIPT_ONLY
+    assert seen == {"wait", "late"} and gap.late_reports == gap.excluded == 1
+    assert gap.receipt_pending_idle and not gap.missing_report
+    assert not gap.settled(end + 2 * QUIET_NS)
+    assert not turn.identified and not turn.reported and turn.end == end
+    assert report([turn], timer=True, structured=True) == original
+    assert "G02: 0/30" in original[1]
+    idle = end + 3 * QUIET_NS
+    gap.activity(idle, busy=False)
+    assert not gap.receipt_pending_idle and not gap.settled(idle + QUIET_NS - 1)
+    assert gap.settled(idle + QUIET_NS)
+    with pytest.raises(Blocked, match="Unexpected report"):
+        gap.discard_late(dict(answer, call_id="another"), idle + QUIET_NS, seen)
+    following = Turn(idle + QUIET_NS)
+    with pytest.raises(Blocked, match="Repeated report identifier"):
+        following.route_report(answer, following.start + 1, "", seen)
+
+
+def test_between_requests_never_runs_timers_or_acknowledges_invalid_reports():
+    gap = BetweenRequests(missing_report=True)
+    seen = {"reused"}
+    answer = {"name": REPORT_NAME, "call_id": "new", "arguments": {"top": "a", "bottom": "b"}}
+    for invalid, reason in (
+        ({"name": TIMER_NAME, "arguments": {}, "call_id": "new"}, "Unrequested timer"),
+        (dict(answer, name="untrusted"), "Unknown function"),
+        (dict(answer, arguments={"top": "a"}), "Invalid two-word report"),
+        (dict(answer, call_id="reused"), "Repeated report identifier"),
+        (dict(answer, call_id=""), "Invalid function call identifier"),
+    ):
+        with pytest.raises(Blocked, match=reason) as caught:
+            gap.discard_late(invalid, 3, seen)
+        assert "untrusted" not in str(caught.value)
+    assert gap.missing_report and not gap.late_reports and seen == {"reused"}
+
+
+def test_no_late_receipt_before_first_turn_after_empty_start_or_after_report():
+    gap = BetweenRequests()
+    answer = {"name": REPORT_NAME, "call_id": "late", "arguments": {"top": "a", "bottom": "b"}}
+    with pytest.raises(Blocked, match="Unexpected report"):
+        gap.discard_late(answer, 1, set())
+    assert gap.close_structured(Turn(2), 3) == WITHDRAW_TOOLS
+    with pytest.raises(Blocked, match="Unexpected report"):
+        gap.discard_late(answer, 4, set())
+    turn = Turn(5, timer_started=6, timer_id="wait", changed=7, delivered=8, words="a b")
+    turn.take_elapsed(TIMER_NS + 6)
+    turn.accept_report(dict(answer, call_id="first"), TIMER_NS + 7, "")
+    turn.finish(3 * SECOND, timer=True)
+    assert gap.close_structured(turn, turn.end) is None
+    with pytest.raises(Blocked, match="Unexpected report"):
+        gap.discard_late(answer, turn.end + 1, set())
+    assert not gap.late_reports and not gap.missing_report
 
 
 def test_idle_cannot_close_an_incomplete_timer_as_an_observation():

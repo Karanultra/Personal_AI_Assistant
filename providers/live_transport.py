@@ -26,6 +26,7 @@ REPORT_NAME = "report_pair"
 RECEIPT_ONLY = "receipt_only"  # Local disposition, never a provider tool.
 SHARED_TIMER = "shared_timer"  # A waiter on the same deadline, no new tool.
 REUSE_ELAPSED = "reuse_elapsed"  # Reply from the same turn's completed timer.
+WITHDRAW_TOOLS = "withdraw_tools"  # Local instruction, no tool invocation.
 TIMER_NS = 1_350_000_000
 QUIET_NS = 650_000_000
 
@@ -318,6 +319,9 @@ class BetweenRequests:
     quiet_since: int = 0
     busy: bool = False
     excluded: int = 0
+    late_reports: int = 0
+    missing_report: bool = False
+    receipt_pending_idle: bool = False
 
     def activity(self, now: int, *, busy: bool | None = None) -> None:
         self.quiet_since = now
@@ -325,6 +329,33 @@ class BetweenRequests:
             if busy and not self.busy:
                 self.excluded += 1
             self.busy = busy
+            if not busy:
+                self.receipt_pending_idle = False
+
+    def close_structured(self, turn: Turn, now: int) -> str | None:
+        """Close tool access at idle even on an empty start or missing reply."""
+        self.activity(now, busy=False)
+        self.missing_report = bool(turn.end and turn.timer_overlap() and not turn.reported)
+        return None if turn.reported else WITHDRAW_TOOLS
+
+    def discard_late(self, event: dict, now: int, seen: set[str]) -> str:
+        """Acknowledge at most one missing report. Never reopen a measured turn."""
+        if event.get("name") == TIMER_NAME:
+            raise Blocked("Unrequested timer between requests")
+        if event.get("name") != REPORT_NAME:
+            raise Blocked("Unknown function between requests")
+        if not self.missing_report:
+            raise Blocked("Unexpected report between requests")
+        key = call_key(event)
+        if key in seen:
+            raise Blocked("Repeated report identifier")
+        reported_pair(event)  # Validate the exact schema, then discard both words.
+        seen.add(key)
+        self.missing_report = False
+        self.late_reports += 1
+        self.receipt_pending_idle = True
+        self.activity(now, busy=True)
+        return RECEIPT_ONLY
 
     def settled(self, now: int) -> bool:
         return not self.busy and 0 < self.quiet_since <= now - QUIET_NS
@@ -539,6 +570,7 @@ class LiveTransport:
             if self.timer and not self._settled(now):
                 raise Blocked("Neutral panel or provider not ready before request")
             check_start_budget(self.starts, self.empty_starts, timer=self.timer)
+            self.between.missing_report = False
             self.starts += 1
             self._transcript_seen = False
             self.requested = True
@@ -640,8 +672,12 @@ class LiveTransport:
             if kind == "interaction.connected":
                 self.connected = True
             elif kind == "function_call":
-                if not self.timer or not self.requested or not self._turn:
+                if self.structured and not self.requested and self._turn is None:
+                    return self.between.discard_late(event, now, self._calls)
+                if not self.timer or not self.requested:
                     raise Blocked("Unexpected function call")
+                if self._turn is None:
+                    raise Blocked("Function call before requested turn started")
                 if self.structured and event.get("name") == REPORT_NAME:
                     disposition = self._turn.route_report(
                         event, now, self.turns[-1].words if self.turns else "", self._calls)
@@ -672,14 +708,21 @@ class LiveTransport:
                         return None
                     if self.requested and self._turn is None:
                         self._turn = Turn(now)
-                elif status == "requires_action" and self.timer and self._turn:
-                    # Only an actual, validated function_call can start the timer.
-                    return None
+                elif status == "requires_action" and self.timer:
+                    if self.requested and self._turn:
+                        # Only a validated function_call can start the timer.
+                        return None
+                    if (self.structured and not self.requested
+                            and (self.between.missing_report or self.between.receipt_pending_idle)):
+                        self.between.activity(now, busy=True)
+                        return None
+                    raise Blocked("Action requested outside a model turn")
                 elif status == "idle":
                     if self.timer and not self.requested:
                         self.between.activity(now, busy=False)
                         return None
                     if self._turn:
+                        completed = self._turn
                         if self.timer and self._turn.empty_start(
                                 transcript_seen=self._transcript_seen):
                             self.empty_starts += 1
@@ -689,6 +732,8 @@ class LiveTransport:
                             self.turns.append(self._turn)
                         self._turn, self.requested = None, False
                         self._text.clear()
+                        if self.structured:
+                            return self.between.close_structured(completed, now)
                 else:
                     raise Blocked("Unexpected session status")
             elif kind in {"output.transcript.start", "output.transcript.delta",
