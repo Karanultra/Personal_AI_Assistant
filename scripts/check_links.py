@@ -19,6 +19,7 @@ DEFAULT_FILES = [
     "docs/MASTER_PLAN.md",
     "docs/P01_P02.md",
     "docs/planning/00_RESEARCH_INDEX.md",
+    "docs/planning/REQUIREMENTS_TRACEABILITY.md",
     "tests/README.md",
     "scripts/README.md",
     "legacy/README.md",
