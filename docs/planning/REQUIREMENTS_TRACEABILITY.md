@@ -134,10 +134,10 @@ All existing project Markdown was considered as source context. Historical compl
 |[Skydive architecture research](SKYDIVE_ARCHITECTURE_ANALYSIS.md)|Detailed public evidence, conceptual/Mac architecture and fifteen diagrams. Preserve intact.|
 |[Windows implementation plan](WINDOWS_AGENT_IMPLEMENTATION_PLAN.md)|Fifteen milestones, one Windows diagram, source findings and controls. Extend detail through linked documents.|
 |[AGENTS](../../AGENTS.md)|User correctness, manual testing, launch, COM and UI constraints. Preserve rules and append planning navigation.|
-|[README](../../README.md), [quick start](../../QUICK_START.md)|Existing project description and setup, not proof of proposed runtime support.|
-|[Implementation plan](../../implementation_plan.md), [external plan](../../implementation_plan_external.md)|Earlier architecture/workflow context with differing scope. Do not treat them as superseding current user instructions.|
-|[Personal assistant plan](../../personal-ai-assistant-final-plan.md), [second copy](../../personal-ai-assistant-final-plan%20%282%29.md)|Historical cost, automation and memory ideas. Current scope and provider terms take precedence.|
-|[Completion report](../../COMPLETION_REPORT.md), [project status](../../PROJECT_STATUS.md), [autonomy summary](../../UNIVERSAL_AUTONOMY_IMPLEMENTATION_SUMMARY.md)|Historical implementation claims, not revalidated in this planning session.|
+|[README](../../README.md), [quick start](../archive/QUICK_START.md)|Existing project description and setup, not proof of proposed runtime support.|
+|[Implementation plan](../archive/implementation_plan.md), [external plan](../archive/implementation_plan_external.md)|Earlier architecture/workflow context with differing scope. Do not treat them as superseding current user instructions.|
+|[Personal assistant plan](../archive/personal-ai-assistant-final-plan.md), [second copy](../archive/personal-ai-assistant-final-plan-2.md)|Historical cost, automation and memory ideas. Current scope and provider terms take precedence.|
+|[Completion report](../archive/COMPLETION_REPORT.md), [project status](../archive/PROJECT_STATUS.md), [autonomy summary](../archive/UNIVERSAL_AUTONOMY_IMPLEMENTATION_SUMMARY.md)|Historical implementation claims, not revalidated in this planning session.|
 |[Local rules](../../.agents/rules/anti_hallucination_and_testing_rules.md)|Same baseline behavioral rules as AGENTS. No separate new authority.|
 |docs/planning and new root records|Absent before the extension. Newly authored artifacts are enumerated below.|
 
@@ -610,7 +610,7 @@ Each original listed item receives an ID under its phase. The phase-level row al
 |F16|15_REFERENCES.md|MISSING|COMPLETE|[Document](15_REFERENCES.md). Latest request places it under docs/planning.|
 |F17|16_OPEN_QUESTIONS.md|MISSING|COMPLETE|[Document](16_OPEN_QUESTIONS.md). Latest request places it under docs/planning.|
 |F18|PROJECT_CONTEXT.md|MISSING|COMPLETE|[Project record](PROJECT_CONTEXT.md). Planning record only.|
-|F19|TECH_DECISIONS.md|MISSING|COMPLETE|[Project record](../../TECH_DECISIONS.md). Planning record only.|
+|F19|TECH_DECISIONS.md|MISSING|COMPLETE|[Project record](../archive/TECH_DECISIONS.md). Planning record only.|
 |F20|DEVELOPMENT_PROGRESS.md|MISSING|COMPLETE|[Project record](DEVELOPMENT_PROGRESS.md). Planning record only.|
 |F21|ARCHITECTURE_DECISIONS.md|MISSING|COMPLETE|[Project record](ARCHITECTURE_DECISIONS.md). Planning record only.|
 |F22|IMPLEMENTATION_CHECKLIST.md|MISSING|COMPLETE|[Project record](IMPLEMENTATION_CHECKLIST.md). Planning record only.|
