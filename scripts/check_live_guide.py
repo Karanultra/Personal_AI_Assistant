@@ -428,6 +428,7 @@ class Panel(QWidget):
                     print(f"Extra calls sharing the original timer: {live.shared_timers}.")
                     print(f"Extra calls receiving the existing elapsed result: {live.reused_results}.")
                     print(f"Extra reports discarded without scoring: {live.discarded_reports}.")
+                    print(f"Reports discarded between requests: {live.between.late_reports}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
             interrupted = live.interrupted_phase()
             if interrupted:
@@ -479,7 +480,8 @@ def prepare(vault, *, assisted, timed, structured):
         report_notice = QLabel("Before the first report, one extra timer request can share the "
                                "pending or completed result without restarting the timer. "
                                "Only the first two-word report can score. One extra report is "
-                               "discarded. Fixed receipts reveal no words or score.")
+                               "discarded. If the answer is missing at idle, one late report "
+                               "can receive a receipt but never scores. Receipts reveal no words or score.")
         report_notice.setWordWrap(True)
         layout.addWidget(report_notice)
     if assisted:
