@@ -381,6 +381,13 @@ whichever comes first. The report also counts any change that
 was interrupted before the pending request completed. An interrupted
 change cannot be replaced, discarded or credited to a later request.
 
+When a trial stops, the first stop reason is retained through shutdown.
+A later cleanup warning can appear separately. If a request was interrupted,
+the summary includes its phase and whether the change, local video handoff,
+elapsed result and report occurred. Only completed turns contribute to the
+G01 and G02 summary. Keep the interrupted change in the overall count.
+Share only these aggregate details and the final safe `BLOCKED` line.
+
 Timed mode requests proactive video on the same WebRTC track. Provider
 support is experimental. A rejected setting ends the trial with no fallback.
 It uses minimal thinking and clears the words between requests. The blank

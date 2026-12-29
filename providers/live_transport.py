@@ -31,6 +31,10 @@ class Blocked(RuntimeError):
     """Only fixed, non-sensitive reasons cross the trial boundary."""
 
 
+class TrialStopped(Blocked):
+    """A caller encountered an already closed grant during shutdown."""
+
+
 @dataclass(frozen=True, slots=True)
 class Sample:
     number: int
@@ -169,6 +173,16 @@ class Turn:
     def report_in_order(self) -> bool:
         return self.delivered_during_timer() and self.timer_returned < self.reported
 
+    def report_timing(self) -> str:
+        if not self.reported or not self.timer_returned:
+            return ""
+        delta = self.reported - self.timer_returned
+        if delta == 0:
+            return ", report at elapsed (excluded)"
+        if delta < 0:
+            return f", report {-delta/1e6:.0f} ms before elapsed (excluded)"
+        return f", report {delta/1e6:.0f} ms after elapsed"
+
     def timer_phase(self, *, structured=False) -> str:
         if not self.timer_started:
             return "awaiting timer call"
@@ -291,7 +305,7 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
         detail = f"First matching fragment p95 {ms(first)} (diagnostic only)."
     return passed, timing + (
         f"Pending for at least 2s: {overlap}/{LIMIT}. "
-        f"Changes: {sum(bool(t.changed) for t in turns)}. "
+        f"Completed changes: {sum(bool(t.changed) for t in turns)}. "
         f"Video handoffs after change: {sum(bool(t.delivered) for t in turns)}.\n"
         f"{replies}"
         f"Prior pair mentioned: {sum(t.previous_seen for t in turns)}.\n"
@@ -315,6 +329,7 @@ class LiveTransport:
             raise Blocked("Structured replies require timed mode")
         self.grant = grant
         self.stop_reason = ""
+        self._stop_lock = Lock()
         self.foreground = foreground
         self.match = match
         self._lock = Lock()
@@ -348,8 +363,16 @@ class LiveTransport:
                 raise Blocked("No current free-tier grant for this window")
             self._opened = perf_counter_ns()
 
-    def stop(self):
-        self.grant.revoked.set()
+    def _revoke(self, reason: str):
+        # Publish the original reason before signalling other threads. Never
+        # wait on the frame lock to revoke access or replace a previous cause.
+        with self._stop_lock:
+            if not self.grant.revoked.is_set():
+                self.stop_reason = reason
+                self.grant.revoked.set()
+
+    def stop(self, reason: str = ""):
+        self._revoke(reason)
         with self._lock:
             self._latest = None
             self._text.clear()
@@ -359,10 +382,10 @@ class LiveTransport:
 
     def _check(self, now):
         g = self.grant
+        if g.revoked.is_set():
+            raise TrialStopped(self.stop_reason or "Trial consent revoked")
         if not self._opened:
             reason = "Trial has not started"
-        elif g.revoked.is_set():
-            reason = "Trial consent revoked"
         elif now - self._opened >= 300 * SECOND:
             reason = "Five-minute trial limit reached"
         elif not self.foreground(g.owner):
@@ -371,9 +394,8 @@ class LiveTransport:
             reason = "No fresh verified public frame for one second"
         else:
             return
-        self.stop_reason = self.stop_reason or reason
-        g.revoked.set()
-        raise Blocked(self.stop_reason)
+        self._revoke(reason)
+        raise Blocked(self.stop_reason or reason)
 
     def check(self):
         with self._lock:
@@ -386,8 +408,9 @@ class LiveTransport:
             self._check(now)
             if (frame.generation != self.grant.generation or (frame.width, frame.height) != SIZE
                     or frame.number <= self._number or frame.source_ns <= self._source):
-                self.grant.revoked.set()
-                raise Blocked("Source identity, layout or capture order changed")
+                reason = "Source identity, layout or capture order changed"
+                self._revoke(reason)
+                raise Blocked(self.stop_reason or reason)
             if frame.source_ns < self._opened or not 0 <= now - frame.source_ns <= MAX_AGE:
                 return None
             for paint_ns, revision, pixels in reversed(drawings):
@@ -452,6 +475,16 @@ class LiveTransport:
         with self._lock:
             return sum(bool(t.changed) for t in self.turns) + int(
                 self._turn is not None and bool(self._turn.changed))
+
+    def interrupted_phase(self) -> str:
+        """Return timing flags only. An incomplete turn never enters the scores."""
+        with self._lock:
+            t = self._turn
+            if t is None:
+                return "awaiting in_progress" if self.requested else ""
+            phase = t.timer_phase(structured=self.structured) if self.timer else "awaiting idle"
+            return (f"{phase}, changed={bool(t.changed)}, handoff={bool(t.delivered)}, "
+                    f"elapsed={bool(t.timer_returned)}, report={bool(t.reported)}")
 
     def reset_panel(self) -> int | None:
         """Remove the previous answer between timed requests, never mid-turn."""
