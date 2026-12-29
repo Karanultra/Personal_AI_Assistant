@@ -418,8 +418,12 @@ class Panel(QWidget):
                       f"Changes including interrupted turns: {live.challenge_count()}.")
                 print(f"Duplicate same-turn timer deliveries ignored: {live.repeated_deliveries}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
-            passed, summary = report(live.turns, timer=live.timer, structured=live.structured)
-            print(summary)
+            if live.starts:
+                passed, summary = report(live.turns, timer=live.timer, structured=live.structured)
+                print(summary)
+            else:
+                passed = False
+                print("G01/G02 not measured. No model turn started.")
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "
                   f"Outbound video packets observed: {self.trial.packets}.")
             if (passed and self.trial.finished and self.trial.packets and not self.reason
