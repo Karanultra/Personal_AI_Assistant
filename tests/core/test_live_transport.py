@@ -16,7 +16,7 @@ from providers.gemini_live import (
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
     MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, REPORT_NAME, SECOND, TIMER_NAME, TIMER_NS,
-    Transcript, Turn, check_start_budget, p95, report, reported_pair,
+    Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
 from storage.secrets import SecretVault
@@ -145,6 +145,7 @@ def test_only_one_exact_ordered_report_after_elapsed_can_score():
     assert turn.take_elapsed(elapsed) == "wait"
     turn.accept_report(event, elapsed + 1, "")
     assert turn.reported == turn.identified == elapsed + 1
+    assert "after elapsed" in turn.report_timing()
     for words, at in (("sky blue", elapsed + 1), ("blue sky", 4),
                       ("blue sky", elapsed - 1), ("blue sky", elapsed)):
         turn = Turn(1, words=words, timer_started=2, timer_id="wait", changed=3, delivered=4)
@@ -154,6 +155,7 @@ def test_only_one_exact_ordered_report_after_elapsed_can_score():
         assert not turn.identified and turn.reported == at
         if at < elapsed:
             turn.take_elapsed(elapsed)
+        assert ("excluded" in turn.report_timing()) == (at <= elapsed)
         with pytest.raises(Blocked):
             turn.accept_report(dict(event, call_id="retry"), elapsed + 2, "")
         turn.finish(2 * SECOND + 1, timer=True)
@@ -392,6 +394,56 @@ def test_stop_before_open_is_terminal():
         with pytest.raises(Blocked):
             operation()
     assert not live.handoffs and not live.turns
+
+
+@pytest.mark.parametrize("reason", [
+    "Operator stopped", "Public panel lost focus", "Model went idle while the timer was pending",
+])
+def test_first_stop_survives_late_events_and_worker_cleanup(reason):
+    live = LiveTransport(Grant(None, 1, RECIPIENT, False, False, Event()),
+                         foreground=forbidden, match=forbidden)
+    trial = gemini_live.GeminiTrial(live)
+    live.stop(reason)
+    assert live.grant.revoked.is_set() and live.stop_reason == reason
+    for callback in (live.take, live.reset_panel, lambda: live.receive_events({})):
+        with pytest.raises(TrialStopped) as error:
+            callback()
+        assert str(error.value) == reason
+        trial.fail(error.value)
+    live.stop("All event channels closed")
+    live.stop()
+    assert trial.failure == live.stop_reason == reason
+    assert not live.interrupted_phase() and not live.challenge_count()
+
+
+def test_session_exception_is_sanitized_before_shutdown():
+    live = LiveTransport(Grant(None, 1, RECIPIENT, False, False, Event()),
+                         foreground=forbidden, match=forbidden)
+    trial = gemini_live.GeminiTrial(live)
+    trial.status("Waiting for event channel")
+    trial.fail(TimeoutError("private transport details"))
+    assert live.grant.revoked.is_set()
+    with pytest.raises(TrialStopped) as error:
+        live.check()
+    trial.fail(error.value)
+    assert trial.failure == "Waiting for event channel failed (TimeoutError)"
+    assert str(error.value) == trial.failure
+    trial.fail(OSError("private cleanup details"))
+    assert trial.cleanup_failure == "Waiting for event channel failed (OSError)"
+    assert trial.failure == str(error.value)
+
+
+def test_cleanup_does_not_assign_a_failure_to_a_clean_stop():
+    live = LiveTransport(Grant(None, 1, RECIPIENT, False, False, Event()),
+                         foreground=forbidden, match=forbidden)
+    trial = gemini_live.GeminiTrial(live)
+    live.stop()
+    with pytest.raises(TrialStopped):
+        live.reset_panel()
+    live.stop("All event channels closed")
+    assert live.grant.revoked.is_set() and not trial.failure
+    trial.fail(OSError("private cleanup details"))
+    assert trial.failure == "Local only failed (OSError)"
 
 
 def test_startup_timeout_reports_last_stage_without_revealing_exception(monkeypatch):

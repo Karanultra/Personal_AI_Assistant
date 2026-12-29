@@ -32,7 +32,8 @@ from PySide6.QtWidgets import (
 
 from providers.gemini_live import GeminiTrial, key_hint
 from providers.live_transport import (
-    Blocked, Grant, LIMIT, LiveTransport, MAX_TIMED_STARTS, PANEL, RECIPIENT, SIZE, Sample, report,
+    Blocked, Grant, LIMIT, LiveTransport, MAX_TIMED_STARTS, PANEL, RECIPIENT, SIZE, Sample,
+    TrialStopped, report,
 )
 from runtime.session import SessionController
 from runtime.settings import Settings
@@ -83,11 +84,8 @@ def network(trial, vault, handle):
     comtypes.CoInitialize()
     try:
         asyncio.run(trial.run(vault, handle))
-    except Blocked as exc:
-        trial.failure = trial.failure or str(exc)
     except Exception as exc:
-        # Network exceptions may contain SDP, header values and provider text.
-        trial.failure = trial.failure or f"{trial.stage} failed ({type(exc).__name__})"
+        trial.fail(exc)
     finally:
         trial.live.stop()
         comtypes.CoUninitialize()
@@ -286,7 +284,8 @@ class Panel(QWidget):
         self.mode, self.reason = "closing", reason
         self.deadline = monotonic() + 5
         if self.trial:
-            self.trial.live.stop()
+            self.trial.live.stop(reason)
+            self.reason = self.trial.failure or reason
         if self.picker_started:
             self.capture.stop()
         self.mirror = self.pending_paint = None
@@ -299,15 +298,18 @@ class Panel(QWidget):
                     and (not self.worker or not self.worker.is_alive()))
             if done or monotonic() > self.deadline:
                 self.timer.stop()
-                if not done:
-                    self.reason = "Cleanup deadline exceeded"
-                elif self.capture.failure:
-                    self.reason = self.capture.failure.strip()
+                cleanup = "Cleanup deadline exceeded" if not done else self.capture.failure
+                if cleanup:
+                    self.reason = " | ".join(filter(None, (self.reason, cleanup.strip())))
                 self.exit_code = self.summarize()
                 QApplication.instance().exit(self.exit_code)
             return
         try:
             self.step()
+        except TrialStopped:
+            # The worker stopped between the grant check and frame processing.
+            # The next tick collects its original result after bounded cleanup.
+            return
         except Blocked as exc:
             self.finish(str(exc))
         except Exception as exc:
@@ -418,12 +420,17 @@ class Panel(QWidget):
                       f"Changes including interrupted turns: {live.challenge_count()}.")
                 print(f"Duplicate same-turn timer deliveries ignored: {live.repeated_deliveries}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
-            if live.starts:
+            interrupted = live.interrupted_phase()
+            if interrupted:
+                print(f"Interrupted turn (excluded): {interrupted}.")
+            if live.turns:
                 passed, summary = report(live.turns, timer=live.timer, structured=live.structured)
                 print(summary)
             else:
                 passed = False
-                print("G01/G02 not measured. No model turn started.")
+                print("G01/G02 not measured. No model turn completed.")
+            if self.trial.cleanup_failure and self.trial.cleanup_failure != self.reason:
+                print("Cleanup:", self.trial.cleanup_failure)
             print(f"Native video handoffs: {live.handoffs}. Replaced: {live.replaced}. "
                   f"Outbound video packets observed: {self.trial.packets}.")
             if (passed and self.trial.finished and self.trial.packets and not self.reason

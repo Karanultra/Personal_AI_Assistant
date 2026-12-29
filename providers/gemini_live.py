@@ -23,7 +23,8 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = "Call wait_interval once now. After elapsed, read only the two current words."
-_REPORT_TASK = "Call wait_interval once. On elapsed call report_pair once with the latest video words."
+_REPORT_TASK = ("Call wait_interval alone. Wait for its elapsed result. "
+                "Only then call report_pair once with the latest video words.")
 _OBSERVE = "Observe only the public video panel. Respond in English."
 _READ_ONLY = (
     _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "
@@ -68,7 +69,8 @@ def session_config(*, timer=False, structured=False) -> dict:
         config["system_instruction"] += (
             " Execute exactly two sequential calls per numbered round. First call "
             "wait_interval immediately, even for a blank panel. Watch the video silently. "
-            "The elapsed result means the wait is over. Immediately call report_pair "
+            "Never send both calls together. Wait for the wait_interval function result "
+            "with status elapsed. Only after receiving it, immediately call report_pair "
             "with the top and bottom words in the latest frame. Use unknown if unreadable. "
             "The received result ends the round. Stop until a new numbered request. "
             "Never repeat a call, speak or reuse earlier words."
@@ -110,8 +112,9 @@ def structured_tools(*, after: str) -> str:
     config = session_config(timer=True, structured=True)
     if after == TIMER_NAME:
         tools = [tool for tool in config["tools"] if tool["name"] == REPORT_NAME]
-        instruction = (_OBSERVE + " This round's wait has already started. On elapsed, "
-                       "call report_pair once with the latest two video words, top then bottom. "
+        instruction = (_OBSERVE + " The timer is pending. This instruction is not the result. "
+                       "Wait for the function result with status elapsed. Only then call "
+                       "report_pair once with the latest two video words, top then bottom. "
                        "Use unknown if unreadable. No speech.")
     elif after == REPORT_NAME:
         tools = []
@@ -348,8 +351,20 @@ class GeminiTrial:
         self.packets = 0
         self.channels_opened = self.event_count = 0
         self.terminal = False
-        self.failure = ""
+        self.cleanup_failure = ""
         self.finished = False
+
+    @property
+    def failure(self):
+        return self.live.stop_reason or self.cleanup_failure
+
+    def fail(self, error: Exception):
+        # Network exceptions can contain headers, SDP or provider text.
+        reason = (str(error) if isinstance(error, Blocked)
+                  else f"{self.stage} failed ({type(error).__name__})")
+        self.live.stop(reason)
+        if reason != self.live.stop_reason and not self.cleanup_failure:
+            self.cleanup_failure = reason
 
     def status(self, text):
         if text.startswith("Apply video answer"):
@@ -380,7 +395,6 @@ class GeminiTrial:
         # Use the remote service candidates. No third-party STUN/TURN service.
         sink = MediaBlackhole()
         completed = asyncio.Event()
-        failed = asyncio.Event()
         origin = perf_counter_ns()
 
         class PanelTrack(VideoStreamTrack):
@@ -408,8 +422,8 @@ class GeminiTrial:
                         if live.handoff(sample):
                             self.last_revision = sample.revision
                             return frame
-                except Blocked:
-                    failed.set()
+                except Blocked as error:
+                    live.stop(str(error))
                 raise MediaStreamError
 
         video = PanelTrack()
@@ -418,7 +432,7 @@ class GeminiTrial:
         @pc.on("track")
         def incoming(track):
             if track.kind != "audio":
-                failed.set()
+                live.stop("Unexpected incoming media track")
                 return
             # Consume incoming audio without retaining it or opening a speaker.
             sink.addTrack(track)
@@ -427,8 +441,7 @@ class GeminiTrial:
         def state():
             if (pc.connectionState in {"closed", "failed", "disconnected"}
                     and not live.grant.revoked.is_set() and not self.finished):
-                self.failure = self.failure or f"WebRTC peer {pc.connectionState}"
-                failed.set()
+                live.stop(f"WebRTC peer {pc.connectionState}")
 
         channels = []
         active = None
@@ -436,6 +449,8 @@ class GeminiTrial:
 
         def message(channel, raw):
             nonlocal active, restore_tool
+            if live.grant.revoked.is_set():
+                return
             try:
                 event = decode_event(raw)
                 self.event_count += 1
@@ -455,10 +470,8 @@ class GeminiTrial:
                 elif permitted == REPORT_NAME:
                     send(structured_tools(after=REPORT_NAME))
                     send(report_ack(call_key(event)))
-            except Blocked as error:
-                self.failure = self.failure or str(error)
-                live.stop()
-                failed.set()
+            except Exception as error:
+                self.fail(error)
 
         def current():
             if active is not None and active.readyState == "open":
@@ -468,8 +481,7 @@ class GeminiTrial:
         @pc.on("datachannel")
         def attach(channel):
             if channel.label not in ("", "events") or len(channels) >= 2:
-                self.failure = "Unexpected WebRTC channel"
-                failed.set()
+                live.stop("Unexpected WebRTC channel")
                 return
             channels.append(channel)
 
@@ -479,10 +491,8 @@ class GeminiTrial:
 
             @channel.on("close")
             def closed():
-                if current() is None:
-                    if not self.terminal and not live.grant.revoked.is_set():
-                        self.failure = self.failure or "All event channels closed"
-                    failed.set()
+                if current() is None and not self.finished and not completed.is_set():
+                    live.stop("All event channels closed")
 
             channel.on("message", lambda raw: message(channel, raw))
             if channel.readyState == "open":
@@ -556,11 +566,9 @@ class GeminiTrial:
                         raise Blocked("Too many starts without a timer or challenge")
                 elif live.timer:
                     turn = live.turns[-1]
-                    timing = (f", report {(turn.reported-turn.timer_returned)/1e6:.0f} ms after elapsed"
-                              if turn.reported else "")
                     self.status(f"{label} - handoff to timer result "
                                 f"{(turn.timer_returned-turn.delivered)/1e6:.0f} ms, "
-                                f"current {bool(turn.identified)}, prior {turn.previous_seen}{timing}"
+                                f"current {bool(turn.identified)}, prior {turn.previous_seen}{turn.report_timing()}"
                                 + (f", update {(turn.identified-turn.changed)/1e6:.0f} ms"
                                    if turn.identified else ""))
                 await stats()
@@ -581,11 +589,14 @@ class GeminiTrial:
         task = asyncio.create_task(session())
         try:
             while not task.done():
-                if failed.is_set():
-                    raise Blocked(self.failure or live.stop_reason or "Media or data channel closed")
                 live.check()
                 await asyncio.wait({task}, timeout=.04)
             await task
+        except Exception as error:
+            # Record the cause before shutdown can prompt another callback
+            # or the UI observes a revoked grant.
+            self.fail(error)
+            raise
         finally:
             live.stop()
             video.stop()
@@ -594,7 +605,7 @@ class GeminiTrial:
                 try:
                     channel.send(json.dumps({"event_type": "interaction.cancel"}))
                 except Exception:
-                    self.failure = self.failure or "Remote cancellation unconfirmed"
+                    self.cleanup_failure = "Remote cancellation unconfirmed"
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
             async with asyncio.timeout(3):
