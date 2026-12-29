@@ -13,7 +13,7 @@ from providers.gemini_live import (
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
-    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, REPORT_NAME, TIMER_NAME, TIMER_NS,
+    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, REPORT_NAME, SECOND, TIMER_NAME, TIMER_NS,
     Transcript, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
@@ -132,21 +132,42 @@ def test_report_parser_rejects_non_word_arguments(args):
         reported_pair({"name": REPORT_NAME, "arguments": args})
 
 
-def test_only_one_exact_ordered_report_after_handoff_can_score():
+def test_only_one_exact_ordered_report_after_elapsed_can_score():
     event = {"name": REPORT_NAME, "call_id": "read",
              "arguments": {"top": "Blue", "bottom": "Sky"}}
     turn = Turn(1, words="blue sky", changed=3, delivered=4)
     with pytest.raises(Blocked):
         turn.accept_report(event, 5, "")
-    turn.timer_started = 2
-    turn.accept_report(event, 5, "")
-    assert turn.reported == turn.identified == 5
-    for words, at in (("sky blue", 5), ("blue sky", 4)):
-        turn = Turn(1, words=words, timer_started=2, changed=3, delivered=4)
+    elapsed = TIMER_NS + 2
+    turn.timer_started, turn.timer_id = 2, "wait"
+    assert turn.take_elapsed(elapsed) == "wait"
+    turn.accept_report(event, elapsed + 1, "")
+    assert turn.reported == turn.identified == elapsed + 1
+    for words, at in (("sky blue", elapsed + 1), ("blue sky", 4),
+                      ("blue sky", elapsed - 1), ("blue sky", elapsed)):
+        turn = Turn(1, words=words, timer_started=2, timer_id="wait", changed=3, delivered=4)
+        if at >= elapsed:
+            turn.take_elapsed(elapsed)
         turn.accept_report(event, at, "")
         assert not turn.identified and turn.reported == at
+        if at < elapsed:
+            turn.take_elapsed(elapsed)
         with pytest.raises(Blocked):
-            turn.accept_report(dict(event, call_id="retry"), 6, "")
+            turn.accept_report(dict(event, call_id="retry"), elapsed + 2, "")
+        turn.finish(2 * SECOND + 1, timer=True)
+        assert turn.timer_overlap() and not turn.identified
+        summary = report([turn], timer=True, structured=True)[1]
+        assert "G02: 0/30" in summary
+        assert f"at or before elapsed (excluded): {int(at <= elapsed)}." in summary
+
+
+def test_summary_rechecks_elapsed_order_even_if_an_early_match_is_marked():
+    # A diagnostic timestamp alone cannot establish correct call ordering.
+    turn = Turn(1, timer_started=2, changed=3, delivered=4, reported=5,
+                identified=5, timer_returned=TIMER_NS + 2, end=2 * SECOND + 1)
+    assert turn.timer_overlap()
+    passed, summary = report([turn], timer=True, structured=True)
+    assert not passed and "G02: 0/30" in summary
 
 
 def test_round_number_is_the_only_variable_in_a_timed_input():
@@ -192,6 +213,16 @@ def test_never_reclassify_a_started_timer_or_visible_challenge_as_empty(field):
 def test_generated_words_or_outstanding_call_cannot_be_ignored():
     assert not Turn(1, words="two words").empty_start()
     assert not Turn(1, timer_id="pending").empty_start()
+
+
+def test_output_without_a_timer_is_not_an_empty_start():
+    turn = Turn(1)
+    assert turn.empty_start()
+    assert not turn.empty_start(transcript_seen=True)
+    turn.observe("No timer", 2)
+    assert turn.replies == 1 and not turn.empty_start()
+    with pytest.raises(Blocked, match="without calling the timer"):
+        turn.finish(3, timer=True)
 
 
 def test_fixed_deadline_has_no_dependency_on_words_or_media():
@@ -399,6 +430,27 @@ def test_fragments_are_only_diagnostic_until_finalized():
     assert "Purple" not in repr(transcript)
     with pytest.raises(Blocked):
         transcript.append("x" * 4096, turn, 8)
+
+
+@pytest.mark.parametrize("prefix, suffix, identified", [
+    ("ever", "green apple", False),
+    ("EVER", "GREEN apple", False),
+    ("ever", "green apple, green apple", True),
+    ("ever ", "green apple", True),
+    ("ever", ", green apple", True),
+    ("green ", "apple", False),
+])
+def test_handoff_does_not_create_a_word_boundary(prefix, suffix, identified):
+    turn = Turn(1, words="green apple", changed=2)
+    transcript = Transcript()
+    transcript.append(prefix, turn, 3)
+    turn.delivered = 4
+    for part in suffix:
+        transcript.append(part, turn, 5)
+    turn.observe(transcript.text, 6, eligible=transcript.eligible_text(),
+                 first_pair=transcript.first_pair)
+    assert bool(turn.identified) is identified
+    assert bool(turn.first_pair) is identified
 
 
 def test_partial_word_in_fragment_cannot_pass():
