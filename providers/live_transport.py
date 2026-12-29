@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import deque
+from collections import Counter, deque
 from dataclasses import dataclass, field
 from math import ceil
 import re
@@ -25,6 +25,7 @@ TIMER_NAME = "wait_interval"
 REPORT_NAME = "report_pair"
 RECEIPT_ONLY = "receipt_only"  # Local disposition, never a provider tool.
 SHARED_TIMER = "shared_timer"  # A waiter on the same deadline, no new tool.
+REUSE_ELAPSED = "reuse_elapsed"  # Reply from the same turn's completed timer.
 TIMER_NS = 1_350_000_000
 QUIET_NS = 650_000_000
 
@@ -122,6 +123,7 @@ class Turn:
     first_pair: int = 0
     timer_started: int = 0
     reported: int = 0
+    report_miss: str = ""
     extra_report: bool = False
     timer_returned: int = 0
     timer_id: str = field(default="", repr=False)
@@ -143,17 +145,18 @@ class Turn:
         if seen is not None and key in seen:
             raise Blocked("Repeated timer identifier")
         if self.timer_started:
-            if self.timer_returned:
-                raise Blocked("Second timer call after result")
             if not structured:
+                if self.timer_returned:
+                    raise Blocked("Second timer call after result")
                 raise Blocked("Second distinct timer call while pending")
             if (self.waiter_id or self.reported or not self.timer_id
-                    or not self.timer_started <= now < self.timer_started + TIMER_NS):
-                raise Blocked("Extra timer call outside the permitted pending interval")
-            # A second ID can await the same result even after the panel
-            # changes. No additional challenge, timer or tool update.
+                    or now < self.timer_started or now < self.timer_returned):
+                raise Blocked("Extra timer call outside the permitted turn")
+            # One extra ID total. Until the polling loop takes the result,
+            # queue it with the primary even if the deadline just passed.
+            # Afterwards reply immediately, keeping the original timestamp.
             self.waiter_id = key
-            disposition = SHARED_TIMER
+            disposition = REUSE_ELAPSED if self.timer_returned else SHARED_TIMER
         else:
             if self.changed:
                 raise Blocked("Timer call outside the permitted interval")
@@ -193,8 +196,21 @@ class Turn:
         # or incorrect. Neither the raw report nor its score goes back.
         self.reported = now
         self.previous_seen = bool(previous and previous == pair)
-        if self.report_in_order() and pair == self.words:
+        if not self.report_in_order():
+            return
+        if pair == self.words:
             self.identified = now
+            return
+        # Keep a fixed category only. Never log or send either pair.
+        actual, expected = pair.split(), self.words.split()
+        if "unknown" in actual:
+            self.report_miss = "unknown"
+        elif actual == expected[::-1]:
+            self.report_miss = "reversed"
+        elif any(a == b for a, b in zip(actual, expected)):
+            self.report_miss = "one"
+        else:
+            self.report_miss = "other"
 
     def take_elapsed(self, now: int) -> str | None:
         # No dependency on frame contents, a change or model speech.
@@ -349,7 +365,12 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
                f"Turns with finalized model speech: {sum(bool(t.replies) for t in turns)}/{len(turns)}. ")
     if structured:
         early = sum(0 < t.reported <= t.timer_returned for t in turns)
-        detail = f"First reports at or before elapsed (excluded): {early}."
+        misses = Counter(t.report_miss for t in turns if t.report_miss)
+        detail = (f"First reports at or before elapsed (excluded): {early}.\n"
+                  f"After elapsed, incorrect first reports with unknown: {misses['unknown']}, "
+                  f"reversed: {misses['reversed']}, one position correct: {misses['one']}, "
+                  f"other: {misses['other']}.\n"
+                  f"Recognized updates at or above 3 s: {sum(d >= 3000 for d in delays)}.")
     else:
         detail = f"First matching fragment p95 {ms(first)} (diagnostic only)."
     return passed, timing + (
@@ -396,6 +417,7 @@ class LiveTransport:
         self.empty_starts = 0
         self.repeated_deliveries = 0
         self.shared_timers = 0
+        self.reused_results = 0
         self.discarded_reports = 0
         self.between = BetweenRequests()
         self._calls: set[str] = set()
@@ -631,6 +653,9 @@ class LiveTransport:
                 if disposition == SHARED_TIMER:
                     self.shared_timers += 1
                     return None
+                if disposition == REUSE_ELAPSED:
+                    self.reused_results += 1
+                    return REUSE_ELAPSED
                 if disposition is None:
                     self.repeated_deliveries += 1
                     return None

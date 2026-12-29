@@ -16,7 +16,7 @@ from providers.gemini_live import (
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
     MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
-    SHARED_TIMER, TIMER_NAME, TIMER_NS,
+    REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS,
     Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
@@ -351,17 +351,78 @@ def test_shared_timer_rejects_replay_extra_calls_and_late_or_malformed_requests(
     assert turn.elapsed_calls(TIMER_NS + 2) == ("first", "second")
 
 
-def test_structured_extra_timer_is_only_allowed_while_pending_before_report():
-    call = {"name": TIMER_NAME, "call_id": "second"}
+def test_late_timer_request_reuses_elapsed_once_without_changing_scoring():
+    turn = Turn(1)
+    seen = {"old"}
+    call = {"name": TIMER_NAME, "call_id": "first", "arguments": {}}
+    assert turn.start_timer(call, 2, structured=True, seen=seen) == TIMER_NAME
+    turn.words, turn.changed, turn.delivered = "blue sky", 3, 4
     deadline = 2 + TIMER_NS
-    for turn, at in ((Turn(1, timer_started=2, timer_id="first"), deadline),
-                     (Turn(1, timer_started=2, timer_id="first", reported=3), 4)):
+    assert turn.elapsed_calls(deadline) == ("first",)
+    extra = dict(call, call_id="late")
+    for bad in (dict(extra, call_id="old"), dict(extra, arguments={"reset": True}),
+                dict(extra, name="other"), dict(extra, call_id="")):
         with pytest.raises(Blocked):
-            turn.start_timer(call, at, structured=True)
-        assert turn.elapsed_calls(deadline) == ("first",)
-        with pytest.raises(Blocked, match="after result"):
-            turn.start_timer(call, deadline + 1, structured=True)
-        assert not turn.waiter_id and turn.elapsed_calls(deadline + 2) == ()
+            turn.start_timer(bad, deadline + 1, structured=True, seen=seen)
+    assert not turn.waiter_id and seen == {"old", "first"}
+    assert turn.start_timer(extra, deadline + 2, structured=True, seen=seen) == REUSE_ELAPSED
+    assert turn.start_timer(extra, deadline + 3, structured=True, seen=seen) is None
+    with pytest.raises(Blocked, match="Extra timer call"):
+        turn.start_timer(dict(call, call_id="third"), deadline + 4, structured=True, seen=seen)
+    assert turn.elapsed_calls(deadline + 5) == ()
+    assert (turn.timer_started, turn.timer_returned, turn.changed, turn.delivered) == (2, deadline, 3, 4)
+    assert not turn.reported and not turn.identified
+    answer = {"name": REPORT_NAME, "call_id": "late", "arguments": {"top": "blue", "bottom": "sky"}}
+    with pytest.raises(Blocked, match="Repeated report"):
+        turn.route_report(answer, deadline + 6, "", seen)
+    assert turn.route_report(dict(answer, call_id="read"), deadline + 7, "", seen) == REPORT_NAME
+    assert turn.identified == deadline + 7
+    turn.finish(2 * SECOND + 1, timer=True)
+    assert turn.timer_overlap() and not turn.waiter_id
+    with pytest.raises(Blocked, match="Repeated timer"):
+        Turn(3 * SECOND).start_timer(extra, 4 * SECOND, structured=True, seen=seen)
+
+
+def test_extra_request_at_deadline_waits_for_dispatch_and_uses_the_only_slot():
+    turn = Turn(1, timer_started=2, timer_id="first")
+    call = {"name": TIMER_NAME, "call_id": "second"}
+    deadline = TIMER_NS + 2
+    assert turn.start_timer(call, deadline, structured=True) == SHARED_TIMER
+    assert not turn.timer_returned
+    assert turn.elapsed_calls(deadline + 1) == ("first", "second")
+    with pytest.raises(Blocked, match="Extra timer call"):
+        turn.start_timer(dict(call, call_id="third"), deadline + 2, structured=True)
+    assert turn.elapsed_calls(deadline + 3) == ()
+
+
+def test_first_report_closes_extra_timer_slot_even_when_early():
+    call = {"name": TIMER_NAME, "call_id": "second"}
+    turn = Turn(1, timer_started=2, timer_id="first", reported=3)
+    with pytest.raises(Blocked, match="Extra timer call"):
+        turn.start_timer(call, 4, structured=True)
+    assert turn.elapsed_calls(TIMER_NS + 2) == ("first",)
+    with pytest.raises(Blocked, match="Extra timer call"):
+        turn.start_timer(call, TIMER_NS + 3, structured=True)
+    assert not turn.waiter_id
+
+
+@pytest.mark.parametrize("top,bottom,category", [
+    ("UNKNOWN", "sky", "unknown"), ("sky", "blue", "reversed"),
+    ("grey", "sky", "one position correct"), ("green", "tree", "other"),
+])
+def test_first_miss_summary_is_aggregate_only(top, bottom, category):
+    turn = Turn(1, words="blue sky", timer_started=2, timer_id="wait", changed=3, delivered=4)
+    assert turn.take_elapsed(TIMER_NS + 2) == "wait"
+    seen = {"wait"}
+    event = {"name": REPORT_NAME, "call_id": "read", "arguments": {"top": top, "bottom": bottom}}
+    assert turn.route_report(event, TIMER_NS + 3, "", seen) == REPORT_NAME
+    correction = dict(event, call_id="again", arguments={"top": "blue", "bottom": "sky"})
+    assert turn.route_report(correction, TIMER_NS + 4, "", seen) == RECEIPT_ONLY
+    turn.finish(2 * SECOND + 1, timer=True)
+    passed, summary = report([turn], timer=True, structured=True)
+    assert not passed and "G02: 0/30" in summary and f"{category}: 1" in summary
+    assert all(word not in summary for word in ("blue", "sky", "grey", "green", "tree", "UNKNOWN"))
+    assert "Recognized updates at or above 3 s: 0." in summary
 
 
 def test_tool_updates_carry_no_user_input_or_additional_authority():

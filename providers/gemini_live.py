@@ -11,7 +11,7 @@ from time import perf_counter_ns
 
 from providers.live_transport import (
     Blocked, LIMIT, LiveTransport, MAX_EMPTY_STARTS, MAX_TIMED_STARTS, PANEL, RECIPIENT,
-    RECEIPT_ONLY, REPORT_NAME, TIMER_NAME, call_key,
+    RECEIPT_ONLY, REPORT_NAME, REUSE_ELAPSED, TIMER_NAME, call_key,
 )
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
@@ -23,9 +23,14 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = "Call wait_interval once now. After elapsed, read only the two current words."
-_REPORT_TASK = ("Call wait_interval alone. Wait for its elapsed result. "
-                "Only then call report_pair once with the latest video words.")
+_REPORT_TASK = "Call wait_interval once now. Read the new video lines silently until elapsed."
 _OBSERVE = "Observe only the public video panel. Respond in English."
+_REPORT_AFTER_WAIT = (
+    " Read the two large uppercase lines silently as they appear. Ignore the moving bar and dots. "
+    "Only the function result with status elapsed authorizes a reply. "
+    "On elapsed immediately call report_pair once with the latest top and bottom lines in order. "
+    "Use unknown for an unreadable line. No speech or repeated calls."
+)
 _READ_ONLY = (
     _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "
     "the latest two words quickly, top to bottom. Never reuse an earlier pair."
@@ -67,13 +72,9 @@ def session_config(*, timer=False, structured=False) -> dict:
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] += (
-            " Execute exactly two sequential calls per numbered round. First call "
-            "wait_interval immediately, even for a blank panel. Watch the video silently. "
-            "Never send both calls together. Wait for the wait_interval function result "
-            "with status elapsed. Only after receiving it, immediately call report_pair "
-            "with the top and bottom words in the latest frame. Use unknown if unreadable. "
-            "The received result ends the round. Stop until a new numbered request. "
-            "Never repeat a call, speak or reuse earlier words."
+            " Start only on a numbered request. Forget previous words. "
+            "Call wait_interval alone once, even if the panel is blank."
+            + _REPORT_AFTER_WAIT + " The received result ends the round."
         ) if structured else (
             " Every numbered round begins with exactly one immediate silent "
             "wait_interval call, even when the panel is blank. Watch the live "
@@ -112,10 +113,7 @@ def structured_tools(*, after: str) -> str:
     config = session_config(timer=True, structured=True)
     if after == TIMER_NAME:
         tools = [tool for tool in config["tools"] if tool["name"] == REPORT_NAME]
-        instruction = (_OBSERVE + " The timer is pending. This instruction is not the result. "
-                       "Wait for the function result with status elapsed. Only then call "
-                       "report_pair once with the latest two video words, top then bottom. "
-                       "Use unknown if unreadable. No speech.")
+        instruction = _OBSERVE + " The timer is already running. Wait silently." + _REPORT_AFTER_WAIT
     elif after == REPORT_NAME:
         tools = []
         instruction = _OBSERVE + " The round is over. Remain silent until the next numbered request."
@@ -467,6 +465,8 @@ class GeminiTrial:
                     send(structured_tools(after=TIMER_NAME) if live.structured
                          else timer_tools(available=False))
                     restore_tool = True
+                elif permitted == REUSE_ELAPSED:
+                    send(timer_result(call_key(event)))
                 elif permitted in (REPORT_NAME, RECEIPT_ONLY):
                     if permitted == REPORT_NAME:
                         send(structured_tools(after=REPORT_NAME))
