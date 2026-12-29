@@ -15,7 +15,8 @@ from providers.gemini_live import (
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
-    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECIPIENT, REPORT_NAME, SECOND, TIMER_NAME, TIMER_NS,
+    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
+    TIMER_NAME, TIMER_NS,
     Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
@@ -165,6 +166,56 @@ def test_only_one_exact_ordered_report_after_elapsed_can_score():
         assert f"at or before elapsed (excluded): {int(at <= elapsed)}." in summary
 
 
+@pytest.mark.parametrize("early,correct", [(True, True), (False, False), (False, True)])
+def test_extra_report_cannot_replace_first_answer_or_time(early, correct):
+    turn = Turn(1, words="blue sky", timer_started=2, timer_id="wait", changed=3, delivered=4)
+    seen = {"wait"}
+    elapsed = TIMER_NS + 2
+    first = {"name": REPORT_NAME, "call_id": "first",
+             "arguments": {"top": "blue" if correct else "grey", "bottom": "sky"}}
+    if not early:
+        assert turn.take_elapsed(elapsed) == "wait"
+    at = elapsed - 1 if early else elapsed + 1
+    assert turn.route_report(first, at, "grey sky", seen) == REPORT_NAME
+    if early:
+        assert turn.take_elapsed(elapsed) == "wait"
+    expected = (at, at if correct and not early else 0, not correct)
+    assert (turn.reported, turn.identified, turn.previous_seen) == expected
+    extra = dict(first, call_id="extra",
+                 arguments={"top": "grey" if correct and not early else "blue", "bottom": "sky"})
+    assert turn.route_report(extra, elapsed + 2, "grey sky", seen) == RECEIPT_ONLY
+    assert (turn.reported, turn.identified, turn.previous_seen) == expected
+    assert turn.extra_report and not turn.end and turn.timer_returned == elapsed
+    assert seen == {"wait", "first", "extra"}
+    turn.finish(2 * SECOND + 1, timer=True)
+    passed, summary = report([turn], timer=True, structured=True)
+    assert not passed and f"G02: {int(correct and not early)}/30" in summary
+
+
+def test_report_receipt_is_bounded_and_rejects_replays_and_invalid_input():
+    turn = Turn(1, timer_started=2, timer_id="wait", changed=3, delivered=4)
+    seen = {"wait", "previous"}
+    call = {"name": REPORT_NAME, "call_id": "one", "arguments": {"top": "a", "bottom": "b"}}
+    assert turn.route_report(call, 5, "", seen) == REPORT_NAME
+    for key in ("one", "wait", "previous"):
+        with pytest.raises(Blocked, match="Repeated report identifier"):
+            turn.route_report(dict(call, call_id=key), 6, "", seen)
+    with pytest.raises(Blocked, match="Invalid two-word report"):
+        turn.route_report(dict(call, call_id="bad", arguments={}), 6, "", seen)
+    assert not turn.extra_report and "bad" not in seen
+    assert turn.route_report(dict(call, call_id="two"), 7, "", seen) == RECEIPT_ONLY
+    with pytest.raises(Blocked, match="Too many"):
+        turn.route_report(dict(call, call_id="three"), 8, "", seen)
+    assert "three" not in seen
+    assert turn.take_elapsed(TIMER_NS + 2) == "wait"
+    turn.finish(2 * SECOND + 1, timer=True)
+    with pytest.raises(Blocked, match="outside"):
+        turn.route_report(dict(call, call_id="late"), 3 * SECOND, "", seen)
+    following = Turn(3 * SECOND, timer_started=3 * SECOND + 1, timer_id="next")
+    with pytest.raises(Blocked, match="Repeated report identifier"):
+        following.route_report(dict(call, call_id="two"), 4 * SECOND, "", seen)
+
+
 def test_summary_rechecks_elapsed_order_even_if_an_early_match_is_marked():
     # A diagnostic timestamp alone cannot establish correct call ordering.
     turn = Turn(1, timer_started=2, changed=3, delivered=4, reported=5,
@@ -205,12 +256,13 @@ def test_only_empty_timed_starts_may_extend_the_budget():
 
 
 @pytest.mark.parametrize("field", [
-    "timer_started", "timer_returned", "revision", "changed", "delivered", "identified", "end",
+    "timer_started", "timer_returned", "revision", "changed", "delivered", "identified",
+    "reported", "extra_report", "end",
 ])
 def test_never_reclassify_a_started_timer_or_visible_challenge_as_empty(field):
     turn = Turn(1)
     assert turn.empty_start()
-    setattr(turn, field, 2)
+    setattr(turn, field, True if field == "extra_report" else 2)
     assert not turn.empty_start()
 
 

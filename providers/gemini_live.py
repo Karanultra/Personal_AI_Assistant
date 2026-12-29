@@ -11,7 +11,7 @@ from time import perf_counter_ns
 
 from providers.live_transport import (
     Blocked, LIMIT, LiveTransport, MAX_EMPTY_STARTS, MAX_TIMED_STARTS, PANEL, RECIPIENT,
-    REPORT_NAME, TIMER_NAME, call_key,
+    RECEIPT_ONLY, REPORT_NAME, TIMER_NAME, call_key,
 )
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
@@ -467,8 +467,9 @@ class GeminiTrial:
                     send(structured_tools(after=TIMER_NAME) if live.structured
                          else timer_tools(available=False))
                     restore_tool = True
-                elif permitted == REPORT_NAME:
-                    send(structured_tools(after=REPORT_NAME))
+                elif permitted in (REPORT_NAME, RECEIPT_ONLY):
+                    if permitted == REPORT_NAME:
+                        send(structured_tools(after=REPORT_NAME))
                     send(report_ack(call_key(event)))
             except Exception as error:
                 self.fail(error)
