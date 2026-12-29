@@ -406,15 +406,20 @@ To test a direct reply, append `--report-pair` to the timed command. Review
 the extra consent notice before sharing. The client declares both functions
 at session creation. It requests removal of each function after one call
 and restores both only between rounds. It enforces one timer followed by
-one report locally even if a remote update takes effect late. The report function
+one scored answer even if a remote update takes effect late. The report function
 cannot read the screen or control Windows. Only the first complete report
 can count. The changed panel must reach video handoff during the timer.
 The report must arrive after the timer returns `elapsed` and before idle.
 It must match the current pair exactly in visual order.
 The summary counts reports at or before elapsed separately. A wrong or early
 answer cannot be corrected by speech or another report.
-Google receives the same fixed acknowledgment
-for every well-formed first report, regardless of correctness. Report this
+Before idle, the client can discard one extra well-formed report with a fresh
+call ID. It sends the same fixed receipt as for the first report. The extra
+pair is never compared with the panel. It cannot replace the first answer or timestamp,
+restart the timer, or create a new request. The summary counts discarded
+reports separately, including any from interrupted turns. A repeated report
+ID, malformed report, third call to report a pair, or call outside a pending
+request stops the trial. No report can substitute for an idle event. Report this
 run separately from speech. The same timing and accuracy targets apply.
 
 The timer experiment has produced correct individual responses but has

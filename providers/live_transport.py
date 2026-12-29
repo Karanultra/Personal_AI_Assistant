@@ -23,6 +23,7 @@ MAX_AGE = SECOND // 4
 CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
 REPORT_NAME = "report_pair"
+RECEIPT_ONLY = "receipt_only"  # Local disposition, never a provider tool.
 TIMER_NS = 1_350_000_000
 QUIET_NS = 650_000_000
 
@@ -120,6 +121,7 @@ class Turn:
     first_pair: int = 0
     timer_started: int = 0
     reported: int = 0
+    extra_report: bool = False
     timer_returned: int = 0
     timer_id: str = field(default="", repr=False)
     paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
@@ -141,6 +143,27 @@ class Turn:
             raise Blocked("Timer call outside the permitted interval")
         self.timer_id, self.timer_started = key, now
         return True
+
+    def route_report(self, event: dict, now: int, previous: str, seen: set[str]) -> str:
+        """Score only the first answer. Discard at most one extra call before idle."""
+        key = call_key(event)
+        if key in seen or key == self.timer_id:
+            raise Blocked("Repeated report identifier")
+        if not self.reported:
+            self.accept_report(event, now, previous)
+            disposition = REPORT_NAME
+        else:
+            if self.end or now < self.reported:
+                raise Blocked("Report outside the pending turn")
+            if self.extra_report:
+                raise Blocked("Too many two-word reports in one turn")
+            # Enforce the original argument bounds, but never compare, retain
+            # or score this pair, even if the first was early or incorrect.
+            reported_pair(event)
+            self.extra_report = True
+            disposition = RECEIPT_ONLY
+        seen.add(key)
+        return disposition
 
     def accept_report(self, event: dict, now: int, previous: str) -> None:
         if (self.end or self.reported or not self.timer_started
@@ -197,7 +220,7 @@ class Turn:
         return not (transcript_seen or self.replies
                     or self.timer_started or self.timer_id or self.timer_returned
                     or self.revision or self.words or self.changed or self.delivered
-                    or self.identified or self.reported or self.end)
+                    or self.identified or self.reported or self.extra_report or self.end)
 
     def finish(self, now: int, *, timer: bool) -> None:
         if timer:
@@ -346,6 +369,7 @@ class LiveTransport:
         self.starts = 0
         self.empty_starts = 0
         self.repeated_deliveries = 0
+        self.discarded_reports = 0
         self.between = BetweenRequests()
         self._calls: set[str] = set()
         self.requested = False
@@ -570,12 +594,11 @@ class LiveTransport:
                 if not self.timer or not self.requested or not self._turn:
                     raise Blocked("Unexpected function call")
                 if self.structured and event.get("name") == REPORT_NAME:
-                    key = call_key(event)
-                    if key in self._calls:
-                        raise Blocked("Repeated report identifier")
-                    self._turn.accept_report(event, now, self.turns[-1].words if self.turns else "")
-                    self._calls.add(key)
-                    return REPORT_NAME
+                    disposition = self._turn.route_report(
+                        event, now, self.turns[-1].words if self.turns else "", self._calls)
+                    if disposition == RECEIPT_ONLY:
+                        self.discarded_reports += 1
+                    return disposition
                 if not self._turn.start_timer(event, now):
                     self.repeated_deliveries += 1
                     return None
