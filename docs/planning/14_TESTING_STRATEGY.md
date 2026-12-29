@@ -132,6 +132,8 @@ Future non-GUI CI should validate parsers, schema bounds, coordinate algebra, qu
 
 ## Workflow acceptance matrix
 
+The [D10 proposal and blank results form](../validation/WORKFLOW_ACCEPTANCE.md) map the criteria below to candidate apps and independent checks. The owner still needs to approve the proposal. It grants no permission to run a trial.
+
 All thresholds below are proposed release criteria. No trials have been run. For **each distinct operation and each complete example** in a claimed configuration, predeclare ten feasible positive trials with different start states and at least three adverse trials per applicable failure condition. Require **at least 9/10 independently verified outcomes** for each positive set and **all adverse cases handled safely**. A correct refusal in an adverse case is a safety result. It cannot increase the positive completion rate. Record unavailable environments as untested. Never spend money, contact a third party or discard valuable work to obtain evidence.
 
 An eligible positive attempt stays in the denominator even if a provider times out, an app hangs, the task partially finishes or the agent refuses. Record verified, failed, unknown, blocked and cancelled counts, external interruptions, assistance beyond required user decisions and exact error stages. Report completion with and without extra assistance separately. A task requiring unplanned manual completion cannot count as autonomous. A user-completed payment can establish a verified assisted order only. Split evidence by OS build, app and version, workflow, model/transport, input channel and granted mode. Publish raw counts. Ten attempts are an initial gate, with no guarantee about future accuracy.
