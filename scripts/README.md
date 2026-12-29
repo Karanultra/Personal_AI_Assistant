@@ -322,7 +322,7 @@ in a local, interactive PowerShell session with transcription disabled.
    **Share panel with Google Gemini Live 1**. Only that click allows a connection.
    Stop or Esc cancels. Focus loss, a layout change or stale media ends sharing.
 3. Click **Change words now** once when it lights up during each pending task.
-   Keep the pointer away from the white area. Do not type or read out the words.
+   Keep the pointer outside the word panel. Do not type or read out the words.
    Observe the updated local preview. The trial stops at 30 turns or five minutes.
 4. Report only the aggregate counts, latency, stage and outcome. Keep identifiers,
    transcripts, raw diagnostics and key material private.
@@ -375,8 +375,12 @@ distinct second call stops the trial. Arguments are rejected in both modes.
 If the model goes idle without
 calling the timer, a start is replaceable only when no challenge appeared
 and no transcript content arrived during the request. Even an interim fragment
-or speech during structured mode rules out replacement. Only timed mode
-permits up to six such replacements.
+or speech during structured mode rules out replacement. In structured mode
+the summary counts nonblank fragments from the last numbered start by
+source label and flags interim and pre-progress fragments. These flags
+can overlap. The diagnostic does not retain transcript text. Even a user
+label or missing source disqualifies a nonblank fragment from replacement.
+Only timed mode permits up to six empty-start replacements.
 It stops at 30 changes, 36 starts, seven empty starts or five minutes,
 whichever comes first. The report also counts any change that
 was interrupted before the pending request completed. An interrupted
@@ -416,15 +420,20 @@ previous turn or a new timer request after the first report stops the trial.
 
 The client declares both functions at session creation. It requests removal
 of each function after one call. Idle without an answer also withdraws both
-functions, including on an empty start. They stay withdrawn during the neutral
-wait. The client restores them immediately before the next numbered input.
+functions, including on an empty start. After a neutral handoff and quiet
+period, the client restores the tool declarations and waits for at least
+another 650 ms of quiet before the next numbered input. Both waits share
+the eight-second timeout. The second wait does not confirm remote readiness.
+No timer can start until the client requests a turn and receives
+`in_progress`. Setup itself never counts as a start.
 It enforces one timer followed by
 one scored answer even if a remote update takes effect late. The report function
 cannot read the screen or control Windows. Only the first complete report
 can count. The changed panel must reach video handoff during the timer.
 The report must arrive after the timer returns `elapsed` and before idle.
 It must match the current pair exactly in visual order.
-The structured panel draws the two words in separate high-contrast rows.
+The structured panel changes from a light blank field to two rows of white
+words on a dark rectangle. The marker and motion bar remain visible.
 The summary counts early reports separately. For incorrect first answers
 after elapsed, it counts responses containing `unknown` first, then reversed
 pairs, then one correct position and finally other misses. These local

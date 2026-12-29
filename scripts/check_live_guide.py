@@ -141,11 +141,13 @@ class Panel(QWidget):
         image = QImage(*PANEL, QImage.Format.Format_RGB32)
         image.fill(QColor("#f7faf9"))
         with QPainter(image) as p:
-            if self.structured:
-                # Separate, high-contrast rows between the marker and motion bar.
+            if self.structured and self.word:
+                # Make the change from the neutral panel visible across both
+                # rows. Leave the session marker and motion bar untouched.
+                p.fillRect(0, 24, 640, 308, QColor("#12283c"))
                 for row, word in enumerate(self.word.split()):
-                    label(p, QRect(0, 24 + row * 154, 640, 154), word.upper(), 100, "#000000", True)
-            else:
+                    label(p, QRect(0, 24 + row * 154, 640, 154), word.upper(), 100, "#ffffff", True)
+            elif not self.structured:
                 label(p, QRect(0, 0, 640, 350), self.word.replace(" ", "\n").upper(),
                       84, "#102e38", True)
             for i in range(48):
@@ -197,7 +199,7 @@ class Panel(QWidget):
             for box, text, color in ((ACTION, action, "#70e1d0"), (STOP, "Stop (Esc)", "#ffadb1")):
                 p.fillRect(box, QColor(color if text else "#223854"))
                 label(p, box, text or "Waiting", 22, "#11202c" if text else "#c0cdd9", True)
-            label(p, QRect(20, 590, 960, 45), "No microphone or desktop input. Keep the pointer outside the white panel.", 18)
+            label(p, QRect(20, 590, 960, 45), "No microphone or desktop input. Keep the pointer outside the word panel.", 18)
             if self.mirror:
                 label(p, QRect(1060, 15, 640, 64), "Local preview of approved pixels", 28)
                 p.drawImage(1060, 96, self.mirror)
@@ -418,8 +420,11 @@ class Panel(QWidget):
                 print(self.trial.answer_stage)
             print(f"Event channels opened: {self.trial.channels_opened}. "
                   f"Events received: {self.trial.event_count}. Attachment reported: {live.connected}.")
-            print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
-                  f"Non-interim fragments: {live.final_deltas}.")
+            if live.structured:
+                print(f"Status updates: {live.status_updates}. {live.request_output.summary()}")
+            else:
+                print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
+                      f"Non-interim fragments: {live.final_deltas}.")
             if live.timer:
                 print(f"Starts: {live.starts}. Idle without timer or words: {live.empty_starts}. "
                       f"Changes including interrupted turns: {live.challenge_count()}.")
@@ -556,7 +561,7 @@ def main():
         handle = prepare(vault, **modes) if args.live else None
         panel = Panel(vault, handle, **modes)
         print("Click Choose public window. Select only the Public word panel in the Windows picker.")
-        print("Keep your pointer below the white panel. Esc or Stop ends the trial.", flush=True)
+        print("Keep your pointer below the word panel. Esc or Stop ends the trial.", flush=True)
         panel.show()
         return app.exec()
 
