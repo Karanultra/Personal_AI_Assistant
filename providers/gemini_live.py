@@ -10,8 +10,9 @@ import re
 from time import perf_counter_ns
 
 from providers.live_transport import (
-    Blocked, LIMIT, LiveTransport, MAX_EMPTY_STARTS, MAX_TIMED_STARTS, PANEL, RECIPIENT,
+    Blocked, LIMIT, LiveTransport, MAX_TIMED_STARTS, PANEL, RECIPIENT,
     RECEIPT_ONLY, REPORT_NAME, REUSE_ELAPSED, TIMER_NAME, WITHDRAW_TOOLS, call_key,
+    check_start_budget,
 )
 
 _ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
@@ -572,9 +573,11 @@ class GeminiTrial:
                     self.status(f"{label} - {live.timeout_phase()}")
                     raise
                 if live.timer and len(live.turns) == before:
-                    self.status(f"Start {live.starts} - idle without timer, no words shown")
-                    if live.empty_starts > MAX_EMPTY_STARTS:
-                        raise Blocked("Too many starts without a timer or challenge")
+                    if not live.skipped_starts or live.skipped_starts[-1][0] != live.starts:
+                        raise Blocked("Missing outcome for timed start")
+                    self.status(f"Start {live.starts} - blank panel, no timer "
+                                f"({live.skipped_starts[-1][1]})")
+                    check_start_budget(live.starts, len(live.skipped_starts), timer=True)
                 elif live.timer:
                     turn = live.turns[-1]
                     self.status(f"{label} - handoff to timer result "

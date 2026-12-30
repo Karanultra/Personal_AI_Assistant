@@ -372,19 +372,20 @@ of the screen.
 It restores the timer between requests. A repeat delivery of the same
 call ID during the same turn gets no second result. In speech mode a
 distinct second call stops the trial. Arguments are rejected in both modes.
-If the model goes idle without
-calling the timer, a start is replaceable only when no challenge appeared
-and no transcript content arrived during the request. Even an interim fragment
-or speech during structured mode rules out replacement. In structured mode
-the summary counts nonblank fragments from the last numbered start by
-source label and flags interim and pre-progress fragments. A fragment
+At idle, the client may replace a silent timed start if it handed off
+the neutral panel and there was no timer, challenge or report.
+In structured mode only, the same rule also permits model speech alone
+after `in_progress`, with at least one non-interim fragment. A nonblank
+user, unknown, conflicting or pre-progress fragment blocks replacement.
+The summary lists each skipped start and counts those with model speech.
+It also counts nonblank fragments from the last structured start by
+source and flags interim and pre-progress fragments. A fragment
 without a source can inherit a known source from its active transcript
 start within this request. The client tracks up to eight active transcript
 IDs and clears them on idle or shutdown. The attribution count overlaps
-the source counts. The diagnostic does not retain transcript text. Even a user
-label or missing source disqualifies a nonblank fragment from replacement.
-Only timed mode permits up to six empty-start replacements.
-It stops at 30 changes, 36 starts, seven empty starts or five minutes,
+the source counts. The diagnostic does not retain transcript text.
+Both kinds of blank start share six replacements. The trial stops at
+30 changes, 36 starts, seven skipped starts or five minutes,
 whichever comes first. The report also counts any change that
 was interrupted before the pending request completed. An interrupted
 change cannot be replaced, discarded or credited to a later request.
@@ -423,7 +424,7 @@ previous turn or a new timer request after the first report stops the trial.
 
 The client declares both functions at session creation. It requests removal
 of each function after one call. Idle without an answer also withdraws both
-functions, including on an empty start. After a neutral handoff and quiet
+functions, including on a skipped start. After a neutral handoff and quiet
 period, the client restores the tool declarations and waits for at least
 another 650 ms of quiet before the next numbered input. Both waits share
 the eight-second timeout. The second wait does not confirm remote readiness.
@@ -438,12 +439,12 @@ It must match the current pair exactly in visual order.
 The structured panel changes from a light blank field to two rows of white
 words on a dark rectangle. The marker and motion bar remain visible.
 With `--auto-change --timer --report-pair`, the panel stays neutral for
-the first 450 ms of the original 1.35-second timer. The turn must also
+the first 625 ms of the original 1.35-second timer. The turn must also
 have been pending for at least 500 ms. The client then picks the pair
 locally and changes the panel on an eligible preview tick. This allows
-up to 900 ms for changed frames before the fixed deadline. Compared with
-the previous 700 ms reveal, this gives the video track up to 250 ms more
-time and starts the measured response clock correspondingly earlier.
+up to 725 ms for changed frames before the fixed deadline. The later
+reveal shortens the wait for the timer result and gives the video track
+less time to deliver the new pair.
 Manual and spoken trials keep their original timing. Record this variant
 separately. The full update clock still starts at the panel change, before
 painting or sending the new frame. The two additional p95 values split

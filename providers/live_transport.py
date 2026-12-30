@@ -17,8 +17,8 @@ SIZE = (1920, 1080)
 RECIPIENT = "gemini-live-1"
 SECOND = 1_000_000_000
 LIMIT = 30
-MAX_EMPTY_STARTS = 6
-MAX_TIMED_STARTS = LIMIT + MAX_EMPTY_STARTS
+MAX_REPLACEMENTS = 6
+MAX_TIMED_STARTS = LIMIT + MAX_REPLACEMENTS
 # Pool the old one-extra-per-change ceiling. Permit a short burst without
 # letting one noisy request consume the entire session's receipt allowance.
 MAX_EXTRA_REPORTS = LIMIT
@@ -34,7 +34,7 @@ WITHDRAW_TOOLS = "withdraw_tools"  # Local instruction, no tool invocation.
 TIMER_NS = 1_350_000_000
 # Give every assisted report the same opportunity for video delivery.
 # The pending-turn guard and the independent timer deadline still apply.
-REPORT_REVEAL_NS = 450_000_000
+REPORT_REVEAL_NS = 625_000_000
 QUIET_NS = 650_000_000
 
 
@@ -127,6 +127,9 @@ class RequestOutput:
         if "source" not in event and valid:
             source = self._sources.get(key)
             self.attributed += source in ("model", "user")
+        elif valid and key in self._sources and self._sources[key] != source:
+            # Conflicting labels cannot establish model-only speech.
+            self._sources[key] = source = "other"
         if source == "model":
             self.model += 1
         elif source == "user":
@@ -342,11 +345,24 @@ class Turn:
         return "awaiting idle" if self.replies else "awaiting finalized speech"
 
     def empty_start(self, *, transcript_seen: bool = False) -> bool:
-        """Only a request without a tool, transcript content or challenge can be replaced."""
+        """Check for any activity beyond the blank panel and optional transcript."""
         return not (transcript_seen or self.replies
                     or self.timer_started or self.timer_id or self.waiter_id or self.timer_returned
                     or self.revision or self.words or self.changed or self.delivered
+                    or self.pending_handoffs or self.first_pair or self.previous_seen
                     or self.identified or self.reported or self.extra_reports or self.end)
+
+    def blank_start_reason(self, output: RequestOutput, *, structured: bool,
+                           neutral: bool) -> str | None:
+        """Classify an idle timed request before any tool or challenge, without text."""
+        if not neutral or not self.empty_start():
+            return None
+        if not output.seen:
+            return "silent"
+        if (structured and output.model > output.interim
+                and not (output.user or output.other or output.before_progress)):
+            return "model speech"
+        return None
 
     def finish(self, now: int, *, timer: bool) -> None:
         if timer:
@@ -390,11 +406,11 @@ def p95(values):
     return sorted(values)[ceil(.95 * len(values)) - 1] if values else None
 
 
-def check_start_budget(starts: int, empty: int, *, timer: bool) -> None:
-    """Only a completed empty start permits another numbered request."""
-    if not 0 <= empty <= starts or empty > (MAX_EMPTY_STARTS if timer else 0):
+def check_start_budget(starts: int, skipped: int, *, timer: bool) -> None:
+    """Silent and model-only blank starts share one replacement allowance."""
+    if not 0 <= skipped <= starts or skipped > (MAX_REPLACEMENTS if timer else 0):
         raise Blocked("Too many starts without a timer or challenge")
-    if starts - empty >= LIMIT or starts >= MAX_TIMED_STARTS:
+    if starts - skipped >= LIMIT or starts >= MAX_TIMED_STARTS:
         raise Blocked("Request limit reached")
 
 
@@ -560,7 +576,7 @@ class LiveTransport:
         self.timer = timer
         self.structured = structured
         self.starts = 0
-        self.empty_starts = 0
+        self.skipped_starts: list[tuple[int, str]] = []
         self.repeated_deliveries = 0
         self.shared_timers = 0
         self.reused_results = 0
@@ -694,7 +710,7 @@ class LiveTransport:
                 raise Blocked("No available model turn")
             if self.timer and (self.between.needs_restore or not self._settled(now)):
                 raise Blocked("Neutral panel or provider not ready before request")
-            check_start_budget(self.starts, self.empty_starts, timer=self.timer)
+            check_start_budget(self.starts, len(self.skipped_starts), timer=self.timer)
             self.between.missing_report = False
             self.starts += 1
             self.request_output = RequestOutput()
@@ -728,9 +744,12 @@ class LiveTransport:
                 return self._revision
             return None
 
-    def _settled(self, now):
-        return (self.between.settled(now) and self._handoff_revision == self._revision
+    def _neutral_handed_off(self):
+        return (self._handoff_revision == self._revision
                 and (not self.turns or self._revision > self.turns[-1].revision))
+
+    def _settled(self, now):
+        return self.between.settled(now) and self._neutral_handed_off()
 
     def ready_for_request(self):
         with self._lock:
@@ -787,8 +806,8 @@ class LiveTransport:
                 if not self.requested:
                     self.between.activity(now)
                     return None
-                # Every nonblank delta disqualifies an empty start, even if
-                # it is interim, unlabelled or arrived before in_progress.
+                # Count transcript sources across the whole numbered request,
+                # including any fragments before in_progress.
                 self.request_output.note(event, in_progress=self._turn is not None)
             if kind == "interaction.connected":
                 self.connected = True
@@ -847,9 +866,11 @@ class LiveTransport:
                     if self._turn:
                         completed = self._turn
                         self.request_output.clear_sources()
-                        if self.timer and self._turn.empty_start(
-                                transcript_seen=self.request_output.seen):
-                            self.empty_starts += 1
+                        reason = completed.blank_start_reason(
+                            self.request_output, structured=self.structured,
+                            neutral=self._neutral_handed_off()) if self.timer else None
+                        if reason:
+                            self.skipped_starts.append((self.starts, reason))
                             self.between.activity(now, busy=False)
                         else:
                             self._turn.finish(now, timer=self.timer)

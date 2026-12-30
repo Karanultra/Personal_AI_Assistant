@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 
 from providers.gemini_live import GeminiTrial, key_hint
 from providers.live_transport import (
-    Blocked, Grant, LIMIT, LiveTransport, MAX_EXTRA_PER_TURN, MAX_EXTRA_REPORTS,
+    Blocked, Grant, LIMIT, LiveTransport, MAX_EXTRA_PER_TURN, MAX_EXTRA_REPORTS, MAX_REPLACEMENTS,
     MAX_TIMED_STARTS, PANEL, RECIPIENT, REPORT_REVEAL_NS, SIZE, Sample, TrialStopped, report,
 )
 from runtime.session import SessionController
@@ -428,8 +428,12 @@ class Panel(QWidget):
                 print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "
                       f"Non-interim fragments: {live.final_deltas}.")
             if live.timer:
-                print(f"Starts: {live.starts}. Idle without timer or words: {live.empty_starts}. "
+                spoken = sum(reason == "model speech" for _, reason in live.skipped_starts)
+                print(f"Starts: {live.starts}. Blank starts without timer: {len(live.skipped_starts)} "
+                      f"(model speech: {spoken}). "
                       f"Changes including interrupted turns: {live.challenge_count()}.")
+                for number, reason in live.skipped_starts:
+                    print(f"Skipped start {number} - blank panel, no timer ({reason}).")
                 print(f"Duplicate same-turn timer deliveries ignored: {live.repeated_deliveries}.")
                 if live.structured:
                     print(f"Extra calls sharing the original timer: {live.shared_timers}.")
@@ -478,10 +482,11 @@ def prepare(vault, *, assisted, timed, structured):
     info.setWordWrap(True)
     layout.addWidget(info)
     if timed:
-        notice = QLabel("Only starts without a timer call or words can be replaced. "
-                        "Gemini may respond to the live panel while a fixed timer runs. "
-                        "It accepts no arguments and reports only elapsed. Only the "
-                        "video carries the words.")
+        allowed = "silence or Gemini speech alone" if structured else "silence only"
+        notice = QLabel(f"Up to {MAX_REPLACEMENTS} replacements on a blank panel with no timer call "
+                        f"({allowed}). A displayed change is never retried. "
+                        "The fixed timer takes no arguments and reports only elapsed. "
+                        "Only the video carries the words.")
         notice.setWordWrap(True)
         layout.addWidget(notice)
     if structured:
