@@ -6,6 +6,7 @@ from collections import Counter, deque
 from dataclasses import dataclass, field
 from math import ceil
 import re
+from statistics import median
 from threading import Event, Lock
 from time import perf_counter_ns
 
@@ -281,7 +282,9 @@ class Turn:
             return
         # Keep a fixed category only. Never log or send either pair.
         actual, expected = pair.split(), self.words.split()
-        if "unknown" in actual:
+        if self.previous_seen:
+            self.report_miss = "previous"
+        elif "unknown" in actual:
             self.report_miss = "unknown"
         elif actual == expected[::-1]:
             self.report_miss = "reversed"
@@ -488,6 +491,7 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
     """Never infer understanding from transport activity or an idle response."""
     delays, ages, rates, gaps = [], [], [], []
     handoff_delays, response_delays = [], []
+    first_report_delays = []
     frame_counts: dict[str, list[int]] = {}
     overlap = 0
     for turn in turns:
@@ -501,6 +505,9 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
             handoff_delays.append((turn.delivered - turn.changed) / 1e6)
             response_delays.append((turn.identified - turn.delivered) / 1e6)
         if structured and turn.timer_overlap():
+            # A timely report can be stale. Keep this distribution out of G02.
+            if turn.timer_returned < turn.reported < turn.end:
+                first_report_delays.append((turn.reported - turn.changed) / 1e6)
             if correct:
                 group = "correct"
             elif not turn.reported:
@@ -508,7 +515,7 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
             elif turn.reported <= turn.timer_returned:
                 group = "early"
             else:
-                group = "unknown" if turn.report_miss == "unknown" else "other"
+                group = turn.report_miss if turn.report_miss in ("previous", "unknown") else "other"
             frame_counts.setdefault(group, []).append(turn.pending_handoffs)
         paints = [(src, at) for src, at in turn.paints if turn.start <= src <= at <= turn.end]
         rates.append(len(paints) * SECOND / (turn.end - turn.start))
@@ -528,6 +535,11 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
               and len(delays) >= ceil(.9 * LIMIT) and delay is not None and delay < 3000)
     def ms(t):
         return "unknown" if t is None else f"{t:.1f} ms"
+
+    def distribution(values):
+        return (f"n={len(values)}, median {ms(median(values) if values else None)}, "
+                f"p95 {ms(p95(values))}, max {ms(max(values, default=None))}")
+
     timing = f"Changed and handed off during fixed timer: {timed}/{LIMIT}.\n" if timer else ""
     replies = (f"Turns with direct reports: {sum(bool(t.reported) for t in turns)}/{len(turns)}. "
                if structured else
@@ -539,11 +551,14 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
         misses = Counter(t.report_miss for t in turns if t.report_miss)
         ranges = ", ".join(f"{group} ({len(counts)}) {min(counts)}-{max(counts)}"
                            for group, counts in sorted(frame_counts.items()))
-        detail = (f"First receipt queued to idle (n={len(idle_waits)}): "
+        detail = (f"Change to first report after elapsed, including misses: {distribution(first_report_delays)}.\n"
+                  f"Change to correct report only: {distribution(delays)}.\n"
+                  f"First receipt queued to idle (n={len(idle_waits)}): "
                   f"p95 {ms(p95(idle_waits))}, max {ms(max(idle_waits, default=None))}.\n"
                   f"Local changed frames before elapsed by outcome (turns) min-max: {ranges or 'none'}.\n"
                   f"First reports at or before elapsed (excluded): {early}.\n"
-                  f"After elapsed, incorrect first reports with unknown: {misses['unknown']}, "
+                  f"After elapsed, incorrect first reports matching previous pair: {misses['previous']}, "
+                  f"unknown: {misses['unknown']}, "
                   f"reversed: {misses['reversed']}, one position correct: {misses['one']}, "
                   f"other: {misses['other']}.\n"
                   f"Recognized updates at or above 3 s: {sum(d >= 3000 for d in delays)}.")

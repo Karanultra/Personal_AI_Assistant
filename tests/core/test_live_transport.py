@@ -83,11 +83,11 @@ def test_pending_report_and_pending_idle_have_distinct_diagnostics():
     assert turn.timer_phase() == "awaiting finalized speech"
 
 
-def test_numbered_reports_disable_video_triggers_only_for_structured_requests():
+def test_numbered_reports_request_live_video_during_the_same_pending_timer():
     spoken = session_config(timer=True)
     structured = session_config(timer=True, structured=True)
-    assert structured["generation_config"] == {
-        **spoken["generation_config"], "proactivity_config": {"proactive_video": False}}
+    assert structured["generation_config"] == spoken["generation_config"]
+    assert structured["generation_config"]["proactivity_config"] == {"proactive_video": True}
     assert "proactivity_config" not in session_config()["generation_config"]
     assert [tool["name"] for tool in structured["tools"]] == [TIMER_NAME, REPORT_NAME]
     end = json.loads(structured_tools(after=REPORT_NAME))
@@ -110,6 +110,7 @@ def test_queued_receipt_timeout_does_not_close_or_score_the_turn():
     passed, text = report([turn], timer=True, structured=True)
     assert not passed and "G02: 0/30" in text
     assert "First receipt queued to idle (n=0): p95 unknown" in text
+    assert "including misses: n=0" in text
 
 
 def test_wait_for_idle_is_separate_from_panel_response_time():
@@ -121,6 +122,7 @@ def test_wait_for_idle_is_separate_from_panel_response_time():
     passed, text = report([turn], timer=True, structured=True)
     assert not passed and "G02: 1/30" in text and "update p95 2000.0 ms" in text
     assert "First receipt queued to idle (n=1): p95 5995.0 ms, max 5995.0 ms" in text
+    assert "Change to correct report only: n=1, median 2000.0 ms" in text
 
 
 def test_rate_limit_diagnostics_only_disclose_a_bounded_delay():
@@ -215,6 +217,27 @@ def test_only_one_exact_ordered_report_after_elapsed_can_score():
         summary = report([turn], timer=True, structured=True)[1]
         assert "G02: 0/30" in summary
         assert f"at or before elapsed (excluded): {int(at <= elapsed)}." in summary
+        assert f"including misses: n={int(at > elapsed)}" in summary
+
+
+@pytest.mark.parametrize("current", ["blue sky", "grey tree", "tree green"])
+def test_previous_pair_has_separate_diagnostics_and_never_scores(current):
+    turn = Turn(SECOND, words=current, timer_started=SECOND, timer_id="wait",
+                changed=2 * SECOND, revision=1)
+    turn.record_handoff(1, 2 * SECOND + 1, 2 * SECOND + 2)
+    turn.take_elapsed(SECOND + TIMER_NS)
+    answer = {"name": REPORT_NAME, "call_id": "answer",
+              "arguments": {"top": "Green", "bottom": "Tree"}}
+    turn.accept_report(answer, 4 * SECOND, "green tree")
+    assert turn.previous_seen and turn.report_miss == "previous" and not turn.identified
+    turn.finish(5 * SECOND, timer=True)
+    passed, summary = report([turn], timer=True, structured=True)
+    assert not passed and "G02: 0/30" in summary
+    assert "including misses: n=1, median 2000.0 ms, p95 2000.0 ms, max 2000.0 ms" in summary
+    assert "correct report only: n=0, median unknown" in summary
+    assert "matching previous pair: 1" in summary and "previous (1) 1-1" in summary
+    assert "reversed: 0, one position correct: 0, other: 0" in summary
+    assert "green" not in summary.lower() and "tree" not in summary.lower()
 
 
 @pytest.mark.parametrize("early,correct", [(True, True), (False, False), (False, True)])
