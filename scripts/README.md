@@ -427,10 +427,13 @@ previous turn or a new timer request after the first report stops the trial.
 
 The client declares both functions at session creation. It requests removal
 of each function after one call. Idle without an answer also withdraws both
-functions, including on a skipped start. After a neutral handoff and quiet
-period, the client restores the tool declarations and waits for at least
-another 650 ms of quiet before the next numbered input. Both waits share
-the eight-second timeout. The second wait does not confirm remote readiness.
+functions, including on a skipped start. Before each following structured
+request, the client keeps the tools withdrawn through a continuous 1.3 s
+of quiet after the neutral handoff or latest provider activity, whichever
+comes last. The eight-second timeout still applies. Once the request passes
+the readiness and start checks, the client queues the declarations and the
+numbered input back-to-back, checking consent before each send. These are
+two separate messages. Their local order cannot confirm remote processing.
 No timer can start until the client requests a turn and receives
 `in_progress`. Setup itself never counts as a start.
 It enforces one timer followed by

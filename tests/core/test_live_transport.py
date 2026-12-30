@@ -11,7 +11,7 @@ from perception.privacy import Disclosure
 from providers import gemini_live
 from providers.gemini_live import (
     answer_error, candidate_foundations, decode_event, key_hint, report_ack, session_config, timer_result,
-    rejection_hint, structured_tools, timer_tools, turn_input,
+    rejection_hint, request_messages, structured_tools, timer_tools, turn_input,
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
@@ -152,24 +152,43 @@ def test_rejection_diagnostics_do_not_echo_server_text_or_unknown_reasons():
     assert "API_KEY_INVALID" not in rejection_hint(429, None, payload)
 
 
-def test_structured_calls_stay_withdrawn_until_explicit_preparation():
+def test_only_numbered_followups_restore_structured_calls():
     original = session_config(timer=True, structured=True)
     assert "Never speak" in original["system_instruction"]
+    assert "Video and setup updates never start a round" in original["system_instruction"]
     assert "Respond in English" in session_config(timer=True)["system_instruction"]
-    for n in (1, MAX_TIMED_STARTS):
-        prompt = json.loads(turn_input(timer=True, start_number=n, structured=True))
+    for n in (1, 2, 4, MAX_TIMED_STARTS):
+        messages = request_messages(timer=True, start_number=n, structured=True)
+        assert len(messages) == (1 if n == 1 else 2)
+        if n > 1:
+            assert json.loads(messages[0]) == {
+                "event_type": "interaction.update", "tools": original["tools"],
+                "system_instruction": original["system_instruction"]}
+        prompt = json.loads(messages[-1])
+        assert prompt["event_type"] == "input"
         assert prompt["content"] == [{"type": "text", "text": f"Round {n}. Call wait_interval now. No speech."}]
+    for timer in (False, True):
+        assert request_messages(timer=timer, start_number=2, structured=False) == (
+            turn_input(timer=timer, start_number=2),)
+    for invalid in (0, True, "2", MAX_TIMED_STARTS + 1):
+        with pytest.raises(Blocked, match="Invalid trial start number"):
+            request_messages(timer=True, start_number=invalid, structured=True)
+    with pytest.raises(Blocked, match="require timed mode"):
+        request_messages(timer=False, start_number=2, structured=True)
+
+
+def test_standalone_structured_updates_can_only_withdraw_calls():
+    original = session_config(timer=True, structured=True)
     for stage, remaining in ((TIMER_NAME, original["tools"][1:]), (REPORT_NAME, []),
-                             (WITHDRAW_TOOLS, []), ("prepare", original["tools"])):
+                             (WITHDRAW_TOOLS, [])):
         update = json.loads(structured_tools(after=stage))
         assert set(update) == {"event_type", "tools", "system_instruction"}
         assert update["event_type"] == "interaction.update"
         assert update["tools"] == remaining
         assert "Respond in English" not in update["system_instruction"]
-        if stage == "prepare":
-            assert update["system_instruction"] == original["system_instruction"]
-        else:
-            assert TIMER_NAME not in update["system_instruction"]
+        assert TIMER_NAME not in update["system_instruction"]
+    with pytest.raises(Blocked, match="Invalid structured stage"):
+        structured_tools(after="prepare")
     with pytest.raises(Blocked, match="Invalid structured stage"):
         structured_tools(after="untrusted")
     with pytest.raises(Blocked, match="Invalid structured stage"):
@@ -710,29 +729,20 @@ def test_quiet_period_restarts_on_activity_and_requires_idle():
     assert quiet.settled(8 * QUIET_NS)
 
 
-def test_structured_setup_separates_neutral_and_post_update_quiet_periods():
+def test_skipped_start_keeps_timer_withdrawn_through_continuous_quiet():
     gap = BetweenRequests()
-    gap.activity(1)
-    with pytest.raises(Blocked, match="outside a quiet interval"):
-        gap.restored(1 + QUIET_NS)
-    # Even a replaceable empty start withdraws the tools.
     idle = 2 * QUIET_NS
     assert gap.close_structured(Turn(1), idle) == WITHDRAW_TOOLS
-    assert gap.needs_restore
-    with pytest.raises(Blocked, match="outside a quiet interval"):
-        gap.restored(idle + QUIET_NS - 1)
-    prepared = idle + QUIET_NS
-    gap.restored(prepared)
-    assert not gap.needs_restore
-    assert not gap.settled(prepared + QUIET_NS - 1)
-    assert gap.settled(prepared + QUIET_NS)
-    with pytest.raises(Blocked, match="outside a quiet interval"):
-        gap.restored(prepared + QUIET_NS)
-    gap.activity(prepared + QUIET_NS, busy=True)
-    assert not gap.settled(prepared + 3 * QUIET_NS)
-    gap.activity(prepared + 3 * QUIET_NS, busy=False)
-    assert not gap.settled(prepared + 4 * QUIET_NS - 1)
-    assert gap.settled(prepared + 4 * QUIET_NS)
+    assert not gap.settled(idle + QUIET_NS)
+    gap.activity(idle + QUIET_NS, busy=True)
+    assert not gap.settled(idle + 3 * QUIET_NS)
+    with pytest.raises(Blocked, match="Unrequested timer between requests"):
+        gap.discard_late({"name": TIMER_NAME}, idle + 3 * QUIET_NS, set())
+    gap.activity(idle + 4 * QUIET_NS, busy=False)
+    gap.activity(idle + 5 * QUIET_NS)
+    assert gap.excluded == 1
+    assert not gap.settled(idle + 7 * QUIET_NS - 1)
+    assert gap.settled(idle + 7 * QUIET_NS)
 
 
 def test_after_idle_even_an_exact_report_is_discarded_and_requires_fresh_idle():
@@ -755,11 +765,12 @@ def test_after_idle_even_an_exact_report_is_discarded_and_requires_fresh_idle():
     assert "G02: 0/30" in original[1]
     idle = end + 3 * QUIET_NS
     gap.activity(idle, busy=False)
-    assert not gap.receipt_pending_idle and not gap.settled(idle + QUIET_NS - 1)
-    assert gap.settled(idle + QUIET_NS)
+    ready = idle + 2 * QUIET_NS
+    assert not gap.receipt_pending_idle and not gap.settled(ready - 1)
+    assert gap.settled(ready)
     with pytest.raises(Blocked, match="Unexpected report"):
-        gap.discard_late(dict(answer, call_id="another"), idle + QUIET_NS, seen)
-    following = Turn(idle + QUIET_NS)
+        gap.discard_late(dict(answer, call_id="another"), ready, seen)
+    following = Turn(ready)
     with pytest.raises(Blocked, match="Repeated report identifier"):
         following.route_report(answer, following.start + 1, "", seen, discarded=0)
 
@@ -880,7 +891,7 @@ def test_stop_before_open_is_terminal():
     live.stop()
     live.stop()
     assert grant.revoked.is_set()
-    for operation in (live.open, live.take, live.begin, live.structured_setup_sent, live.take_elapsed,
+    for operation in (live.open, live.take, live.begin, live.take_elapsed,
                       live.reset_panel, live.ready_for_request):
         with pytest.raises(Blocked):
             operation()

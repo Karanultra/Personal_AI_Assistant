@@ -439,7 +439,7 @@ class BetweenRequests:
     late_reports: int = 0
     missing_report: bool = False
     receipt_pending_idle: bool = False
-    needs_restore: bool = False
+    quiet_ns: int = QUIET_NS
 
     def activity(self, now: int, *, busy: bool | None = None) -> None:
         self.quiet_since = now
@@ -453,16 +453,11 @@ class BetweenRequests:
     def close_structured(self, turn: Turn, now: int) -> str | None:
         """Close tool access at idle even on an empty start or missing reply."""
         self.activity(now, busy=False)
-        self.needs_restore = True
+        # Preserve both quiet periods as one uninterrupted wait with tools
+        # withdrawn, including after a skipped start.
+        self.quiet_ns = 2 * QUIET_NS
         self.missing_report = bool(turn.end and turn.timer_overlap() and not turn.reported)
         return None if turn.reported else WITHDRAW_TOOLS
-
-    def restored(self, now: int) -> None:
-        """Start a fresh quiet interval after sending the next tool setup."""
-        if not self.needs_restore or not self.settled(now):
-            raise Blocked("Structured setup outside a quiet interval")
-        self.needs_restore = False
-        self.activity(now)
 
     def discard_late(self, event: dict, now: int, seen: set[str]) -> str:
         """Acknowledge at most one missing report. Never reopen a measured turn."""
@@ -484,7 +479,7 @@ class BetweenRequests:
         return RECEIPT_ONLY
 
     def settled(self, now: int) -> bool:
-        return not self.busy and 0 < self.quiet_since <= now - QUIET_NS
+        return not self.busy and 0 < self.quiet_since <= now - self.quiet_ns
 
 
 def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, str]:
@@ -724,14 +719,6 @@ class LiveTransport:
             if t and sample.source_ns >= t.start and len(t.paints) < 2000:
                 t.paints.append((sample.source_ns, perf_counter_ns()))
 
-    def structured_setup_sent(self):
-        with self._lock:
-            now = perf_counter_ns()
-            self._check(now)
-            if not self.structured or self.requested or self._turn or not self._settled(now):
-                raise Blocked("Unexpected structured setup")
-            self.between.restored(now)
-
     def begin(self, *, channel_open=False):
         with self._lock:
             now = perf_counter_ns()
@@ -739,7 +726,7 @@ class LiveTransport:
             if (channel_open is not True or self.requested or self.between.busy
                     or self._turn or len(self.turns) >= LIMIT):
                 raise Blocked("No available model turn")
-            if self.timer and (self.between.needs_restore or not self._settled(now)):
+            if self.timer and not self._settled(now):
                 raise Blocked("Neutral panel or provider not ready before request")
             check_start_budget(self.starts, len(self.skipped_starts), timer=self.timer)
             self.between.missing_report = False

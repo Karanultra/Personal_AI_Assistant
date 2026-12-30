@@ -74,8 +74,9 @@ def session_config(*, timer=False, structured=False) -> dict:
         # the preceding panel. Both timed modes need updates during the wait.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] = (
-            _SILENT + " Start only on a numbered request. Immediately call "
-            "wait_interval once, even on a blank panel." + _REPORT_AFTER_WAIT
+            _SILENT + " Video and setup updates never start a round. Only a new "
+            "numbered user request authorizes one wait_interval call, even on "
+            "a blank panel." + _REPORT_AFTER_WAIT
             + " The 'received' result ends the round."
         ) if structured else (
             _OBSERVE + " Every numbered round begins with exactly one immediate silent "
@@ -119,12 +120,22 @@ def structured_tools(*, after: str) -> str:
     elif after in (REPORT_NAME, WITHDRAW_TOOLS):
         tools = []
         instruction = "End this turn now. Do not reply to the receipt. No speech or calls."
-    elif after == "prepare":
-        tools, instruction = config["tools"], config["system_instruction"]
     else:
         raise Blocked("Invalid structured stage")
     return json.dumps({"event_type": "interaction.update",
                        "system_instruction": instruction, "tools": tools})
+
+
+def request_messages(*, timer: bool, structured: bool, start_number: int) -> tuple[str, ...]:
+    """Only restore the tools alongside an already authorized numbered input."""
+    prompt = turn_input(timer=timer, structured=structured, start_number=start_number)
+    if not structured or start_number == 1:
+        # The first round already has the session declarations.
+        return (prompt,)
+    config = session_config(timer=True, structured=True)
+    setup = json.dumps({"event_type": "interaction.update", "tools": config["tools"],
+                        "system_instruction": config["system_instruction"]})
+    return setup, prompt
 
 
 def timer_result(call_id: str) -> str:
@@ -546,13 +557,7 @@ class GeminiTrial:
                     self.status("Waiting for neutral panel and idle")
                     async with asyncio.timeout(8):
                         await wait_for_panel()
-                        if live.structured and live.starts:
-                            # Separate setup from input. Sending the update is
-                            # not evidence the service has applied it yet.
-                            send(structured_tools(after="prepare"))
-                            live.structured_setup_sent()
-                            await wait_for_panel()
-                        elif restore_spoken_timer:
+                        if restore_spoken_timer:
                             send(timer_tools(available=True))
                             restore_spoken_timer = False
                             await asyncio.sleep(.65)
@@ -561,8 +566,11 @@ class GeminiTrial:
                 before = len(live.turns)
                 label = f"Change {before+1}/{LIMIT}" if live.timer else f"Turn {before+1}/{LIMIT}"
                 self.status(f"{label} - waiting for model")
-                send(turn_input(timer=live.timer, start_number=live.starts,
-                                structured=live.structured))
+                # No await between setup and input. Each send rechecks consent.
+                # Queueing both messages does not confirm remote application.
+                for payload in request_messages(timer=live.timer, structured=live.structured,
+                                                start_number=live.starts):
+                    send(payload)
                 try:
                     async with asyncio.timeout(14):
                         while live.requested:
