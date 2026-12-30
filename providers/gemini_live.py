@@ -29,7 +29,8 @@ _SILENT = "Public video panel only. Use function calls only. Never speak."
 _REPORT_AFTER_WAIT = (
     " Watch for two white words on a dark panel. Only after the elapsed result, "
     "immediately call report_pair once with the current top and bottom words. "
-    "Use unknown for unreadable words. Never reuse an earlier pair."
+    "Use unknown for unreadable words. Never reuse an earlier pair. "
+    "Even if elapsed repeats, submit just one report for the whole round."
 )
 _READ_ONLY = (
     _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "

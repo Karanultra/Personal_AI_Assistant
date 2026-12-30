@@ -32,8 +32,8 @@ from PySide6.QtWidgets import (
 
 from providers.gemini_live import GeminiTrial, key_hint
 from providers.live_transport import (
-    Blocked, Grant, LIMIT, LiveTransport, MAX_TIMED_STARTS, PANEL, RECIPIENT, SIZE, Sample,
-    REPORT_REVEAL_NS, TrialStopped, report,
+    Blocked, Grant, LIMIT, LiveTransport, MAX_EXTRA_PER_TURN, MAX_EXTRA_REPORTS,
+    MAX_TIMED_STARTS, PANEL, RECIPIENT, REPORT_REVEAL_NS, SIZE, Sample, TrialStopped, report,
 )
 from runtime.session import SessionController
 from runtime.settings import Settings
@@ -435,6 +435,7 @@ class Panel(QWidget):
                     print(f"Extra calls sharing the original timer: {live.shared_timers}.")
                     print(f"Extra calls receiving the existing elapsed result: {live.reused_results}.")
                     print(f"Extra reports discarded without scoring: {live.discarded_reports}.")
+                    print(f"Most extra reports discarded in one turn: {live.peak_extra_reports}.")
                     print(f"Reports discarded between requests: {live.between.late_reports}.")
                 print(f"Unrequested intervals excluded: {live.between.excluded}.")
             interrupted = live.interrupted_phase()
@@ -484,11 +485,12 @@ def prepare(vault, *, assisted, timed, structured):
         notice.setWordWrap(True)
         layout.addWidget(notice)
     if structured:
-        report_notice = QLabel("Before the first report, one extra timer request can share the "
-                               "pending or completed result without restarting the timer. "
-                               "Only the first two-word report can score. One extra report is "
-                               "discarded. If the answer is missing at idle, one late report "
-                               "can receive a receipt but never scores. Receipts reveal no words or score.")
+        report_notice = QLabel(
+            "Before the first report, one extra timer call can share the same result without a restart. "
+            "Only the first report can score. Extra reports are discarded "
+            f"(up to {MAX_EXTRA_PER_TURN} per turn, {MAX_EXTRA_REPORTS} total). "
+            "If no report arrived before idle, one late report is discarded. "
+            "Receipts reveal no words or score.")
         report_notice.setWordWrap(True)
         layout.addWidget(report_notice)
     if assisted:

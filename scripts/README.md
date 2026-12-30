@@ -452,14 +452,19 @@ pairs, then one correct position and finally other misses. These local
 counts and the number of recognized updates taking at least three seconds
 reveal no words and never change the score. A wrong or early answer cannot
 be corrected by speech or another report.
-Before idle, the client can discard one extra well-formed report with a fresh
-call ID. It sends the same fixed receipt as for the first report. The extra
-pair is never compared with the panel. It cannot replace the first answer or timestamp,
-restart the timer, or create a new request. The summary counts discarded
-reports separately, including any from interrupted turns.
+Before idle, the client can discard up to three extra reports per turn
+and 30 across the trial. This spreads the previous total allowance over
+turns with bursts. Every report must have a fresh call ID and exactly two
+valid words. The client sends the same fixed `received` receipt for each
+accepted call. It never compares extra pairs with the panel. They cannot
+replace the first answer or timestamp, restart the timer or create a new
+request. Exceeding either limit stops the trial. Exhausting the allowance
+still leaves the first report of each new turn eligible. The summary gives
+the total discarded and the largest number discarded in any one turn,
+including interrupted turns.
 
 If a completed change reached idle without an answer, it remains a miss.
-Before the next numbered request, the client may validate and discard one
+Separately, before the next numbered request, the client may validate and discard one
 late report with a fresh ID. It sends only the fixed `received` receipt,
 counts the discard separately and waits for another idle event and quiet
 period within the original timeout. No report can reopen a turn or score

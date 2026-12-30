@@ -15,7 +15,8 @@ from providers.gemini_live import (
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
-    MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
+    MAX_EMPTY_STARTS, MAX_EXTRA_PER_TURN, MAX_EXTRA_REPORTS, MAX_TIMED_STARTS,
+    QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
     REPORT_REVEAL_NS, REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS, WITHDRAW_TOOLS, RequestOutput,
     Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
 )
@@ -186,17 +187,22 @@ def test_extra_report_cannot_replace_first_answer_or_time(early, correct):
     if not early:
         assert turn.take_elapsed(elapsed) == "wait"
     at = elapsed - 1 if early else elapsed + 1
-    assert turn.route_report(first, at, "grey sky", seen) == REPORT_NAME
+    assert turn.route_report(first, at, "grey sky", seen, discarded=0) == REPORT_NAME
     if early:
         assert turn.take_elapsed(elapsed) == "wait"
     expected = (at, at if correct and not early else 0, not correct)
     assert (turn.reported, turn.identified, turn.previous_seen) == expected
     extra = dict(first, call_id="extra",
                  arguments={"top": "grey" if correct and not early else "blue", "bottom": "sky"})
-    assert turn.route_report(extra, elapsed + 2, "grey sky", seen) == RECEIPT_ONLY
-    assert (turn.reported, turn.identified, turn.previous_seen) == expected
-    assert turn.extra_report and not turn.end and turn.timer_returned == elapsed
-    assert seen == {"wait", "first", "extra"}
+    miss = turn.report_miss
+    for index in range(MAX_EXTRA_PER_TURN):
+        call = dict(extra, call_id=f"extra{index}")
+        assert turn.route_report(call, elapsed + 2 + index, "grey sky", seen,
+                                 discarded=index) == RECEIPT_ONLY
+        assert (turn.reported, turn.identified, turn.previous_seen) == expected
+        assert turn.report_miss == miss and turn.extra_reports == index + 1
+        assert not turn.end and turn.timer_returned == elapsed
+    assert seen == {"wait", "first", "extra0", "extra1", "extra2"}
     turn.finish(2 * SECOND + 1, timer=True)
     passed, summary = report([turn], timer=True, structured=True)
     assert not passed and f"G02: {int(correct and not early)}/30" in summary
@@ -206,24 +212,69 @@ def test_report_receipt_is_bounded_and_rejects_replays_and_invalid_input():
     turn = Turn(1, timer_started=2, timer_id="wait", changed=3, delivered=4)
     seen = {"wait", "previous"}
     call = {"name": REPORT_NAME, "call_id": "one", "arguments": {"top": "a", "bottom": "b"}}
-    assert turn.route_report(call, 5, "", seen) == REPORT_NAME
+    assert turn.route_report(call, 5, "", seen, discarded=0) == REPORT_NAME
     for key in ("one", "wait", "previous"):
         with pytest.raises(Blocked, match="Repeated report identifier"):
-            turn.route_report(dict(call, call_id=key), 6, "", seen)
+            turn.route_report(dict(call, call_id=key), 6, "", seen, discarded=0)
     with pytest.raises(Blocked, match="Invalid two-word report"):
-        turn.route_report(dict(call, call_id="bad", arguments={}), 6, "", seen)
-    assert not turn.extra_report and "bad" not in seen
-    assert turn.route_report(dict(call, call_id="two"), 7, "", seen) == RECEIPT_ONLY
+        turn.route_report(dict(call, call_id="bad", arguments={}), 6, "", seen, discarded=0)
+    assert not turn.extra_reports and "bad" not in seen
+    for index, key in enumerate(("two", "three", "four")):
+        assert turn.route_report(dict(call, call_id=key), 7 + index, "", seen,
+                                 discarded=index) == RECEIPT_ONLY
     with pytest.raises(Blocked, match="Too many"):
-        turn.route_report(dict(call, call_id="three"), 8, "", seen)
-    assert "three" not in seen
+        turn.route_report(dict(call, call_id="five"), 10, "", seen, discarded=3)
+    assert "five" not in seen and turn.extra_reports == 3
     assert turn.take_elapsed(TIMER_NS + 2) == "wait"
     turn.finish(2 * SECOND + 1, timer=True)
     with pytest.raises(Blocked, match="outside"):
-        turn.route_report(dict(call, call_id="late"), 3 * SECOND, "", seen)
+        turn.route_report(dict(call, call_id="late"), 3 * SECOND, "", seen, discarded=3)
     following = Turn(3 * SECOND, timer_started=3 * SECOND + 1, timer_id="next")
     with pytest.raises(Blocked, match="Repeated report identifier"):
-        following.route_report(dict(call, call_id="two"), 4 * SECOND, "", seen)
+        following.route_report(dict(call, call_id="four"), 4 * SECOND, "", seen, discarded=3)
+
+
+def test_shared_wait_burst_does_not_reopen_tools_or_create_another_result():
+    turn = Turn(1)
+    seen = set()
+    timer = {"name": TIMER_NAME, "call_id": "timer", "arguments": {}}
+    assert turn.start_timer(timer, 2, structured=True, seen=seen) == TIMER_NAME
+    assert turn.start_timer(dict(timer, call_id="waiter"), 3,
+                            structured=True, seen=seen) == SHARED_TIMER
+    end = TIMER_NS + 2
+    assert turn.elapsed_calls(end) == ("timer", "waiter")
+    answer = {"name": REPORT_NAME, "call_id": "first", "arguments": {"top": "a", "bottom": "b"}}
+    assert turn.route_report(answer, end + 1, "", seen, discarded=0) == REPORT_NAME
+    for i in (0, 1):
+        event = dict(answer, call_id=f"more{i}")
+        assert turn.route_report(event, end + 2 + i, "", seen, discarded=i) == RECEIPT_ONLY
+        assert json.loads(report_ack(event["call_id"]))["result"] == {"status": "received"}
+    assert turn.reported == end + 1 and not turn.identified
+    assert turn.elapsed_calls(end + 4) == () and turn.timer_returned == end
+    with pytest.raises(Blocked, match="Extra timer call"):
+        turn.start_timer(dict(timer, call_id="again"), end + 4, structured=True, seen=seen)
+    with pytest.raises(Blocked, match="No changed frame"):
+        turn.finish(end + 5, timer=True)
+
+
+def test_session_cap_stops_only_further_extras_and_preserves_replay_guard():
+    assert MAX_EXTRA_REPORTS == LIMIT == 30
+    seen = set()
+    turn = Turn(1, timer_started=2, timer_id="wait")
+    call = {"name": REPORT_NAME, "call_id": "first", "arguments": {"top": "a", "bottom": "b"}}
+    assert turn.route_report(call, 3, "", seen, discarded=29) == REPORT_NAME
+    last = dict(call, call_id="last")
+    assert turn.route_report(last, 4, "", seen, discarded=29) == RECEIPT_ONLY
+    with pytest.raises(Blocked, match="limit reached for the trial"):
+        turn.route_report(dict(call, call_id="overflow"), 5, "", seen, discarded=30)
+    assert turn.extra_reports == 1 and "overflow" not in seen
+    following = Turn(6, timer_started=7, timer_id="next")
+    with pytest.raises(Blocked, match="Repeated report identifier"):
+        following.route_report(last, 8, "", seen, discarded=30)
+    assert following.route_report(dict(call, call_id="new"), 9, "", seen, discarded=30) == REPORT_NAME
+    with pytest.raises(Blocked, match="limit reached for the trial"):
+        following.route_report(dict(call, call_id="again"), 10, "", seen, discarded=30)
+    assert following.reported == 9 and not following.extra_reports
 
 
 def test_summary_rechecks_elapsed_order_even_if_an_early_match_is_marked():
@@ -267,12 +318,12 @@ def test_only_empty_timed_starts_may_extend_the_budget():
 
 @pytest.mark.parametrize("field", [
     "timer_started", "timer_returned", "revision", "changed", "delivered", "identified",
-    "reported", "extra_report", "waiter_id", "end",
+    "reported", "extra_reports", "waiter_id", "end",
 ])
 def test_never_reclassify_a_started_timer_or_visible_challenge_as_empty(field):
     turn = Turn(1)
     assert turn.empty_start()
-    setattr(turn, field, True if field == "extra_report" else 2)
+    setattr(turn, field, 2)
     assert not turn.empty_start()
 
 
@@ -413,7 +464,7 @@ def test_shared_timer_rejects_replay_extra_calls_and_late_or_malformed_requests(
     with pytest.raises(Blocked, match="Extra timer call"):
         turn.start_timer(dict(extra, call_id="third"), 5, structured=True, seen=seen)
     with pytest.raises(Blocked, match="Repeated report identifier"):
-        turn.route_report(dict(extra, name=REPORT_NAME), 6, "", seen)
+        turn.route_report(dict(extra, name=REPORT_NAME), 6, "", seen, discarded=0)
     assert not turn.reported and "third" not in seen
     assert turn.elapsed_calls(TIMER_NS + 2) == ("first", "second")
 
@@ -441,8 +492,8 @@ def test_late_timer_request_reuses_elapsed_once_without_changing_scoring():
     assert not turn.reported and not turn.identified
     answer = {"name": REPORT_NAME, "call_id": "late", "arguments": {"top": "blue", "bottom": "sky"}}
     with pytest.raises(Blocked, match="Repeated report"):
-        turn.route_report(answer, deadline + 6, "", seen)
-    assert turn.route_report(dict(answer, call_id="read"), deadline + 7, "", seen) == REPORT_NAME
+        turn.route_report(answer, deadline + 6, "", seen, discarded=0)
+    assert turn.route_report(dict(answer, call_id="read"), deadline + 7, "", seen, discarded=0) == REPORT_NAME
     assert turn.identified == deadline + 7
     turn.finish(2 * SECOND + 1, timer=True)
     assert turn.timer_overlap() and not turn.waiter_id
@@ -482,9 +533,9 @@ def test_first_miss_summary_is_aggregate_only(top, bottom, category):
     assert turn.take_elapsed(TIMER_NS + 2) == "wait"
     seen = {"wait"}
     event = {"name": REPORT_NAME, "call_id": "read", "arguments": {"top": top, "bottom": bottom}}
-    assert turn.route_report(event, TIMER_NS + 3, "", seen) == REPORT_NAME
+    assert turn.route_report(event, TIMER_NS + 3, "", seen, discarded=0) == REPORT_NAME
     correction = dict(event, call_id="again", arguments={"top": "blue", "bottom": "sky"})
-    assert turn.route_report(correction, TIMER_NS + 4, "", seen) == RECEIPT_ONLY
+    assert turn.route_report(correction, TIMER_NS + 4, "", seen, discarded=0) == RECEIPT_ONLY
     turn.finish(2 * SECOND + 1, timer=True)
     passed, summary = report([turn], timer=True, structured=True)
     assert not passed and "G02: 0/30" in summary and f"{category}: 1" in summary
@@ -605,7 +656,7 @@ def test_after_idle_even_an_exact_report_is_discarded_and_requires_fresh_idle():
         gap.discard_late(dict(answer, call_id="another"), idle + QUIET_NS, seen)
     following = Turn(idle + QUIET_NS)
     with pytest.raises(Blocked, match="Repeated report identifier"):
-        following.route_report(answer, following.start + 1, "", seen)
+        following.route_report(answer, following.start + 1, "", seen, discarded=0)
 
 
 def test_between_requests_never_runs_timers_or_acknowledges_invalid_reports():

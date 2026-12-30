@@ -19,6 +19,10 @@ SECOND = 1_000_000_000
 LIMIT = 30
 MAX_EMPTY_STARTS = 6
 MAX_TIMED_STARTS = LIMIT + MAX_EMPTY_STARTS
+# Pool the old one-extra-per-change ceiling. Permit a short burst without
+# letting one noisy request consume the entire session's receipt allowance.
+MAX_EXTRA_REPORTS = LIMIT
+MAX_EXTRA_PER_TURN = 3
 MAX_AGE = SECOND // 4
 CHANGE_DELAY = SECOND // 2
 TIMER_NAME = "wait_interval"
@@ -187,7 +191,7 @@ class Turn:
     timer_started: int = 0
     reported: int = 0
     report_miss: str = ""
-    extra_report: bool = False
+    extra_reports: int = 0
     timer_returned: int = 0
     timer_id: str = field(default="", repr=False)
     waiter_id: str = field(default="", repr=False)
@@ -229,8 +233,9 @@ class Turn:
             seen.add(key)
         return disposition
 
-    def route_report(self, event: dict, now: int, previous: str, seen: set[str]) -> str:
-        """Score only the first answer. Discard at most one extra call before idle."""
+    def route_report(self, event: dict, now: int, previous: str, seen: set[str],
+                     *, discarded: int) -> str:
+        """Only the first answer can score. Limit further receipts per turn and trial."""
         key = call_key(event)
         if key in seen or key in (self.timer_id, self.waiter_id):
             raise Blocked("Repeated report identifier")
@@ -240,12 +245,14 @@ class Turn:
         else:
             if self.end or now < self.reported:
                 raise Blocked("Report outside the pending turn")
-            if self.extra_report:
+            if self.extra_reports >= MAX_EXTRA_PER_TURN:
                 raise Blocked("Too many two-word reports in one turn")
+            if discarded >= MAX_EXTRA_REPORTS:
+                raise Blocked("Extra report limit reached for the trial")
             # Enforce the original argument bounds, but never compare, retain
             # or score this pair, even if the first was early or incorrect.
             reported_pair(event)
-            self.extra_report = True
+            self.extra_reports += 1
             disposition = RECEIPT_ONLY
         seen.add(key)
         return disposition
@@ -325,7 +332,7 @@ class Turn:
         return not (transcript_seen or self.replies
                     or self.timer_started or self.timer_id or self.waiter_id or self.timer_returned
                     or self.revision or self.words or self.changed or self.delivered
-                    or self.identified or self.reported or self.extra_report or self.end)
+                    or self.identified or self.reported or self.extra_reports or self.end)
 
     def finish(self, now: int, *, timer: bool) -> None:
         if timer:
@@ -529,6 +536,7 @@ class LiveTransport:
         self.shared_timers = 0
         self.reused_results = 0
         self.discarded_reports = 0
+        self.peak_extra_reports = 0
         self.between = BetweenRequests()
         self._calls: set[str] = set()
         self.requested = False
@@ -764,9 +772,11 @@ class LiveTransport:
                     raise Blocked("Function call before requested turn started")
                 if self.structured and event.get("name") == REPORT_NAME:
                     disposition = self._turn.route_report(
-                        event, now, self.turns[-1].words if self.turns else "", self._calls)
+                        event, now, self.turns[-1].words if self.turns else "", self._calls,
+                        discarded=self.discarded_reports)
                     if disposition == RECEIPT_ONLY:
                         self.discarded_reports += 1
+                        self.peak_extra_reports = max(self.peak_extra_reports, self._turn.extra_reports)
                     return disposition
                 disposition = self._turn.start_timer(
                     event, now, structured=self.structured, seen=self._calls)
