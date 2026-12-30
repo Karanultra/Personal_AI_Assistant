@@ -15,7 +15,7 @@ from providers.gemini_live import (
 )
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
-    MAX_EMPTY_STARTS, MAX_EXTRA_PER_TURN, MAX_EXTRA_REPORTS, MAX_TIMED_STARTS,
+    MAX_EXTRA_PER_TURN, MAX_EXTRA_REPORTS, MAX_REPLACEMENTS, MAX_TIMED_STARTS,
     QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
     REPORT_REVEAL_NS, REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS, WITHDRAW_TOOLS, RequestOutput,
     Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
@@ -300,15 +300,15 @@ def test_round_number_is_the_only_variable_in_a_timed_input():
             turn_input(timer=True, start_number=invalid)
 
 
-def test_only_empty_timed_starts_may_extend_the_budget():
-    assert (LIMIT, MAX_EMPTY_STARTS, MAX_TIMED_STARTS) == (30, 6, 36)
-    for n in range(MAX_EMPTY_STARTS + 1):
+def test_only_skipped_timed_starts_may_extend_the_budget():
+    assert (LIMIT, MAX_REPLACEMENTS, MAX_TIMED_STARTS) == (30, 6, 36)
+    for n in range(MAX_REPLACEMENTS + 1):
         check_start_budget(29 + n, n, timer=True)
         with pytest.raises(Blocked, match="limit"):
             check_start_budget(30 + n, n, timer=True)
-    for starts, empty in ((7, 7), (0, 1), (36, 6), (36, 7), (15, -1)):
+    for starts, skipped in ((7, 7), (0, 1), (36, 6), (36, 7), (15, -1)):
         with pytest.raises(Blocked):
-            check_start_budget(starts, empty, timer=True)
+            check_start_budget(starts, skipped, timer=True)
     check_start_budget(29, 0, timer=False)
     with pytest.raises(Blocked):
         check_start_budget(30, 1, timer=False)
@@ -318,13 +318,55 @@ def test_only_empty_timed_starts_may_extend_the_budget():
 
 @pytest.mark.parametrize("field", [
     "timer_started", "timer_returned", "revision", "changed", "delivered", "identified",
-    "reported", "extra_reports", "waiter_id", "end",
+    "reported", "extra_reports", "waiter_id", "end", "first_pair", "previous_seen",
+    "pending_handoffs", "words", "timer_id", "replies",
 ])
 def test_never_reclassify_a_started_timer_or_visible_challenge_as_empty(field):
     turn = Turn(1)
     assert turn.empty_start()
     setattr(turn, field, 2)
     assert not turn.empty_start()
+    assert turn.blank_start_reason(RequestOutput(model=4), structured=True, neutral=True) is None
+
+
+def test_model_only_blank_start_keeps_one_shared_allowance_and_no_score():
+    # The interrupted start had four model deltas attributed to the transcript start.
+    speech = RequestOutput(model=4, attributed=4)
+    quiet = RequestOutput()
+    turn = Turn(1)
+    assert turn.blank_start_reason(speech, structured=False, neutral=True) is None
+    assert turn.blank_start_reason(speech, structured=True, neutral=False) is None
+    assert turn.blank_start_reason(quiet, structured=True, neutral=False) is None
+    assert turn.blank_start_reason(quiet, structured=False, neutral=True) == "silent"
+    reasons = [turn.blank_start_reason(output, structured=True, neutral=True)
+               for output in (quiet, speech) * 3]
+    assert reasons == ["silent", "model speech"] * 3
+    check_start_budget(29 + len(reasons), len(reasons), timer=True)
+    with pytest.raises(Blocked, match="Too many starts"):
+        check_start_budget(23 + len(reasons) + 1, len(reasons) + 1, timer=True)
+    assert not (turn.end or turn.reported or turn.changed or turn.identified)
+
+
+@pytest.mark.parametrize("extra", [{"user": 1}, {"other": 1}, {"before_progress": 1},
+                                   {"interim": 4}])
+def test_uncertain_or_mixed_speech_cannot_replace_a_start(extra):
+    output = RequestOutput(model=4, **extra)
+    assert Turn(1).blank_start_reason(output, structured=True, neutral=True) is None
+
+
+def test_model_speech_requires_consistent_attribution_across_the_request():
+    output = RequestOutput()
+    start = {"event_type": "output.transcript.start", "transcript_id": "one", "source": "model"}
+    delta = {"event_type": "output.transcript.delta", "transcript_id": "one", "text": "private"}
+    output.note(start, in_progress=True)
+    output.note(delta, in_progress=True)
+    assert Turn(1).blank_start_reason(output, structured=True, neutral=True) == "model speech"
+    output.note(dict(start, source="user", transcript_id="two"), in_progress=True)
+    output.note(dict(delta, source="model", transcript_id="two"), in_progress=True)
+    output.clear_sources()
+    assert output.model == output.other == 1
+    assert Turn(1).blank_start_reason(output, structured=True, neutral=True) is None
+    assert "private" not in output.summary() + repr(output)
 
 
 def test_generated_words_or_outstanding_call_cannot_be_ignored():
@@ -353,7 +395,7 @@ def test_unlabelled_deltas_use_only_an_active_unambiguous_start():
     output.note(dict(delta, transcript_id="second"), in_progress=True)
     output.note(dict(delta, source="user"), in_progress=True)
     output.note(dict(delta, source="untrusted"), in_progress=True)
-    assert (output.model, output.user, output.other, output.attributed) == (1, 2, 1, 2)
+    assert (output.model, output.user, output.other, output.attributed) == (1, 1, 2, 2)
     output.note(dict(start, event_type="output.transcript.stop"), in_progress=True)
     output.note(delta, in_progress=True)
     output.note(dict(start, transcript_id="second"), in_progress=True)
@@ -361,7 +403,7 @@ def test_unlabelled_deltas_use_only_an_active_unambiguous_start():
     output.note(start, in_progress=True)
     output.clear_sources()
     output.note(delta, in_progress=True)
-    assert output.other == 4 and output.attributed == 2
+    assert output.other == 5 and output.attributed == 2
     assert "private" not in output.summary() + repr(output)
     assert not Turn(1).empty_start(transcript_seen=output.seen)
 
@@ -1004,16 +1046,17 @@ def test_structured_reveal_is_relative_to_timer_and_does_not_extend_it():
         turn.finish(deadline + 1, timer=True)
 
 
-def test_early_timer_still_requires_half_a_second_of_pending_work():
+def test_early_timer_cannot_reveal_at_the_half_second_turn_boundary():
     start = perf_counter_ns()
     turn = Turn(start)
     called = start + 1
     turn.start_timer({"name": TIMER_NAME, "call_id": "one"}, called, structured=True)
-    assert REPORT_REVEAL_NS == 450_000_000
-    assert TIMER_NS - REPORT_REVEAL_NS == 900_000_000
-    due = start + CHANGE_DELAY
-    turn.paints.append((called + REPORT_REVEAL_NS - 1, called + REPORT_REVEAL_NS))
-    assert not turn.assisted_change_due(called + REPORT_REVEAL_NS, structured=True)
+    assert REPORT_REVEAL_NS == 625_000_000
+    assert TIMER_NS - REPORT_REVEAL_NS == 725_000_000
+    due = called + REPORT_REVEAL_NS
+    turn.paints.append((start + CHANGE_DELAY - 1, start + CHANGE_DELAY))
+    assert turn.assisted_change_due(start + CHANGE_DELAY)
+    assert not turn.assisted_change_due(start + CHANGE_DELAY, structured=True)
     assert not turn.assisted_change_due(due - 1, structured=True)
     assert turn.assisted_change_due(due, structured=True)
 
