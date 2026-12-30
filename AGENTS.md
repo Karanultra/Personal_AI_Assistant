@@ -55,7 +55,7 @@
 
 ## 6. SDLC, Commit Message & Git Hook Rules
 - **Session-Start Sync Check**: Whenever starting a new coding/development session or resuming after a long break of several hours, sync and check the repository (`git fetch --prune origin`, `git status -sb`, check `origin/main` lag and open PRs, and fast-forward `main` cleanly if behind) **before** making edits or starting the next task. Do **not** repeat this after every single commit or PR within an active session.
-- **Branching**: Create feature/fix/docs/chore/test branches instead of committing directly to `main`.
+- **Branching & Direct Commits**: While `main` remains unprotected (pending `#6`), small, self-contained, locally verified changes (typing/lint/bug fixes, doc updates, isolated pure-Python modules without shared-contract or desktop-input-authority changes) may be committed directly to `main` after `.githooks/` and all relevant local checks pass (`pytest`, `ruff`, `py_compile`, `check_links.py`). Open a PR for large multi-file features, shared contracts (`runtime/contracts.py`, `native/**`, `.github/workflows/**`), edits overlapping another contributor's active files, security/input-authority changes, or work needing explicit owner review. Switch back to PR-only once `#6` enables `main` branch protection.
 - **Git Hooks**: All contributors and agents must have `.githooks/` active (`git config core.hooksPath .githooks`, via `scripts/install_hooks.ps1`). Never bypass hooks with `--no-verify`.
 - **Commit Message Format (40–50 Characters Max)**:
   - Format: `<type>(<scope>): <summary>` or `<type>: <summary>`
