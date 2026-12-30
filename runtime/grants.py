@@ -11,6 +11,7 @@ import hashlib
 import json
 import secrets
 import threading
+from collections.abc import Mapping
 from dataclasses import dataclass
 from time import perf_counter_ns
 
@@ -22,7 +23,7 @@ MAX_GRANT_TTL_NS = 60_000_000_000  # 60 seconds hard cap
 
 def canonical_payload_digest(arguments: object) -> str:
     """Compute a deterministic SHA-256 hex digest of an ActionEnvelope's arguments."""
-    normalized = dict(arguments) if hasattr(arguments, "items") else arguments
+    normalized: object = dict(arguments.items()) if isinstance(arguments, Mapping) else arguments
     encoded = json.dumps(
         normalized,
         sort_keys=True,
