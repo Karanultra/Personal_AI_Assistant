@@ -397,8 +397,11 @@ elapsed result and report occurred. Only completed turns contribute to the
 G01 and G02 summary. Keep the interrupted change in the overall count.
 Share only these aggregate details and the final safe `BLOCKED` line.
 
-Timed mode requests proactive video on the same WebRTC track. Provider
-support is experimental. A rejected setting ends the trial with no fallback.
+Both timed modes keep the same continuous WebRTC video track. The spoken
+trial requests proactive video. The structured trial asks the provider to
+disable video-triggered replies so each numbered input starts the work.
+The request does not establish that the provider honored it. A rejected
+setting ends the trial with no fallback.
 It uses minimal thinking and clears the words between requests. The blank
 panel still shows the public pattern and motion bar. The trial waits for
 that panel to reach the video track and at least 650 ms of quiet after
@@ -436,6 +439,14 @@ cannot read the screen or control Windows. Only the first complete report
 can count. The changed panel must reach video handoff during the timer.
 The report must arrive after the timer returns `elapsed` and before idle.
 It must match the current pair exactly in visual order.
+The client asks Gemini to end the turn silently on the fixed receipt.
+Only a provider idle status finishes the turn. The 14-second turn deadline
+still covers the entire request. The summary measures the interval from
+queuing the first receipt locally to idle. If that wait times out, the
+failure includes the wait so far, the last subsequent progress or action
+status and the count of subsequent nonblank model transcript fragments.
+Sending a receipt cannot establish remote delivery. The diagnostic
+does not affect scoring or permit a retry.
 The structured panel changes from a light blank field to two rows of white
 words on a dark rectangle. The marker and motion bar remain visible.
 With `--auto-change --timer --report-pair`, the panel stays neutral for

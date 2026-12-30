@@ -193,6 +193,9 @@ class Turn:
     first_pair: int = 0
     timer_started: int = 0
     reported: int = 0
+    receipt_queued: int = 0
+    model_at_receipt: int = 0
+    status_after_receipt: str = "none"
     report_miss: str = ""
     extra_reports: int = 0
     timer_returned: int = 0
@@ -344,13 +347,22 @@ class Turn:
             return "awaiting idle" if self.reported else "awaiting two-word report"
         return "awaiting idle" if self.replies else "awaiting finalized speech"
 
+    def receipt_wait(self, now: int, output: RequestOutput) -> str:
+        """Only local elapsed time, known status and fragment counts. Never infer idle."""
+        if not self.receipt_queued or self.end:
+            return ""
+        return (f", {(now - self.receipt_queued) / 1e6:.0f} ms since receipt queued"
+                f", last status after receipt={self.status_after_receipt}"
+                f", model fragments since receipt={output.model - self.model_at_receipt}")
+
     def empty_start(self, *, transcript_seen: bool = False) -> bool:
         """Check for any activity beyond the blank panel and optional transcript."""
         return not (transcript_seen or self.replies
                     or self.timer_started or self.timer_id or self.waiter_id or self.timer_returned
                     or self.revision or self.words or self.changed or self.delivered
                     or self.pending_handoffs or self.first_pair or self.previous_seen
-                    or self.identified or self.reported or self.extra_reports or self.end)
+                    or self.identified or self.reported or self.receipt_queued
+                    or self.extra_reports or self.end)
 
     def blank_start_reason(self, output: RequestOutput, *, structured: bool,
                            neutral: bool) -> str | None:
@@ -521,11 +533,15 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
                if structured else
                f"Turns with finalized model speech: {sum(bool(t.replies) for t in turns)}/{len(turns)}. ")
     if structured:
+        idle_waits = [(t.end - t.receipt_queued) / 1e6 for t in turns
+                      if 0 < t.reported <= t.receipt_queued <= t.end]
         early = sum(0 < t.reported <= t.timer_returned for t in turns)
         misses = Counter(t.report_miss for t in turns if t.report_miss)
         ranges = ", ".join(f"{group} ({len(counts)}) {min(counts)}-{max(counts)}"
                            for group, counts in sorted(frame_counts.items()))
-        detail = (f"Local changed frames before elapsed by outcome (turns) min-max: {ranges or 'none'}.\n"
+        detail = (f"First receipt queued to idle (n={len(idle_waits)}): "
+                  f"p95 {ms(p95(idle_waits))}, max {ms(max(idle_waits, default=None))}.\n"
+                  f"Local changed frames before elapsed by outcome (turns) min-max: {ranges or 'none'}.\n"
                   f"First reports at or before elapsed (excluded): {early}.\n"
                   f"After elapsed, incorrect first reports with unknown: {misses['unknown']}, "
                   f"reversed: {misses['reversed']}, one position correct: {misses['one']}, "
@@ -761,7 +777,16 @@ class LiveTransport:
         with self._lock:
             if self._turn is None:
                 return "awaiting in_progress"
-            return self._turn.timer_phase(structured=self.structured) if self.timer else "awaiting idle"
+            phase = self._turn.timer_phase(structured=self.structured) if self.timer else "awaiting idle"
+            return phase + self._turn.receipt_wait(perf_counter_ns(), self.request_output)
+
+    def note_receipt_queued(self) -> None:
+        """Called only after queuing the first report receipt on the data channel."""
+        with self._lock:
+            t = self._turn
+            if self.structured and t and t.reported and not t.receipt_queued:
+                t.receipt_queued = perf_counter_ns()
+                t.model_at_receipt = self.request_output.model
 
     def take_elapsed(self) -> tuple[str, ...]:
         with self._lock:
@@ -841,6 +866,9 @@ class LiveTransport:
             elif kind == "interaction.status_update":
                 self.status_updates += 1
                 status = event.get("status")
+                if (self._turn and self._turn.receipt_queued
+                        and status in ("in_progress", "requires_action")):
+                    self._turn.status_after_receipt = status
                 if status == "in_progress":
                     if self.timer and not self.requested:
                         # A proactive reply or a configuration update is not
