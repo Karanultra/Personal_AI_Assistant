@@ -424,7 +424,7 @@ class Panel(QWidget):
             print(f"Event channels opened: {self.trial.channels_opened}. "
                   f"Events received: {self.trial.event_count}. Attachment reported: {live.connected}.")
             if live.structured:
-                print("Timer setup mode: paired with subsequent numbered inputs.")
+                print("Tool order: timer only at request, report only after timer call.")
                 print(f"Status updates: {live.status_updates}. {live.request_output.summary()}")
             else:
                 print(f"Status updates: {live.status_updates}. Pending model transcripts: {live.model_starts}. "

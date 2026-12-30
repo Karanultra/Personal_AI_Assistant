@@ -62,8 +62,10 @@ def test_structured_mode_is_opt_in_and_does_not_send_an_answer():
         with pytest.raises(Blocked):
             payload(structured=True)
     first = session_config(timer=True, structured=True)
-    timer, tool = first["tools"]
+    timer, = first["tools"]
     assert timer == session_config(timer=True)["tools"][0]
+    assert REPORT_NAME not in json.dumps(first)
+    tool, = json.loads(structured_tools(after=TIMER_NAME))["tools"]
     assert tool["name"] == REPORT_NAME and tool["type"] == "function"
     assert tool["parameters"]["properties"] == {
         "top": {"type": "string"}, "bottom": {"type": "string"}}
@@ -89,7 +91,7 @@ def test_numbered_reports_request_live_video_during_the_same_pending_timer():
     assert structured["generation_config"] == spoken["generation_config"]
     assert structured["generation_config"]["proactivity_config"] == {"proactive_video": True}
     assert "proactivity_config" not in session_config()["generation_config"]
-    assert [tool["name"] for tool in structured["tools"]] == [TIMER_NAME, REPORT_NAME]
+    assert [tool["name"] for tool in structured["tools"]] == [TIMER_NAME]
     end = json.loads(structured_tools(after=REPORT_NAME))
     assert end["tools"] == [] and "End this turn" in end["system_instruction"]
     assert "generation_config" not in end
@@ -152,7 +154,7 @@ def test_rejection_diagnostics_do_not_echo_server_text_or_unknown_reasons():
     assert "API_KEY_INVALID" not in rejection_hint(429, None, payload)
 
 
-def test_only_numbered_followups_restore_structured_calls():
+def test_numbered_followups_restore_only_the_timer():
     original = session_config(timer=True, structured=True)
     assert "Never speak" in original["system_instruction"]
     assert "Video and setup updates never start a round" in original["system_instruction"]
@@ -160,6 +162,7 @@ def test_only_numbered_followups_restore_structured_calls():
     for n in (1, 2, 4, MAX_TIMED_STARTS):
         messages = request_messages(timer=True, start_number=n, structured=True)
         assert len(messages) == (1 if n == 1 else 2)
+        assert all(REPORT_NAME not in message for message in messages)
         if n > 1:
             assert json.loads(messages[0]) == {
                 "event_type": "interaction.update", "tools": original["tools"],
@@ -177,16 +180,19 @@ def test_only_numbered_followups_restore_structured_calls():
         request_messages(timer=False, start_number=2, structured=True)
 
 
-def test_standalone_structured_updates_can_only_withdraw_calls():
-    original = session_config(timer=True, structured=True)
-    for stage, remaining in ((TIMER_NAME, original["tools"][1:]), (REPORT_NAME, []),
+def test_only_timer_call_switches_to_reporting_and_idle_withdraws_all_tools():
+    for stage, remaining in ((TIMER_NAME, [REPORT_NAME]), (REPORT_NAME, []),
                              (WITHDRAW_TOOLS, [])):
         update = json.loads(structured_tools(after=stage))
         assert set(update) == {"event_type", "tools", "system_instruction"}
         assert update["event_type"] == "interaction.update"
-        assert update["tools"] == remaining
+        assert [tool["name"] for tool in update["tools"]] == remaining
         assert "Respond in English" not in update["system_instruction"]
         assert TIMER_NAME not in update["system_instruction"]
+        if stage == TIMER_NAME:
+            assert "Wait for the elapsed result" in update["system_instruction"]
+        else:
+            assert REPORT_NAME not in update["system_instruction"]
     with pytest.raises(Blocked, match="Invalid structured stage"):
         structured_tools(after="prepare")
     with pytest.raises(Blocked, match="Invalid structured stage"):
@@ -205,6 +211,17 @@ def test_standalone_structured_updates_can_only_withdraw_calls():
 def test_report_parser_rejects_non_word_arguments(args):
     with pytest.raises(Blocked, match="Invalid two-word"):
         reported_pair({"name": REPORT_NAME, "arguments": args})
+
+
+def test_pre_timer_report_is_rejected_without_receipt_or_score():
+    turn = Turn(1)
+    seen = set()
+    answer = {"name": REPORT_NAME, "call_id": "early",
+              "arguments": {"top": "unknown", "bottom": "unknown"}}
+    with pytest.raises(Blocked, match="Two-word report before timer start"):
+        turn.route_report(answer, 2, "", seen, discarded=0)
+    assert not seen and not turn.timer_started and not turn.reported
+    assert not turn.extra_reports and not turn.identified and not turn.receipt_queued
 
 
 def test_only_one_exact_ordered_report_after_elapsed_can_score():
@@ -1150,6 +1167,25 @@ def test_distinct_pending_sources_preserve_first_handoff_and_exclude_wrong_revis
     turn.record_handoff(2, 21, 3 + TIMER_NS)
     assert turn.delivered == 16 and turn.pending_handoffs == 2
     assert not turn.identified and not turn.reported
+
+
+@pytest.mark.parametrize("extras", [0, 1, 2])
+def test_unknown_followed_by_discarded_reports_counts_once_without_credit(extras):
+    turn = Turn(1, words="blue sky", timer_started=2, timer_id="wait", changed=3, delivered=4)
+    seen = {"wait"}
+    assert turn.take_elapsed(TIMER_NS + 2) == "wait"
+    first = {"name": REPORT_NAME, "call_id": "first",
+             "arguments": {"top": "unknown", "bottom": "unknown"}}
+    assert turn.route_report(first, TIMER_NS + 3, "", seen, discarded=0) == REPORT_NAME
+    for n in range(extras):
+        later = dict(first, call_id=f"extra{n}", arguments={"top": "blue", "bottom": "sky"})
+        assert turn.route_report(later, TIMER_NS + 4 + n, "", seen, discarded=n) == RECEIPT_ONLY
+    turn.finish(2 * SECOND + 1, timer=True)
+    passed, text = report([turn], timer=True, structured=True)
+    assert not passed and "G02: 0/30" in text and not turn.identified
+    assert turn.reported == TIMER_NS + 3 and turn.extra_reports == extras
+    assert f"discarded extras in the same turn: {int(extras > 0)}/1." in text
+    assert "blue" not in text and "sky" not in text
 
 
 def test_handoff_ranges_distinguish_missing_and_unknown_without_credit():
