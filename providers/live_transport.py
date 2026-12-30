@@ -32,9 +32,9 @@ SHARED_TIMER = "shared_timer"  # A waiter on the same deadline, no new tool.
 REUSE_ELAPSED = "reuse_elapsed"  # Reply from the same turn's completed timer.
 WITHDRAW_TOOLS = "withdraw_tools"  # Local instruction, no tool invocation.
 TIMER_NS = 1_350_000_000
-# In assisted report mode, keep the panel neutral for the first part of
-# the fixed wait. This never changes the timer or the measured timestamps.
-REPORT_REVEAL_NS = 700_000_000
+# Give every assisted report the same opportunity for video delivery.
+# The pending-turn guard and the independent timer deadline still apply.
+REPORT_REVEAL_NS = 450_000_000
 QUIET_NS = 650_000_000
 
 
@@ -193,6 +193,8 @@ class Turn:
     report_miss: str = ""
     extra_reports: int = 0
     timer_returned: int = 0
+    pending_handoffs: int = 0
+    _last_counted_source: int = field(default=0, repr=False)
     timer_id: str = field(default="", repr=False)
     waiter_id: str = field(default="", repr=False)
     paints: list[tuple[int, int]] = field(default_factory=list, repr=False)
@@ -296,6 +298,18 @@ class Turn:
         if primary is None:
             return ()
         return (primary, self.waiter_id) if self.waiter_id else (primary,)
+
+    def record_handoff(self, revision: int, source_ns: int, now: int) -> None:
+        """Keep the first delivery time. Count distinct changed frames before elapsed."""
+        if (not self.changed or self.end or self.revision != revision
+                or not self.changed <= source_ns <= now):
+            return
+        if not self.delivered:
+            self.delivered = now
+        if (0 < self.timer_started < self.changed and not self.timer_returned
+                and source_ns > self._last_counted_source):
+            self._last_counted_source = source_ns
+            self.pending_handoffs += 1
 
     def delivered_during_timer(self) -> bool:
         return (self.start <= self.timer_started < self.changed <= self.delivered
@@ -446,16 +460,28 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
     """Never infer understanding from transport activity or an idle response."""
     delays, ages, rates, gaps = [], [], [], []
     handoff_delays, response_delays = [], []
+    frame_counts: dict[str, list[int]] = {}
     overlap = 0
     for turn in turns:
         if not turn.end or turn.end - turn.start < 2 * SECOND:
             continue
         overlap += 1
         eligible = not structured or (turn.reported == turn.identified and turn.report_in_order())
-        if eligible and turn.start < turn.changed <= turn.delivered < turn.identified < turn.end:
+        correct = eligible and turn.start < turn.changed <= turn.delivered < turn.identified < turn.end
+        if correct:
             delays.append((turn.identified - turn.changed) / 1e6)
             handoff_delays.append((turn.delivered - turn.changed) / 1e6)
             response_delays.append((turn.identified - turn.delivered) / 1e6)
+        if structured and turn.timer_overlap():
+            if correct:
+                group = "correct"
+            elif not turn.reported:
+                group = "missing"
+            elif turn.reported <= turn.timer_returned:
+                group = "early"
+            else:
+                group = "unknown" if turn.report_miss == "unknown" else "other"
+            frame_counts.setdefault(group, []).append(turn.pending_handoffs)
         paints = [(src, at) for src, at in turn.paints if turn.start <= src <= at <= turn.end]
         rates.append(len(paints) * SECOND / (turn.end - turn.start))
         ages.extend((at - src) / 1e6 for src, at in paints)
@@ -481,7 +507,10 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
     if structured:
         early = sum(0 < t.reported <= t.timer_returned for t in turns)
         misses = Counter(t.report_miss for t in turns if t.report_miss)
-        detail = (f"First reports at or before elapsed (excluded): {early}.\n"
+        ranges = ", ".join(f"{group} ({len(counts)}) {min(counts)}-{max(counts)}"
+                           for group, counts in sorted(frame_counts.items()))
+        detail = (f"Local changed frames before elapsed by outcome (turns) min-max: {ranges or 'none'}.\n"
+                  f"First reports at or before elapsed (excluded): {early}.\n"
                   f"After elapsed, incorrect first reports with unknown: {misses['unknown']}, "
                   f"reversed: {misses['reversed']}, one position correct: {misses['one']}, "
                   f"other: {misses['other']}.\n"
@@ -638,8 +667,8 @@ class LiveTransport:
                 self.between.activity(now)
             self._handoff_revision = sample.revision
             t = self._turn
-            if t and t.changed and not t.delivered and t.revision == sample.revision:
-                t.delivered = now
+            if t:
+                t.record_handoff(sample.revision, sample.source_ns, now)
             return True
 
     def painted(self, sample: Sample):
