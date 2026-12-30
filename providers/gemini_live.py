@@ -28,10 +28,11 @@ _REPORT_TASK = "Call wait_interval now. No speech."
 _OBSERVE = "Observe only the public video panel. Respond in English."
 _SILENT = "Public video panel only. Use function calls only. Never speak."
 _REPORT_AFTER_WAIT = (
-    " Watch for two white words on a dark panel. Only after the elapsed result, "
-    "immediately call report_pair once with the current top and bottom words. "
+    " The light blank panel is a waiting screen. Watch the live video for "
+    "this round's dark panel with two white words. Wait for the elapsed result. "
+    "Then read the latest panel and call report_pair once, top word first. "
     "Use unknown for unreadable words. Never reuse an earlier pair. "
-    "Even if elapsed repeats, submit just one report for the whole round."
+    "Stop when the result is 'received'. No repeats or follow-up."
 )
 _READ_ONLY = (
     _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "
@@ -76,8 +77,7 @@ def session_config(*, timer=False, structured=False) -> dict:
         config["system_instruction"] = (
             _SILENT + " Video and setup updates never start a round. Only a new "
             "numbered user request authorizes one wait_interval call, even on "
-            "a blank panel." + _REPORT_AFTER_WAIT
-            + " The 'received' result ends the round."
+            "a blank panel. Wait for elapsed before reading this round's words."
         ) if structured else (
             _OBSERVE + " Every numbered round begins with exactly one immediate silent "
             "wait_interval call, even when the panel is blank. Watch the live "
@@ -90,16 +90,6 @@ def session_config(*, timer=False, structured=False) -> dict:
             "description": "Start each numbered round once. Returns elapsed. No access to video.",
             "parameters": {"type": "object", "properties": {}},
         }]
-    if structured:
-        # Make the report schema available at planning time. Do not rely on
-        # the service picking up a newly added tool within a pending turn.
-        config["tools"].append({
-            "type": "function", "name": REPORT_NAME,
-            "description": "After elapsed, submit the two observed words once in visual order.",
-            "parameters": {"type": "object", "properties": {
-                "top": {"type": "string"}, "bottom": {"type": "string"}},
-                "required": ["top", "bottom"]},
-        })
     return config
 
 
@@ -112,10 +102,17 @@ def timer_tools(*, available: bool) -> str:
 
 
 def structured_tools(*, after: str) -> str:
-    """Narrow the original declarations after each call, independently of its score."""
-    config = session_config(timer=True, structured=True)
+    """Replace the timer with reporting once, then withdraw all functions."""
     if after == TIMER_NAME:
-        tools = [tool for tool in config["tools"] if tool["name"] == REPORT_NAME]
+        # Send this fixed update on the validated timer call, independently
+        # of the panel change. Only the local guard enforces report timing.
+        tools = [{
+            "type": "function", "name": REPORT_NAME,
+            "description": "After elapsed, submit the two observed words once in visual order.",
+            "parameters": {"type": "object", "properties": {
+                "top": {"type": "string"}, "bottom": {"type": "string"}},
+                "required": ["top", "bottom"]},
+        }]
         instruction = _SILENT + " Timer running." + _REPORT_AFTER_WAIT
     elif after in (REPORT_NAME, WITHDRAW_TOOLS):
         tools = []
@@ -127,7 +124,7 @@ def structured_tools(*, after: str) -> str:
 
 
 def request_messages(*, timer: bool, structured: bool, start_number: int) -> tuple[str, ...]:
-    """Only restore the tools alongside an already authorized numbered input."""
+    """Only restore the timer alongside an already authorized numbered input."""
     prompt = turn_input(timer=timer, structured=structured, start_number=start_number)
     if not structured or start_number == 1:
         # The first round already has the session declarations.

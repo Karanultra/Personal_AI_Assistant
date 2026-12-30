@@ -267,7 +267,9 @@ class Turn:
         return disposition
 
     def accept_report(self, event: dict, now: int, previous: str) -> None:
-        if (self.end or self.reported or not self.timer_started
+        if not self.timer_started:
+            raise Blocked("Two-word report before timer start")
+        if (self.end or self.reported
                 or now <= self.timer_started or call_key(event) in (self.timer_id, self.waiter_id)):
             raise Blocked("Unexpected two-word report")
         pair = reported_pair(event)
@@ -544,6 +546,7 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
                       if 0 < t.reported <= t.receipt_queued <= t.end]
         early = sum(0 < t.reported <= t.timer_returned for t in turns)
         misses = Counter(t.report_miss for t in turns if t.report_miss)
+        unknown_with_extra = sum(t.report_miss == "unknown" and t.extra_reports > 0 for t in turns)
         ranges = ", ".join(f"{group} ({len(counts)}) {min(counts)}-{max(counts)}"
                            for group, counts in sorted(frame_counts.items()))
         detail = (f"Change to first report after elapsed, including misses: {distribution(first_report_delays)}.\n"
@@ -556,6 +559,8 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
                   f"unknown: {misses['unknown']}, "
                   f"reversed: {misses['reversed']}, one position correct: {misses['one']}, "
                   f"other: {misses['other']}.\n"
+                  f"Unknown first reports followed by discarded extras in the same turn: "
+                  f"{unknown_with_extra}/{misses['unknown']}.\n"
                   f"Recognized updates at or above 3 s: {sum(d >= 3000 for d in delays)}.")
     else:
         detail = f"First matching fragment p95 {ms(first)} (diagnostic only)."

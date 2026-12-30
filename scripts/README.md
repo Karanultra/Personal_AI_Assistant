@@ -425,13 +425,17 @@ panel or turn deadline. The summary counts pending and late requests
 separately from repeat deliveries. A third distinct timer ID, reuse from a
 previous turn or a new timer request after the first report stops the trial.
 
-The client declares both functions at session creation. It requests removal
-of each function after one call. Idle without an answer also withdraws both
-functions, including on a skipped start. Before each following structured
+The client offers only `wait_interval` at session creation and at the start of
+each following structured request. On the first validated timer call it
+immediately replaces the timer declaration with `report_pair`. This update
+is independent of panel contents and timing. It gives no signal that the
+words have appeared. A report before the timer starts stops the trial.
+The first report or idle without an answer withdraws all functions,
+including on a skipped start. Before each following structured
 request, the client keeps the tools withdrawn through a continuous 1.3 s
 of quiet after the neutral handoff or latest provider activity, whichever
 comes last. The eight-second timeout still applies. Once the request passes
-the readiness and start checks, the client queues the declarations and the
+the readiness and start checks, the client queues the timer declaration and the
 numbered input back-to-back, checking consent before each send. These are
 two separate messages. Their local order cannot confirm remote processing.
 No timer can start until the client requests a turn and receives
@@ -492,7 +496,9 @@ replace the first answer or timestamp, restart the timer or create a new
 request. Exceeding either limit stops the trial. Exhausting the allowance
 still leaves the first report of each new turn eligible. The summary gives
 the total discarded and the largest number discarded in any one turn,
-including interrupted turns.
+including interrupted turns. For completed turns it also counts how many
+first reports classified as `unknown` were followed by at least one extra
+report before idle. This count cannot establish whether an extra was correct.
 
 If a completed change reached idle without an answer, it remains a miss.
 Separately, before the next numbered request, the client may validate and discard one
