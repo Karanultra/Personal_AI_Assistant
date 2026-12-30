@@ -12,7 +12,7 @@ A decision is not approved because its issue is closed. Record options, evidence
 | [D02](ISSUES.md#d02) | Approve sharing scope and private handoffs | safety | P04-T01, P05-T02, P08-T01, P09-T05 |
 | [D03](ISSUES.md#d03) | Approve hardware and Windows support matrix | capture | P03-T03, P13-T03, P14-T04, P15-T05 |
 | [D04](ISSUES.md#d04) | Approve API budgets and credential handling · [Proposal for review](API_BUDGETS.md) | providers | P05-T04, P08-T02, P12-T03, P13-T03 |
-| [D05](ISSUES.md#d05) | Approve licensing and repository protection | release | P15-T01, P15-T03, P15-T04 |
+| [D05](ISSUES.md#d05) | Approve licensing and repository protection · [Proposal for review](LICENSING_AND_PROTECTION.md) | release | P15-T01, P15-T03, P15-T04 |
 | [D06](ISSUES.md#d06) | Select packaging signing and update policy · [Proposal for review](PACKAGING_AND_UPDATES.md) | release | P15-T02, P15-T03, P15-T05 |
 | [D07](ISSUES.md#d07) | Approve retained memory and deletion behavior · [Proposal for review](MEMORY_AND_DELETION.md) | memory | P12-T01, P12-T02 |
 | [D08](ISSUES.md#d08) | Approve supported provider and local-model configurations · [Capability matrix for review](PROVIDER_SUPPORT.md) | providers | P12-T03, P12-T04, P12-T05, P12-T06, P12-T07, P12-T08 |
