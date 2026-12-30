@@ -397,12 +397,12 @@ elapsed result and report occurred. Only completed turns contribute to the
 G01 and G02 summary. Keep the interrupted change in the overall count.
 Share only these aggregate details and the final safe `BLOCKED` line.
 
-Both timed modes keep the same continuous WebRTC video track. The spoken
-trial requests proactive video. The structured trial asks the provider to
-disable video-triggered replies so each numbered input starts the work.
-The request does not establish that the provider honored it. A rejected
-setting ends the trial with no fallback.
-It uses minimal thinking and clears the words between requests. The blank
+Both timed modes request proactive video on the continuous WebRTC track.
+In a structured trial with proactive video off, 27 consecutive replies
+matched the previous pair. Requesting proactive video does not establish
+that the model processed any given frame. A rejected setting ends the
+trial with no fallback.
+Timed mode uses minimal thinking and clears the words between requests. The blank
 panel still shows the public pattern and motion bar. The trial waits for
 that panel to reach the video track and at least 650 ms of quiet after
 the last idle or transcript event before asking again. Activity outside
@@ -468,9 +468,15 @@ by the minimum and maximum distinct frames handed off per turn before
 the timer result. Unknown means at least one word was reported unreadable.
 Missing means no report before idle. These counts give no extra credit
 and cannot establish remote decoding.
-The summary counts early reports separately. For incorrect first answers
-after elapsed, it counts responses containing `unknown` first, then reversed
-pairs, then one correct position and finally other misses. These local
+The summary separates the time to any first report after elapsed and
+before idle from the time to a correct update. Both start at the panel
+change and cover completed turns with at least two seconds of overlap.
+The first measure includes stale and incorrect replies. Only correct
+updates contribute to the G02 latency calculation. Missing and early
+reports cannot earn credit. The summary counts early reports separately.
+For incorrect first answers after elapsed, it checks for the exact previous
+pair first, then `unknown`, reversed pairs, one correct position and
+finally other misses. These local
 counts and the number of recognized updates taking at least three seconds
 reveal no words and never change the score. A wrong or early answer cannot
 be corrected by speech or another report.

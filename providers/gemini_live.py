@@ -70,9 +70,9 @@ def session_config(*, timer=False, structured=False) -> dict:
               "generation_config": {"thinking_level": "minimal" if timer else "low",
                                     "speech_config": [{"voice": "Fola", "language": "en-US"}]}}
     if timer:
-        # Structured rounds already have an explicit input. Keep sending the
-        # live track, but do not invite additional video-triggered replies.
-        config["generation_config"]["proactivity_config"] = {"proactive_video": not structured}
+        # With proactive video off, 27 consecutive structured answers matched
+        # the preceding panel. Both timed modes need updates during the wait.
+        config["generation_config"]["proactivity_config"] = {"proactive_video": True}
         config["system_instruction"] = (
             _SILENT + " Start only on a numbered request. Immediately call "
             "wait_interval once, even on a blank panel." + _REPORT_AFTER_WAIT
