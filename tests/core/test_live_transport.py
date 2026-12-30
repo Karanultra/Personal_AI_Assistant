@@ -83,6 +83,46 @@ def test_pending_report_and_pending_idle_have_distinct_diagnostics():
     assert turn.timer_phase() == "awaiting finalized speech"
 
 
+def test_numbered_reports_disable_video_triggers_only_for_structured_requests():
+    spoken = session_config(timer=True)
+    structured = session_config(timer=True, structured=True)
+    assert structured["generation_config"] == {
+        **spoken["generation_config"], "proactivity_config": {"proactive_video": False}}
+    assert "proactivity_config" not in session_config()["generation_config"]
+    assert [tool["name"] for tool in structured["tools"]] == [TIMER_NAME, REPORT_NAME]
+    end = json.loads(structured_tools(after=REPORT_NAME))
+    assert end["tools"] == [] and "End this turn" in end["system_instruction"]
+    assert "generation_config" not in end
+
+
+def test_queued_receipt_timeout_does_not_close_or_score_the_turn():
+    output = RequestOutput(model=6)
+    turn = Turn(SECOND, timer_started=SECOND, timer_returned=SECOND + TIMER_NS,
+                reported=4 * SECOND, words="private words")
+    assert not turn.receipt_wait(5 * SECOND, output)
+    turn.receipt_queued = 5 * SECOND
+    turn.model_at_receipt = 2
+    turn.status_after_receipt = "requires_action"
+    diagnostic = turn.receipt_wait(14 * SECOND, output)
+    assert "9000 ms since receipt queued" in diagnostic
+    assert "requires_action" in diagnostic and "model fragments since receipt=4" in diagnostic
+    assert not turn.end and not turn.identified and "private" not in diagnostic
+    passed, text = report([turn], timer=True, structured=True)
+    assert not passed and "G02: 0/30" in text
+    assert "First receipt queued to idle (n=0): p95 unknown" in text
+
+
+def test_wait_for_idle_is_separate_from_panel_response_time():
+    turn = Turn(SECOND, timer_started=SECOND, timer_returned=SECOND + TIMER_NS,
+                changed=2 * SECOND, delivered=2 * SECOND + 1, reported=4 * SECOND,
+                identified=4 * SECOND, receipt_queued=4 * SECOND + 5_000_000)
+    turn.finish(10 * SECOND, timer=True)
+    assert not turn.receipt_wait(11 * SECOND, RequestOutput())
+    passed, text = report([turn], timer=True, structured=True)
+    assert not passed and "G02: 1/30" in text and "update p95 2000.0 ms" in text
+    assert "First receipt queued to idle (n=1): p95 5995.0 ms, max 5995.0 ms" in text
+
+
 def test_rate_limit_diagnostics_only_disclose_a_bounded_delay():
     retry = {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "1.015s"}
     payload = json.dumps({"error": {"message": "private", "details": [retry]}}).encode()
@@ -319,7 +359,7 @@ def test_only_skipped_timed_starts_may_extend_the_budget():
 @pytest.mark.parametrize("field", [
     "timer_started", "timer_returned", "revision", "changed", "delivered", "identified",
     "reported", "extra_reports", "waiter_id", "end", "first_pair", "previous_seen",
-    "pending_handoffs", "words", "timer_id", "replies",
+    "pending_handoffs", "words", "timer_id", "replies", "receipt_queued",
 ])
 def test_never_reclassify_a_started_timer_or_visible_challenge_as_empty(field):
     turn = Turn(1)

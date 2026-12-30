@@ -417,6 +417,7 @@ class Panel(QWidget):
             live = self.trial.live
             print("Panel changes:", "assisted" if self.assisted else "manual")
             if self.assisted and live.structured:
+                print("Continuous video, video-triggered replies requested off.")
                 print(f"Assisted reveal no earlier than {REPORT_REVEAL_NS / 1e6:.0f} ms into the timer.")
             if self.trial.answer_stage:
                 print(self.trial.answer_stage)
@@ -491,6 +492,7 @@ def prepare(vault, *, assisted, timed, structured):
         layout.addWidget(notice)
     if structured:
         report_notice = QLabel(
+            "Video stays live. Gemini is asked to respond only to numbered requests. "
             "Before the first report, one extra timer call can share the same result without a restart. "
             "Only the first report can score. Extra reports are discarded "
             f"(up to {MAX_EXTRA_PER_TURN} per turn, {MAX_EXTRA_REPORTS} total). "
