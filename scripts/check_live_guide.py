@@ -417,7 +417,7 @@ class Panel(QWidget):
             live = self.trial.live
             print("Panel changes:", "assisted" if self.assisted else "manual")
             if self.assisted and live.structured:
-                print(f"Assisted reveal scheduled {REPORT_REVEAL_NS / 1e6:.0f} ms into the timer.")
+                print(f"Assisted reveal no earlier than {REPORT_REVEAL_NS / 1e6:.0f} ms into the timer.")
             if self.trial.answer_stage:
                 print(self.trial.answer_stage)
             print(f"Event channels opened: {self.trial.channels_opened}. "

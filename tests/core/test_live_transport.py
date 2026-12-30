@@ -1004,10 +1004,62 @@ def test_structured_reveal_is_relative_to_timer_and_does_not_extend_it():
         turn.finish(deadline + 1, timer=True)
 
 
+def test_early_timer_still_requires_half_a_second_of_pending_work():
+    start = perf_counter_ns()
+    turn = Turn(start)
+    called = start + 1
+    turn.start_timer({"name": TIMER_NAME, "call_id": "one"}, called, structured=True)
+    assert REPORT_REVEAL_NS == 450_000_000
+    assert TIMER_NS - REPORT_REVEAL_NS == 900_000_000
+    due = start + CHANGE_DELAY
+    turn.paints.append((called + REPORT_REVEAL_NS - 1, called + REPORT_REVEAL_NS))
+    assert not turn.assisted_change_due(called + REPORT_REVEAL_NS, structured=True)
+    assert not turn.assisted_change_due(due - 1, structured=True)
+    assert turn.assisted_change_due(due, structured=True)
+
+
+def test_distinct_pending_sources_preserve_first_handoff_and_exclude_wrong_revision():
+    turn = Turn(1, timer_started=2, timer_id="wait", changed=10, revision=2)
+    turn.record_handoff(1, 11, 12)
+    turn.record_handoff(2, 9, 13)
+    turn.record_handoff(2, 15, 14)
+    assert not turn.pending_handoffs and not turn.delivered
+    turn.record_handoff(2, 15, 16)
+    turn.record_handoff(2, 15, 17)
+    turn.record_handoff(2, 14, 18)
+    turn.record_handoff(2, 19, 20)
+    assert turn.delivered == 16 and turn.pending_handoffs == 2
+    assert turn.take_elapsed(2 + TIMER_NS) == "wait"
+    turn.record_handoff(2, 21, 3 + TIMER_NS)
+    assert turn.delivered == 16 and turn.pending_handoffs == 2
+    assert not turn.identified and not turn.reported
+
+
+def test_handoff_ranges_distinguish_missing_and_unknown_without_credit():
+    turn = Turn(1, timer_started=2, timer_id="wait", changed=10, revision=2, words="a b")
+    turn.record_handoff(2, 11, 12)
+    turn.take_elapsed(TIMER_NS + 2)
+    turn.finish(2 * SECOND + 1, timer=True)
+    unknown = Turn(1, timer_started=2, timer_id="read", changed=10, revision=3, words="a b")
+    unknown.record_handoff(3, 11, 12)
+    unknown.record_handoff(3, 13, 14)
+    unknown.take_elapsed(TIMER_NS + 2)
+    unknown.accept_report({"name": REPORT_NAME, "call_id": "answer",
+                           "arguments": {"top": "unknown", "bottom": "b"}}, TIMER_NS + 3, "")
+    unknown.finish(2 * SECOND + 1, timer=True)
+    passed, text = report([turn, unknown], timer=True, structured=True)
+    assert not passed and "G02: 0/30" in text
+    assert "missing (1) 1-1, unknown (1) 2-2" in text
+    turn.end = 0
+    assert "missing (1)" not in report([turn], timer=True, structured=True)[1]
+
+
 def test_handoff_breakdown_uses_correct_updates_and_keeps_full_change_delay():
+    change = 2 * SECOND + REPORT_REVEAL_NS
+    response = change + 3_100_000_000
     turn = Turn(SECOND, timer_started=2 * SECOND, timer_returned=2 * SECOND + TIMER_NS,
-                changed=2 * SECOND + REPORT_REVEAL_NS, delivered=2_800_000_000,
-                identified=5_800_000_000, reported=5_800_000_000, end=6 * SECOND)
+                changed=change, delivered=change + 100_000_000,
+                identified=response, reported=response, end=6 * SECOND)
     passed, text = report([turn], timer=True, structured=True)
     assert not passed and "update p95 3100.0 ms" in text
     assert "change to local handoff p95 100.0 ms, handoff to correct update p95 3000.0 ms" in text

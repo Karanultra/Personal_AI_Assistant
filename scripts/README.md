@@ -438,14 +438,24 @@ It must match the current pair exactly in visual order.
 The structured panel changes from a light blank field to two rows of white
 words on a dark rectangle. The marker and motion bar remain visible.
 With `--auto-change --timer --report-pair`, the panel stays neutral for
-the first 700 ms of the original 1.35-second timer. The client then picks
-the pair locally and changes the panel on an eligible preview tick. This
-leaves at most 650 ms to hand off a changed frame before the fixed deadline.
+the first 450 ms of the original 1.35-second timer. The turn must also
+have been pending for at least 500 ms. The client then picks the pair
+locally and changes the panel on an eligible preview tick. This allows
+up to 900 ms for changed frames before the fixed deadline. Compared with
+the previous 700 ms reveal, this gives the video track up to 250 ms more
+time and starts the measured response clock correspondingly earlier.
 Manual and spoken trials keep their original timing. Record this variant
 separately. The full update clock still starts at the panel change, before
 painting or sending the new frame. The two additional p95 values split
 correct updates at local encoder handoff. Each percentile is computed
 independently. Neither replaces the end-to-end limit or confirms receipt.
+For completed structured turns pending at least two seconds with timer
+overlap, the summary groups local changed-frame handoffs by first-report
+outcome. Each group shows the number of turns in parentheses followed
+by the minimum and maximum distinct frames handed off per turn before
+the timer result. Unknown means at least one word was reported unreadable.
+Missing means no report before idle. These counts give no extra credit
+and cannot establish remote decoding.
 The summary counts early reports separately. For incorrect first answers
 after elapsed, it counts responses containing `unknown` first, then reversed
 pairs, then one correct position and finally other misses. These local
