@@ -23,14 +23,13 @@ _TASK = (
     "from top to bottom as soon as they change. Never guess or repeat the old pair."
 )
 _TIMED_TASK = "Call wait_interval once now. After elapsed, read only the two current words."
-_REPORT_TASK = "Call wait_interval once now, silently. The panel starts blank. Do not speak."
+_REPORT_TASK = "Call wait_interval now. No speech."
 _OBSERVE = "Observe only the public video panel. Respond in English."
+_SILENT = "Public video panel only. Use function calls only. Never speak."
 _REPORT_AFTER_WAIT = (
-    " Read only the two white words on the dark rectangle that appears during this wait. "
-    "Ignore the moving bar and dots. Never guess from previous rounds. "
-    "Only the function result with status elapsed authorizes a reply. "
-    "On elapsed immediately call report_pair once with the latest top and bottom lines in order. "
-    "Use unknown for an unreadable line. No speech or repeated calls."
+    " Watch for two white words on a dark panel. Only after the elapsed result, "
+    "immediately call report_pair once with the current top and bottom words. "
+    "Use unknown for unreadable words. Never reuse an earlier pair."
 )
 _READ_ONLY = (
     _OBSERVE + " No more tools. Watch during the wait. After elapsed, say just "
@@ -72,12 +71,12 @@ def session_config(*, timer=False, structured=False) -> dict:
         # Test this SDK option only on the dedicated live track. Do not retry
         # without it or fall back to separate image uploads on rejection.
         config["generation_config"]["proactivity_config"] = {"proactive_video": True}
-        config["system_instruction"] += (
-            " Start only on a numbered request. Forget previous words. "
-            "Call wait_interval alone once, even if the panel is blank."
-            + _REPORT_AFTER_WAIT + " The received result ends the round."
+        config["system_instruction"] = (
+            _SILENT + " Start only on a numbered request. Immediately call "
+            "wait_interval once, even on a blank panel." + _REPORT_AFTER_WAIT
+            + " The 'received' result ends the round."
         ) if structured else (
-            " Every numbered round begins with exactly one immediate silent "
+            _OBSERVE + " Every numbered round begins with exactly one immediate silent "
             "wait_interval call, even when the panel is blank. Watch the live "
             "video during the wait. After elapsed say the latest pair once, "
             "quickly, top to bottom. No introduction, commentary or repeats. "
@@ -114,10 +113,10 @@ def structured_tools(*, after: str) -> str:
     config = session_config(timer=True, structured=True)
     if after == TIMER_NAME:
         tools = [tool for tool in config["tools"] if tool["name"] == REPORT_NAME]
-        instruction = _OBSERVE + " The timer is already running. Wait silently." + _REPORT_AFTER_WAIT
+        instruction = _SILENT + " Timer running." + _REPORT_AFTER_WAIT
     elif after in (REPORT_NAME, WITHDRAW_TOOLS):
         tools = []
-        instruction = _OBSERVE + " The round is over. Remain silent until the next numbered request."
+        instruction = "Round over. No speech or calls. Wait for a numbered request."
     elif after == "prepare":
         tools, instruction = config["tools"], config["system_instruction"]
     else:

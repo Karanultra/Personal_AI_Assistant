@@ -16,7 +16,7 @@ from providers.gemini_live import (
 from providers.live_transport import (
     BetweenRequests, Blocked, CHANGE_DELAY, Grant, LIMIT, LiveTransport, MAX_AGE,
     MAX_EMPTY_STARTS, MAX_TIMED_STARTS, QUIET_NS, RECEIPT_ONLY, RECIPIENT, REPORT_NAME, SECOND,
-    REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS, WITHDRAW_TOOLS, RequestOutput,
+    REPORT_REVEAL_NS, REUSE_ELAPSED, SHARED_TIMER, TIMER_NAME, TIMER_NS, WITHDRAW_TOOLS, RequestOutput,
     Transcript, TrialStopped, Turn, check_start_budget, p95, report, reported_pair,
 )
 from providers.settings import ProviderSettings
@@ -111,12 +111,18 @@ def test_rejection_diagnostics_do_not_echo_server_text_or_unknown_reasons():
 
 def test_structured_calls_stay_withdrawn_until_explicit_preparation():
     original = session_config(timer=True, structured=True)
+    assert "Never speak" in original["system_instruction"]
+    assert "Respond in English" in session_config(timer=True)["system_instruction"]
+    for n in (1, MAX_TIMED_STARTS):
+        prompt = json.loads(turn_input(timer=True, start_number=n, structured=True))
+        assert prompt["content"] == [{"type": "text", "text": f"Round {n}. Call wait_interval now. No speech."}]
     for stage, remaining in ((TIMER_NAME, original["tools"][1:]), (REPORT_NAME, []),
                              (WITHDRAW_TOOLS, []), ("prepare", original["tools"])):
         update = json.loads(structured_tools(after=stage))
         assert set(update) == {"event_type", "tools", "system_instruction"}
         assert update["event_type"] == "interaction.update"
         assert update["tools"] == remaining
+        assert "Respond in English" not in update["system_instruction"]
         if stage == "prepare":
             assert update["system_instruction"] == original["system_instruction"]
         else:
@@ -283,6 +289,41 @@ def test_output_without_a_timer_is_not_an_empty_start():
     assert turn.replies == 1 and not turn.empty_start()
     with pytest.raises(Blocked, match="without calling the timer"):
         turn.finish(3, timer=True)
+
+
+def test_unlabelled_deltas_use_only_an_active_unambiguous_start():
+    output = RequestOutput()
+    start = {"event_type": "output.transcript.start", "transcript_id": "private-id", "source": "model"}
+    delta = {"event_type": "output.transcript.delta", "transcript_id": "private-id", "text": "private"}
+    output.note(start, in_progress=False)
+    output.note(dict(start, transcript_id="second", source="user"), in_progress=False)
+    assert not output.seen
+    output.note(delta, in_progress=True)
+    output.note(dict(delta, transcript_id="second"), in_progress=True)
+    output.note(dict(delta, source="user"), in_progress=True)
+    output.note(dict(delta, source="untrusted"), in_progress=True)
+    assert (output.model, output.user, output.other, output.attributed) == (1, 2, 1, 2)
+    output.note(dict(start, event_type="output.transcript.stop"), in_progress=True)
+    output.note(delta, in_progress=True)
+    output.note(dict(start, transcript_id="second"), in_progress=True)
+    output.note(dict(delta, transcript_id="second"), in_progress=True)
+    output.note(start, in_progress=True)
+    output.clear_sources()
+    output.note(delta, in_progress=True)
+    assert output.other == 4 and output.attributed == 2
+    assert "private" not in output.summary() + repr(output)
+    assert not Turn(1).empty_start(transcript_seen=output.seen)
+
+
+def test_transcript_tracking_is_bounded_even_without_stops():
+    output = RequestOutput()
+    for key in [*(str(n) for n in range(9)), "", "x" * 257, None, []]:
+        output.note({"event_type": "output.transcript.start", "transcript_id": key,
+                     "source": "model"}, in_progress=True)
+        output.note({"event_type": "output.transcript.delta", "transcript_id": key,
+                     "text": "nonblank"}, in_progress=True)
+    assert output.model == output.attributed == 8
+    assert output.other == 5 and output.seen
 
 
 @pytest.mark.parametrize("source,category", [
@@ -889,6 +930,39 @@ def test_assisted_change_requires_pending_interval_and_recent_paint():
     turn.changed = 0
     turn.end = due
     assert not turn.assisted_change_due(due + 1)
+
+
+def test_structured_reveal_is_relative_to_timer_and_does_not_extend_it():
+    start = perf_counter_ns()
+    called = start + SECOND
+    due = called + REPORT_REVEAL_NS
+    deadline = called + TIMER_NS
+    turn = Turn(start)
+    turn.paints.append((due - 2, due - 1))
+    assert turn.assisted_change_due(due - 1)
+    assert not turn.assisted_change_due(due, structured=True)
+    turn.start_timer({"name": TIMER_NAME, "call_id": "one"}, called, structured=True)
+    assert not turn.assisted_change_due(due - 1, structured=True)
+    assert turn.assisted_change_due(due, structured=True)
+    assert not turn.assisted_change_due(due + MAX_AGE, structured=True)
+    turn.paints.append((deadline - 2, deadline - 1))
+    assert turn.assisted_change_due(deadline - 1, structured=True)
+    assert not turn.assisted_change_due(deadline, structured=True)
+    assert turn.elapsed_calls(deadline) == ("one",)
+    with pytest.raises(Blocked, match="No changed frame"):
+        turn.finish(deadline + 1, timer=True)
+
+
+def test_handoff_breakdown_uses_correct_updates_and_keeps_full_change_delay():
+    turn = Turn(SECOND, timer_started=2 * SECOND, timer_returned=2 * SECOND + TIMER_NS,
+                changed=2 * SECOND + REPORT_REVEAL_NS, delivered=2_800_000_000,
+                identified=5_800_000_000, reported=5_800_000_000, end=6 * SECOND)
+    passed, text = report([turn], timer=True, structured=True)
+    assert not passed and "update p95 3100.0 ms" in text
+    assert "change to local handoff p95 100.0 ms, handoff to correct update p95 3000.0 ms" in text
+    turn.reported = turn.timer_returned
+    _, text = report([turn], timer=True, structured=True)
+    assert "G02: 0/30" in text and "handoff to correct update p95 unknown" in text
 
 
 def test_no_pending_interval_or_absent_media_cannot_pass():
