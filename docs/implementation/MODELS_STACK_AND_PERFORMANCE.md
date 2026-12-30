@@ -141,6 +141,10 @@ and sharing implications. This keeps the remaining model decision visible.
 
 ### Live routes and limits
 
+See the [30 December D01 review](LIVE_PROVIDER_REVIEW.md) for the Windows
+trial results, alternatives under the current spending and microphone
+constraints, and conditions for another comparison. Selection remains open.
+
 | Route | Verified public interface facts | Project disposition |
 |---|---|---|
 | Gemini Live 1 native WebRTC | RTP video/audio; JSON DataChannel events; discrete text input | **First candidate, unqualified** |
