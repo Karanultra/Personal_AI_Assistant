@@ -377,8 +377,11 @@ calling the timer, a start is replaceable only when no challenge appeared
 and no transcript content arrived during the request. Even an interim fragment
 or speech during structured mode rules out replacement. In structured mode
 the summary counts nonblank fragments from the last numbered start by
-source label and flags interim and pre-progress fragments. These flags
-can overlap. The diagnostic does not retain transcript text. Even a user
+source label and flags interim and pre-progress fragments. A fragment
+without a source can inherit a known source from its active transcript
+start within this request. The client tracks up to eight active transcript
+IDs and clears them on idle or shutdown. The attribution count overlaps
+the source counts. The diagnostic does not retain transcript text. Even a user
 label or missing source disqualifies a nonblank fragment from replacement.
 Only timed mode permits up to six empty-start replacements.
 It stops at 30 changes, 36 starts, seven empty starts or five minutes,
@@ -434,6 +437,15 @@ The report must arrive after the timer returns `elapsed` and before idle.
 It must match the current pair exactly in visual order.
 The structured panel changes from a light blank field to two rows of white
 words on a dark rectangle. The marker and motion bar remain visible.
+With `--auto-change --timer --report-pair`, the panel stays neutral for
+the first 700 ms of the original 1.35-second timer. The client then picks
+the pair locally and changes the panel on an eligible preview tick. This
+leaves at most 650 ms to hand off a changed frame before the fixed deadline.
+Manual and spoken trials keep their original timing. Record this variant
+separately. The full update clock still starts at the panel change, before
+painting or sending the new frame. The two additional p95 values split
+correct updates at local encoder handoff. Each percentile is computed
+independently. Neither replaces the end-to-end limit or confirms receipt.
 The summary counts early reports separately. For incorrect first answers
 after elapsed, it counts responses containing `unknown` first, then reversed
 pairs, then one correct position and finally other misses. These local

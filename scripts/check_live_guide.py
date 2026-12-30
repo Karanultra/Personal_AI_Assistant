@@ -33,7 +33,7 @@ from PySide6.QtWidgets import (
 from providers.gemini_live import GeminiTrial, key_hint
 from providers.live_transport import (
     Blocked, Grant, LIMIT, LiveTransport, MAX_TIMED_STARTS, PANEL, RECIPIENT, SIZE, Sample,
-    TrialStopped, report,
+    REPORT_REVEAL_NS, TrialStopped, report,
 )
 from runtime.session import SessionController
 from runtime.settings import Settings
@@ -416,6 +416,8 @@ class Panel(QWidget):
         if self.trial:
             live = self.trial.live
             print("Panel changes:", "assisted" if self.assisted else "manual")
+            if self.assisted and live.structured:
+                print(f"Assisted reveal scheduled {REPORT_REVEAL_NS / 1e6:.0f} ms into the timer.")
             if self.trial.answer_stage:
                 print(self.trial.answer_stage)
             print(f"Event channels opened: {self.trial.channels_opened}. "
@@ -490,8 +492,10 @@ def prepare(vault, *, assisted, timed, structured):
         report_notice.setWordWrap(True)
         layout.addWidget(report_notice)
     if assisted:
+        when = (f"at least {REPORT_REVEAL_NS / 1e6:.0f} ms into each fixed wait"
+                if structured else "during each pending task")
         note = QLabel("Assisted trial. After you click Share, this panel changes its own words "
-                      "during each pending task. Keep the window in front. Esc stops sharing.")
+                      f"{when}. Keep the window in front. Esc stops sharing.")
         note.setWordWrap(True)
         layout.addWidget(note)
     field = QLineEdit()

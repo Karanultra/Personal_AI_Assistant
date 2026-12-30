@@ -28,6 +28,9 @@ SHARED_TIMER = "shared_timer"  # A waiter on the same deadline, no new tool.
 REUSE_ELAPSED = "reuse_elapsed"  # Reply from the same turn's completed timer.
 WITHDRAW_TOOLS = "withdraw_tools"  # Local instruction, no tool invocation.
 TIMER_NS = 1_350_000_000
+# In assisted report mode, keep the panel neutral for the first part of
+# the fixed wait. This never changes the timer or the measured timestamps.
+REPORT_REVEAL_NS = 700_000_000
 QUIET_NS = 650_000_000
 
 
@@ -82,21 +85,44 @@ def reported_pair(event: dict) -> str:
 
 @dataclass(slots=True)
 class RequestOutput:
-    """Per-start nonblank fragment counts. Never retain text or provider labels."""
+    """Per-request counts. Keep only bounded active IDs and known source categories."""
 
     model: int = 0
     user: int = 0
     other: int = 0
     interim: int = 0
     before_progress: int = 0
+    attributed: int = 0
+    _sources: dict[str, str] = field(default_factory=dict, repr=False)
+
+    def clear_sources(self) -> None:
+        self._sources.clear()
 
     def note(self, event: dict, *, in_progress: bool) -> None:
+        kind = event.get("event_type")
+        key = event.get("transcript_id")
+        valid = isinstance(key, str) and 0 < len(key) <= 256
+        if kind == "output.transcript.start":
+            source = event.get("source")
+            if valid and (key in self._sources or len(self._sources) < 8):
+                # Never guess the source of a delta on an ambiguous ID.
+                if key in self._sources or source not in ("model", "user"):
+                    source = "other"
+                self._sources[key] = source
+            return
+        if kind == "output.transcript.stop":
+            if valid:
+                self._sources.pop(key, None)
+            return
         text = event.get("text")
         if text is not None and not isinstance(text, str):
             raise Blocked("Invalid transcript text")
         if not text or not text.strip():
             return
         source = event.get("source")
+        if "source" not in event and valid:
+            source = self._sources.get(key)
+            self.attributed += source in ("model", "user")
         if source == "model":
             self.model += 1
         elif source == "user":
@@ -113,7 +139,7 @@ class RequestOutput:
     def summary(self) -> str:
         return (f"Last start nonblank transcript fragments: model={self.model}, "
                 f"user={self.user}, other={self.other}. Interim={self.interim}, "
-                f"before in_progress={self.before_progress}.")
+                f"before in_progress={self.before_progress}, from transcript start={self.attributed}.")
 
 
 @dataclass(slots=True)
@@ -312,8 +338,11 @@ class Turn:
         self.timer_id = self.waiter_id = ""
         self.end = now
 
-    def assisted_change_due(self, now: int) -> bool:
+    def assisted_change_due(self, now: int, *, structured=False) -> bool:
         """Wait for motion during this pending turn and a recent local preview."""
+        if structured and (not self.timer_started or self.timer_returned
+                           or not REPORT_REVEAL_NS <= now - self.timer_started < TIMER_NS):
+            return False
         return (not self.changed and not self.end and now - self.start >= CHANGE_DELAY
                 and bool(self.paints) and self.start <= self.paints[-1][0]
                 <= self.paints[-1][1] <= now <= self.paints[-1][0] + MAX_AGE)
@@ -409,6 +438,7 @@ class BetweenRequests:
 def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, str]:
     """Never infer understanding from transport activity or an idle response."""
     delays, ages, rates, gaps = [], [], [], []
+    handoff_delays, response_delays = [], []
     overlap = 0
     for turn in turns:
         if not turn.end or turn.end - turn.start < 2 * SECOND:
@@ -417,6 +447,8 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
         eligible = not structured or (turn.reported == turn.identified and turn.report_in_order())
         if eligible and turn.start < turn.changed <= turn.delivered < turn.identified < turn.end:
             delays.append((turn.identified - turn.changed) / 1e6)
+            handoff_delays.append((turn.delivered - turn.changed) / 1e6)
+            response_delays.append((turn.identified - turn.delivered) / 1e6)
         paints = [(src, at) for src, at in turn.paints if turn.start <= src <= at <= turn.end]
         rates.append(len(paints) * SECOND / (turn.end - turn.start))
         ages.extend((at - src) / 1e6 for src, at in paints)
@@ -457,6 +489,8 @@ def report(turns: list[Turn], *, timer=False, structured=False) -> tuple[bool, s
         f"Prior pair mentioned: {sum(t.previous_seen for t in turns)}.\n"
         f"G01: min {rate:.1f} FPS, paint p95 {ms(age)}, largest source/paint gap {ms(gap)}.\n"
         f"G02: {len(delays)}/{LIMIT} recognized before idle, update p95 {ms(delay)}.\n"
+        f"Correct updates only: change to local handoff p95 {ms(p95(handoff_delays))}, "
+        f"handoff to correct update p95 {ms(p95(response_delays))}.\n"
         f"{detail}\n"
         "Per-frame provider acknowledgement unavailable."
     )
@@ -525,6 +559,7 @@ class LiveTransport:
         with self._lock:
             self._latest = None
             self._text.clear()
+            self.request_output.clear_sources()
             self._calls.clear()
             if self._turn:
                 self._turn.timer_id = self._turn.waiter_id = ""
@@ -685,7 +720,7 @@ class LiveTransport:
         return (t is not None and not t.changed and not self.grant.revoked.is_set()
                 and (not self.timer or t.timer_started < now < t.timer_started + TIMER_NS
                      and bool(t.timer_id) and not t.timer_returned)
-                and (not assisted or t.assisted_change_due(now)))
+                and (not assisted or t.assisted_change_due(now, structured=self.structured)))
 
     def can_change(self, *, assisted=False):
         with self._lock:
@@ -710,14 +745,14 @@ class LiveTransport:
             now = perf_counter_ns()
             self._check(now)
             kind = event.get("event_type")
-            if self.timer and self.requested and kind == "output.transcript.delta":
+            if self.timer and kind in {
+                    "output.transcript.start", "output.transcript.delta", "output.transcript.stop"}:
+                if not self.requested:
+                    self.between.activity(now)
+                    return None
                 # Every nonblank delta disqualifies an empty start, even if
                 # it is interim, unlabelled or arrived before in_progress.
                 self.request_output.note(event, in_progress=self._turn is not None)
-            if self.timer and not self.requested and kind in {
-                    "output.transcript.start", "output.transcript.delta", "output.transcript.stop"}:
-                self.between.activity(now)
-                return None
             if kind == "interaction.connected":
                 self.connected = True
             elif kind == "function_call":
@@ -772,6 +807,7 @@ class LiveTransport:
                         return None
                     if self._turn:
                         completed = self._turn
+                        self.request_output.clear_sources()
                         if self.timer and self._turn.empty_start(
                                 transcript_seen=self.request_output.seen):
                             self.empty_starts += 1
